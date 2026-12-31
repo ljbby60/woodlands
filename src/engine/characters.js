@@ -87,6 +87,14 @@ const P = {
   E: '#36614d', // Moss / parka
   a: '#203d31', // Dark moss / parka
   L: '#63e6a8', // Bright glowing moss
+  // Firefly City Police, Bridge Troll, Old-Timey Wood & Tin
+  B: '#3884ff', // Bright police blue
+  z: '#173775', // Deep constable navy
+  T: '#5e8042', // Mossy troll hide
+  J: '#3a5228', // Shadow troll hide
+  W: '#7a5233', // Old-timey timber wood
+  S: '#8d99b0', // Tin funnel / steel badge
+  A: '#d9b98b', // Warm old-timey parchment / bonnet
 };
 
 // ============================================================================
@@ -430,6 +438,142 @@ const PIXEL_MUSHROOMS = [
 ];
 
 // ============================================================================
+// FIREFLY CITY CREATURES (Stylized Glowing Woodland Folk — NOT Literal Bugs!)
+// ============================================================================
+
+// FIREFLY-FOLK RESIDENT (Cute hooded lantern-creature with bobbing glowing tail-orb)
+const FIREFLY_FOLK_SPRITE = [
+  '.......kGGk.......',
+  '......kGyyGk......',
+  '.......kggk.......',
+  '.....kkggggkk.....',
+  '....kgGGGGGGgk....',
+  '...kGgoooooogGk...',
+  '...kgoGwoowGogk...',
+  '...kgoooooooogk...',
+  '....kkggyyggkk....',
+  '...kvvVVVVVVvvk...',
+  '..kvVVvGGGGvVVvk..',
+  '..kvVVvGGGGvVVvk..',
+  '..k.kvVVVVVVvk.k..',
+  '....kvvppppvvk....',
+  '.....kbbkkbbk.....',
+  '.....kkk..kkk.....',
+];
+
+// GLIMMER — FIREFLY CITY SHOPKEEPER (Spectacled dapper lantern-creature in vest & apron)
+const FIREFLY_SHOP_SPRITE = [
+  '.......kCCk.......',
+  '......kCwwCk......',
+  '.....kkbbbbkk.....',
+  '....kbuuuuuubk....',
+  '...kbGoooooooGbk..',
+  '...koCCwoowCCok...',
+  '...koooGyyGoook...',
+  '....kkggggggkk....',
+  '...kWWgGGGGgWWk...',
+  '..kWWkAAAAAAkWWk..',
+  '..kWWkAAGGAAkWWk..',
+  '..k..kAAAAAAk..k..',
+  '....kbbbbbbbbk....',
+  '.....kbbkkbbk.....',
+  '.....kkk..kkk.....',
+];
+
+// CRAZY STREET LOCAL — TIN-HAT BARNABY / MAGS (Crooked tin funnel hat + wild mismatched eyes!)
+const FIREFLY_CRAZY_SPRITE = [
+  '........kk........',
+  '.......kSSk.......',
+  '......kSwwSk......',
+  '.....kSSSSSSk.....',
+  '....kSSmmmmSSk....',
+  '...kkooooooookk...',
+  '...koMMwoowCCok...',
+  '...koooRwwRoook...',
+  '....kkMMggCCkk....',
+  '...kddmRRRRmddk...',
+  '..kddmddGGddmddk..',
+  '..k.kddmmmmddk.k..',
+  '....kbbk..kbbk....',
+  '....kkk....kkk....',
+];
+
+// HOMELESS STREET LOCAL — OLD CINDER / RAGS (Hunched patched blanket coat + dim lantern tail)
+const FIREFLY_HOMELESS_SPRITE = [
+  '..................',
+  '.....kkttttkk.....',
+  '....kttbbbbttk....',
+  '...ktboooooobtk...',
+  '...kboGwoowGobk...',
+  '...kboooooooobk...',
+  '..kkbbbbttbbbbkk..',
+  '.kbbtWWbbbbEEtbbk.',
+  '.kbbtbbWbbWbbtbbk.',
+  '.kbbtbbbbbbbbtbbk.',
+  '..k.kbbbbbbbbk.k..',
+  '....kbbt..tbbk....',
+  '....kkk....kkk....',
+];
+
+// GRANNY WICK / OLD-TIMEY RESIDENT (Ruffled old-timey bonnet + warm lantern shawl)
+const FIREFLY_ELDER_SPRITE = [
+  '.....kkAAAAkk.....',
+  '...kkAAwwwwAAkk...',
+  '..kAAwoooooowAAk..',
+  '..kAwoGwoowGowAk..',
+  '...kAooooooooAk...',
+  '....kkGGGGGGkk....',
+  '...keeeGGGGeeek...',
+  '..keMMeAAAAeMMek..',
+  '..keeeAAAAAAeeek..',
+  '....keeeeeeeeek...',
+  '....kbbk..kbbk....',
+  '....kkk....kkk....',
+];
+
+// FIREFLY CITY POLICE OFFICER (Constable bobby helmet w/ flashing red/blue beacon + brass badge + baton)
+const FIREFLY_COP_SPRITE = [
+  '.......kRBk.......',
+  '......kRwwBk......',
+  '.....kkzzzzkk.....',
+  '....kzBBBBBBzk....',
+  '...kzzBBBBBBzzk...',
+  '...kzoooooooozk...',
+  '...kzoCwoowCozk...',
+  '....kkoooooook....',
+  '...kzzBGGGGbzzk...',
+  '..kzzBBzGGzBBzzk..',
+  '.kCCkzzBBBBzzkSSk.',
+  '.kCCkzzBBBBzzkSSk.',
+  '..kk.kzzzzzzk.kk..',
+  '.....kzzkkzzk.....',
+  '.....kkk..kkk.....',
+];
+
+// GRUMBLEGUT THE BRIDGE TROLL (Hulking mossy horned pixel troll w/ huge tusks & spiked timber club!)
+const BRIDGE_TROLL_SPRITE = [
+  '....kk......kk....',
+  '...kwwk....kwwk...',
+  '...knnk.kk.knnk...',
+  '..kkTTkTTTTkTTkk..',
+  '.kTTTTJTTTTJTTTTk.',
+  '.kTTkRRkTTkRRkTTk.',
+  '.kTTTTTTTTTTTTTTk.',
+  '.kTTkwwkkkkwwkTTk.',
+  '..kTTwwwwwwwwTTk..',
+  '.kkJJTTTTTTTTJJkk.',
+  'kWkkJbbbbbbbbJkkTk',
+  'kWWkJbuGGGGubJkTTk',
+  'kWWkJbbbbbbbbJkTTk',
+  'kWWkJJTTTTTTJJkTTk',
+  'kWkkJJJTTTTJJJkkTk',
+  '.kk.kJJJkkJJJk.kk.',
+  '....kJJk..kJJk....',
+  '....kbbk..kbbk....',
+  '....kkkk..kkkk....',
+];
+
+// ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
 export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
@@ -650,6 +794,106 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(5, 24, 22, 8, '#140b21');
     put(9, 25, 2, 6, '#ff2442');
     put(21, 25, 2, 6, '#ff2442');
+  } else if (who === 'firefly_folk' || who === 'firefly_elder') {
+    // Stylized little glowing Firefly-folk woodland creature (NOT a literal bug!)
+    const isElder = who === 'firefly_elder';
+    // Bobbing warm lantern tuft on top
+    put(14, 2, 4, 3, '#ffcf56');
+    put(15, 3, 2, 1, '#fff4b5');
+    put(15, 5, 2, 2, '#d4962a');
+    // Hood or old-timey bonnet
+    put(7, 7, 18, 15, isElder ? '#d9b98b' : '#d4962a');
+    put(9, 8, 14, 13, isElder ? '#f5f4ee' : '#ffcf56');
+    put(10, 10, 12, 11, '#121521'); // Cozy shadowed face
+    // Big cute expressive glowing amber eyes
+    if (blink) {
+      put(11, 13, 3, 3, '#ffcf56'); put(12, 13, 1, 1, '#fff4b5');
+      put(18, 13, 3, 3, '#ffcf56'); put(19, 13, 1, 1, '#fff4b5');
+    } else {
+      put(11, 14, 3, 1, '#ffcf56'); put(18, 14, 3, 1, '#ffcf56');
+    }
+    put(14, 18, 4, talkOpen ? 2 : 1, '#ffcf56');
+    put(6, 22, 20, 10, isElder ? '#a81475' : '#342254');
+    put(11, 23, 10, 6, isElder ? '#d9b98b' : '#ffcf56');
+  } else if (who === 'firefly_shop') {
+    // GLIMMER — Spectacled dapper Firefly-folk shopkeeper
+    put(14, 2, 4, 3, '#2cf4ff');
+    put(15, 3, 2, 1, '#ffffff');
+    put(8, 6, 16, 4, '#594032'); // Merchant cap
+    put(7, 9, 18, 2, '#3b2b22');
+    put(9, 11, 14, 11, '#121521');
+    // Glowing cyan brass spectacles!
+    put(10, 13, 5, 4, '#2cf4ff'); put(11, 14, 3, 2, '#081824'); put(12, 14, 1, 1, '#ffffff');
+    put(17, 13, 5, 4, '#2cf4ff'); put(18, 14, 3, 2, '#081824'); put(19, 14, 1, 1, '#ffffff');
+    put(15, 14, 2, 1, '#ffcf56');
+    // Big merchant grin
+    put(13, 19, 6, talkOpen ? 2 : 1, '#ffcf56');
+    // Vest & apron
+    put(5, 22, 22, 10, '#7a5233');
+    put(10, 23, 12, 9, '#d9b98b');
+    put(14, 25, 4, 3, '#ffcf56');
+  } else if (who === 'firefly_crazy') {
+    // TIN-HAT BARNABY / MAGS — Unhinged crooked tin funnel hat + wild mismatched spiral eyes!
+    put(14, 1, 4, 3, '#8d99b0');
+    put(12, 4, 8, 3, '#b8c4db');
+    put(9, 7, 14, 4, '#8d99b0');
+    put(7, 10, 18, 2, '#5a657a');
+    put(9, 12, 14, 10, '#121521');
+    // Wild mismatched eyes (one huge magenta, one tiny cyan)
+    put(10, 13, 5, 5, '#ff2ebd'); put(12, 15, 1, 1, '#000000');
+    put(18, 15, 3, 3, '#2cf4ff'); put(19, 16, 1, 1, '#000000');
+    // Manic crooked grin
+    put(11, 19, 10, talkOpen ? 3 : 2, '#ff2442');
+    put(12, 19, 2, 1, '#ffffff'); put(16, 19, 2, 1, '#ffffff'); put(19, 20, 1, 1, '#ffffff');
+    // Ragged mismatched coat
+    put(5, 22, 22, 10, '#1d2336');
+    put(10, 23, 12, 3, '#ff2442');
+  } else if (who === 'firefly_homeless') {
+    // OLD CINDER / RAGS — Weary patched hood + tired warm amber eyes
+    put(7, 7, 18, 15, '#3b2b22');
+    put(9, 9, 14, 12, '#121521');
+    // Tired heavy-lidded amber eyes
+    put(11, 15, 3, 1, '#ffcf56');
+    put(18, 15, 3, 1, '#ffcf56');
+    put(11, 14, 3, 1, '#594032');
+    put(18, 14, 3, 1, '#594032');
+    put(13, 19, 6, talkOpen ? 2 : 1, '#c4b8a8');
+    // Patched tattered blanket coat
+    put(4, 22, 24, 10, '#3b2b22');
+    put(7, 24, 5, 4, '#7a5233');
+    put(18, 25, 6, 4, '#36614d');
+  } else if (who === 'firefly_cop') {
+    // FIREFLY CITY POLICE — Constable bobby helmet with flashing red/blue beacon!
+    const flashBlue = Math.floor(t * 7) % 2 === 0;
+    put(13, 2, 6, 3, flashBlue ? '#3884ff' : '#ff2442');
+    put(15, 3, 2, 1, '#ffffff');
+    put(8, 5, 16, 7, '#173775');
+    put(6, 10, 20, 2, '#3884ff');
+    put(14, 7, 4, 3, '#ffcf56'); // Helmet badge
+    put(9, 12, 14, 10, '#121521');
+    // Stern glowing cyan eyes
+    put(11, 14, 4, 2, '#2cf4ff');
+    put(17, 14, 4, 2, '#2cf4ff');
+    put(13, 19, 6, talkOpen ? 2 : 1, '#ffffff');
+    // Constable uniform + golden badge
+    put(5, 22, 22, 10, '#173775');
+    put(7, 22, 18, 10, '#224ea6');
+    put(19, 25, 4, 4, '#ffcf56');
+  } else if (who === 'bridge_troll') {
+    // GRUMBLEGUT THE BRIDGE TROLL — Big mossy horned face, red eyes, giant ivory tusks!
+    put(5, 2, 4, 7, '#e4ddd1'); put(6, 3, 2, 5, '#c4b8a8');
+    put(23, 2, 4, 7, '#e4ddd1'); put(24, 3, 2, 5, '#c4b8a8');
+    put(7, 7, 18, 17, '#5e8042');
+    put(9, 8, 14, 4, '#3a5228'); // Heavy brow
+    // Angry crimson glowing eyes
+    put(10, 12, 4, 3, '#ff2442'); put(11, 13, 2, 1, '#ffcf56');
+    put(18, 12, 4, 3, '#ff2442'); put(19, 13, 2, 1, '#ffcf56');
+    // Wide grumpy mouth + huge upward tusks!
+    put(9, 18, 14, talkOpen ? 4 : 3, '#121521');
+    put(10, 16, 3, 5, '#f5f4ee');
+    put(19, 16, 3, 5, '#f5f4ee');
+    put(5, 24, 22, 8, '#3b2b22');
+    put(13, 25, 6, 4, '#ffcf56');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -737,6 +981,56 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     const bob = Math.round(Math.sin(time * 2.2) * 4);
     const c = bakePixelGrid('sovereign_boss', SOVEREIGN_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 10 + bob, 3.8, false);
+  } else if (sprite === 'firefly_folk' || sprite === 'firefly_elder') {
+    const bob = Math.round(Math.sin(time * 3.8 + ent.x * 0.05) * 2);
+    const grid = sprite === 'firefly_elder' ? FIREFLY_ELDER_SPRITE : FIREFLY_FOLK_SPRITE;
+    const c = bakePixelGrid(sprite, grid, P);
+    // Warm firefly lantern glow aura around these little woodland creatures
+    const glow = ctx.createRadialGradient(0, -24, 3, 0, -24, 36);
+    glow.addColorStop(0, 'rgba(255, 215, 95, 0.42)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -24, 36, 0, Math.PI * 2);
+    ctx.fill();
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.55, flipX);
+  } else if (sprite === 'firefly_shop') {
+    const bob = Math.round(Math.sin(time * 3.2) * 1.5);
+    const c = bakePixelGrid('firefly_shop', FIREFLY_SHOP_SPRITE, P);
+    const glow = ctx.createRadialGradient(0, -26, 3, 0, -26, 40);
+    glow.addColorStop(0, 'rgba(44, 244, 255, 0.36)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -26, 40, 0, Math.PI * 2);
+    ctx.fill();
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.7, flipX);
+  } else if (sprite === 'firefly_crazy') {
+    const jitterX = Math.round(Math.sin(time * 17 + ent.x) * 1.4);
+    const bob = Math.round(Math.abs(Math.sin(time * 7)) * -3);
+    const c = bakePixelGrid('firefly_crazy', FIREFLY_CRAZY_SPRITE, P);
+    drawPixelCanvas(ctx, c, jitterX, 8 + bob, 2.65, flipX);
+  } else if (sprite === 'firefly_homeless') {
+    const bob = Math.round(Math.sin(time * 1.8) * 1);
+    const c = bakePixelGrid('firefly_homeless', FIREFLY_HOMELESS_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.65, flipX);
+  } else if (sprite === 'firefly_cop') {
+    const bob = isMoving ? Math.round(Math.abs(Math.sin(time * 12)) * -3) : 0;
+    const c = bakePixelGrid('firefly_cop', FIREFLY_COP_SPRITE, P);
+    // Flashing red/blue constable siren beacon halo!
+    const isBlue = Math.floor(time * 8 + (ent.x || 0) * 0.05) % 2 === 0;
+    const siren = ctx.createRadialGradient(0, -38, 2, 0, -38, 34);
+    siren.addColorStop(0, isBlue ? 'rgba(56, 132, 255, 0.62)' : 'rgba(255, 36, 66, 0.62)');
+    siren.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = siren;
+    ctx.beginPath();
+    ctx.arc(0, -38, 34, 0, Math.PI * 2);
+    ctx.fill();
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.75, flipX);
+  } else if (sprite === 'bridge_troll') {
+    const bob = Math.round(Math.sin(time * 2.2) * 2);
+    const c = bakePixelGrid('bridge_troll', BRIDGE_TROLL_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 12 + bob, 3.6, flipX);
   } else {
     // The Listener — floating blinking pixel eyes
     ctx.translate(0, Math.round(Math.sin(time * 2.2) * 4 - 28));
@@ -762,10 +1056,18 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
 // ============================================================================
 export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, injured, mercy) {
   const map = {
-    warden:    { key: 'warden_boss',    grid: WARDEN_SPRITE,    baseScale: 5.8 },
-    duchess:   { key: 'duchess_boss',   grid: DUCHESS_SPRITE,   baseScale: 6.2 },
-    sovereign: { key: 'sovereign_boss', grid: SOVEREIGN_SPRITE, baseScale: 6.6 },
-    snare_maw: { key: 'snaremaw_idle',  grid: SNAREMAW_IDLE,    baseScale: 6.4 },
+    warden:           { key: 'warden_boss',      grid: WARDEN_SPRITE,           baseScale: 5.8 },
+    duchess:          { key: 'duchess_boss',     grid: DUCHESS_SPRITE,          baseScale: 6.2 },
+    sovereign:        { key: 'sovereign_boss',   grid: SOVEREIGN_SPRITE,        baseScale: 6.6 },
+    snare_maw:        { key: 'snaremaw_idle',    grid: SNAREMAW_IDLE,           baseScale: 6.4 },
+    bridge_troll:     { key: 'bridge_troll',     grid: BRIDGE_TROLL_SPRITE,     baseScale: 7.4 },
+    firefly_folk:     { key: 'firefly_folk',     grid: FIREFLY_FOLK_SPRITE,     baseScale: 7.8 },
+    firefly_elder:    { key: 'firefly_elder',    grid: FIREFLY_ELDER_SPRITE,    baseScale: 7.8 },
+    firefly_shop:     { key: 'firefly_shop',     grid: FIREFLY_SHOP_SPRITE,     baseScale: 7.8 },
+    firefly_crazy:    { key: 'firefly_crazy',    grid: FIREFLY_CRAZY_SPRITE,    baseScale: 8.0 },
+    firefly_homeless: { key: 'firefly_homeless', grid: FIREFLY_HOMELESS_SPRITE, baseScale: 7.8 },
+    firefly_cop:      { key: 'firefly_cop',      grid: FIREFLY_COP_SPRITE,      baseScale: 8.2 },
+    firefly_chief:    { key: 'firefly_cop',      grid: FIREFLY_COP_SPRITE,      baseScale: 9.2 },
   };
   const cfg = map[spriteKey] || map.warden;
   const pxCanvas = bakePixelGrid(cfg.key, cfg.grid, P);
@@ -783,17 +1085,24 @@ export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, in
   ctx.imageSmoothingEnabled = false;
   ctx.translate(Math.round(ex + swayX), Math.round(ey + breathY));
 
+  const isCop = spriteKey === 'firefly_cop' || spriteKey === 'firefly_chief';
+  const copFlash = Math.floor(time * 8) % 2 === 0 ? 'rgba(56, 132, 255, 0.72)' : 'rgba(255, 36, 66, 0.72)';
+
   ctx.shadowColor =
     flash > 0
       ? '#ff2442'
       : mercy >= 100
       ? '#ffcf56'
+      : isCop
+      ? copFlash
       : injured
       ? 'rgba(255, 36, 66, 0.7)'
       : spriteKey === 'duchess'
       ? 'rgba(255, 46, 189, 0.55)'
+      : spriteKey === 'bridge_troll'
+      ? 'rgba(99, 230, 168, 0.5)'
       : 'rgba(158, 91, 255, 0.5)';
-  ctx.shadowBlur = flash > 0 ? 32 : 20;
+  ctx.shadowBlur = flash > 0 ? 32 : 22;
 
   if (flash > 0) {
     ctx.filter = 'brightness(2.4)';
@@ -827,7 +1136,7 @@ export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, in
 }
 
 // ============================================================================
-// ENVIRONMENT PIXEL PROPS (Trees & Bioluminescent Mushrooms!)
+// ENVIRONMENT PIXEL PROPS (Trees, Mushrooms, Old-Timey Houses, Lamps, Barrels!)
 // ============================================================================
 export function renderPixelTree(ctx, x, y, scale = 1, rimColor = null) {
   const c = bakePixelGrid('env_pixel_tree', PIXEL_TREE, P);
@@ -868,3 +1177,254 @@ export function renderPixelMushrooms(ctx, x, y, scale = 1, color = '#2cf4ff', ti
   drawPixelCanvas(ctx, c, x, y + 8 * scale, 2.9 * scale, flip);
   ctx.restore();
 }
+
+/**
+ * Renders an old-timey timber-framed Tudor woodland house or shopfront (crisp indie-RPG pixel look!)
+ * house: { x, y, w, h, roofColor, wallColor, trimColor, sign, accentColor, isPolice }
+ */
+export function renderOldTimeyHouse(ctx, house, time = 0) {
+  const w = house.w || 220;
+  const h = house.h || 145;
+  const x = house.x;
+  const y = house.y; // bottom-center footprint anchor
+  const left = Math.round(x - w * 0.5);
+  const top = Math.round(y - h);
+  const wallTop = top + Math.round(h * 0.42);
+  const wallH = y - wallTop;
+  const roofCol = house.roofColor || '#261836';
+  const wallCol = house.wallColor || '#2d2420';
+  const trimCol = house.trimColor || '#5c3d28';
+  const glowCol = house.accentColor || '#ffcf56';
+  const flick = 0.88 + 0.12 * Math.sin(time * 4.2 + x * 0.03);
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+
+  // Ground drop shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+  ctx.fillRect(left - 10, y - 8, w + 20, 22);
+
+  // Stone chimney + pixel smoke puffs
+  const chimX = left + Math.round(w * 0.76);
+  ctx.fillStyle = '#252836';
+  ctx.strokeStyle = '#06070c';
+  ctx.lineWidth = 3;
+  ctx.fillRect(chimX, top - 16, 22, 42);
+  ctx.strokeRect(chimX, top - 16, 22, 42);
+  for (let i = 0; i < 3; i++) {
+    const p = ((time * 0.4 + i * 0.33) % 1);
+    ctx.fillStyle = `rgba(180, 195, 220, ${(1 - p) * 0.25})`;
+    const sx = chimX + 8 + Math.sin(time * 2 + i) * 6;
+    const sy = top - 22 - p * 36;
+    ctx.fillRect(Math.round(sx), Math.round(sy), 10 + p * 8, 8 + p * 6);
+  }
+
+  // Timber & plaster main wall
+  ctx.fillStyle = wallCol;
+  ctx.fillRect(left + 6, wallTop, w - 12, wallH);
+  // Stone foundation base
+  ctx.fillStyle = '#1b1d29';
+  ctx.fillRect(left + 4, y - 16, w - 8, 16);
+
+  // Old-timey Tudor dark timber crossbeams
+  ctx.fillStyle = trimCol;
+  ctx.fillRect(left + 6, wallTop, 8, wallH);
+  ctx.fillRect(left + w - 14, wallTop, 8, wallH);
+  ctx.fillRect(left + 6, wallTop + 2, w - 12, 7);
+  ctx.fillRect(left + 6, y - 20, w - 12, 5);
+  // Vertical beam dividers
+  ctx.fillRect(Math.round(x - w * 0.22), wallTop, 5, wallH - 16);
+  ctx.fillRect(Math.round(x + w * 0.22), wallTop, 5, wallH - 16);
+
+  // Steep pitched old-timey shingle roof
+  ctx.fillStyle = roofCol;
+  ctx.beginPath();
+  ctx.moveTo(left - 14, wallTop + 6);
+  ctx.lineTo(x, top - 8);
+  ctx.lineTo(left + w + 14, wallTop + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#06070c';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // Shingle stripe lines on roof
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 2;
+  for (let row = 1; row <= 3; row++) {
+    const frac = row / 4;
+    const ry = top + (wallTop - top) * frac;
+    const halfSpan = (w * 0.5 + 10) * frac;
+    ctx.beginPath();
+    ctx.moveTo(x - halfSpan, ry);
+    ctx.lineTo(x + halfSpan, ry);
+    ctx.stroke();
+  }
+
+  // Roof ridge trim
+  ctx.strokeStyle = glowCol;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(left - 12, wallTop + 5);
+  ctx.lineTo(x, top - 7);
+  ctx.lineTo(left + w + 12, wallTop + 5);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Warm glowing multi-pane old-timey windows (left & right of front door)
+  const winW = 30;
+  const winH = 26;
+  const winY = wallTop + 22;
+  [left + 22, left + w - 22 - winW].forEach((wx) => {
+    ctx.fillStyle = '#06070c';
+    ctx.fillRect(wx - 3, winY - 3, winW + 6, winH + 6);
+    ctx.fillStyle = house.isPolice ? '#3884ff' : glowCol;
+    ctx.shadowColor = house.isPolice ? '#3884ff' : glowCol;
+    ctx.shadowBlur = 16 * flick;
+    ctx.fillRect(wx, winY, winW, winH);
+    ctx.shadowBlur = 0;
+    // Mullion crossbars
+    ctx.fillStyle = '#241a15';
+    ctx.fillRect(wx + Math.floor(winW * 0.5) - 1, winY, 3, winH);
+    ctx.fillRect(wx, winY + Math.floor(winH * 0.5) - 1, winW, 3);
+    // Wooden windowsill
+    ctx.fillStyle = trimCol;
+    ctx.fillRect(wx - 5, winY + winH + 1, winW + 10, 5);
+  });
+
+  // Glowing walkable old-timey arched front door!
+  const doorW = 38;
+  const doorH = 48;
+  const doorX = Math.round(x - doorW * 0.5);
+  const doorY = y - doorH;
+  // Warm welcome light spilling onto the street
+  const spill = ctx.createRadialGradient(x, y + 4, 4, x, y + 4, 46 * flick);
+  spill.addColorStop(0, house.isPolice ? 'rgba(56, 132, 255, 0.36)' : 'rgba(255, 207, 86, 0.36)');
+  spill.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = spill;
+  ctx.beginPath();
+  ctx.arc(x, y + 4, 46 * flick, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#140d0a';
+  ctx.fillRect(doorX - 4, doorY - 4, doorW + 8, doorH + 4);
+  ctx.fillStyle = '#523421';
+  ctx.fillRect(doorX, doorY, doorW, doorH);
+  // Door plank lines + brass doorknob + transom window
+  ctx.fillStyle = '#2e1c11';
+  ctx.fillRect(doorX + 12, doorY, 2, doorH);
+  ctx.fillRect(doorX + 24, doorY, 2, doorH);
+  ctx.fillStyle = glowCol;
+  ctx.fillRect(doorX + 8, doorY + 6, doorW - 16, 10);
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(doorX + doorW - 9, doorY + 26, 4, 4);
+
+  // Police flashing siren bar on roof if police station
+  if (house.isPolice) {
+    const blue = Math.floor(time * 7) % 2 === 0;
+    ctx.fillStyle = blue ? '#3884ff' : '#ff2442';
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.shadowBlur = 22;
+    ctx.fillRect(Math.round(x - 12), top - 16, 24, 8);
+    ctx.shadowBlur = 0;
+  }
+
+  // Hanging old-timey wooden signboard
+  if (house.sign) {
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    const tw = Math.max(76, ctx.measureText(house.sign).width + 20);
+    const sx = Math.round(x - tw * 0.5);
+    const sy = wallTop - 16;
+    ctx.fillStyle = '#140f0c';
+    ctx.strokeStyle = glowCol;
+    ctx.lineWidth = 2;
+    ctx.fillRect(sx, sy, tw, 22);
+    ctx.strokeRect(sx, sy, tw, 22);
+    ctx.fillStyle = glowCol;
+    ctx.textAlign = 'center';
+    ctx.shadowColor = glowCol;
+    ctx.shadowBlur = 8;
+    ctx.fillText(house.sign, x, sy + 15);
+    ctx.shadowBlur = 0;
+  }
+
+  ctx.restore();
+}
+
+export function renderStreetLamp(ctx, x, y, time = 0) {
+  const flick = 0.88 + 0.12 * Math.sin(time * 5.2 + x * 0.08);
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Warm golden streetlamp pool
+  const g = ctx.createRadialGradient(0, -54, 4, 0, -54, 96 * flick);
+  g.addColorStop(0, 'rgba(255, 214, 102, 0.45)');
+  g.addColorStop(0.5, 'rgba(255, 168, 56, 0.14)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, -54, 96 * flick, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Iron post
+  ctx.fillStyle = '#1d212e';
+  ctx.fillRect(-7, -2, 14, 8);
+  ctx.fillRect(-3, -64, 6, 64);
+  ctx.fillRect(-10, -56, 20, 4);
+
+  // Old-timey glass lantern housing
+  ctx.fillStyle = '#0c0d14';
+  ctx.fillRect(-9, -76, 18, 18);
+  ctx.fillStyle = '#ffcf56';
+  ctx.shadowColor = '#ffcf56';
+  ctx.shadowBlur = 16 * flick;
+  ctx.fillRect(-6, -73, 12, 12);
+  ctx.fillStyle = '#fff8d4';
+  ctx.fillRect(-3, -70, 6, 6);
+  ctx.shadowBlur = 0;
+  // Cap
+  ctx.fillStyle = '#252938';
+  ctx.fillRect(-11, -79, 22, 4);
+  ctx.fillRect(-5, -83, 10, 4);
+  ctx.restore();
+}
+
+export function renderBurnBarrel(ctx, x, y, time = 0) {
+  const flick = 0.8 + 0.2 * Math.sin(time * 13 + x);
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Warm orange-red street fire glow
+  const g = ctx.createRadialGradient(0, -24, 4, 0, -24, 72 * flick);
+  g.addColorStop(0, 'rgba(255, 120, 38, 0.52)');
+  g.addColorStop(0.5, 'rgba(255, 42, 66, 0.16)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, -24, 72 * flick, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rusted metal barrel
+  ctx.fillStyle = '#2c2220';
+  ctx.strokeStyle = '#06070c';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-13, -28, 26, 30);
+  ctx.strokeRect(-13, -28, 26, 30);
+  ctx.fillStyle = '#473632';
+  ctx.fillRect(-13, -20, 26, 3);
+  ctx.fillRect(-13, -9, 26, 3);
+
+  // Pixel flames leaping out
+  const h1 = Math.round(12 + Math.sin(time * 16) * 4);
+  const h2 = Math.round(10 + Math.cos(time * 19) * 4);
+  ctx.fillStyle = '#ff3b24';
+  ctx.fillRect(-9, -28 - h1, 8, h1);
+  ctx.fillRect(1, -28 - h2, 8, h2);
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(-5, -28 - Math.round(h1 * 0.7), 10, Math.round(h1 * 0.7));
+  ctx.fillStyle = '#fff8d4';
+  ctx.fillRect(-2, -33, 4, 5);
+  ctx.restore();
+}
+

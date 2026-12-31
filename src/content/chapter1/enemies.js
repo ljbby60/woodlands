@@ -236,4 +236,304 @@ export const ENEMIES = {
       },
     ],
   },
+
+  // ==========================================================================
+  // FIREFLY BRIDGE MINI-BOSS: GRUMBLEGUT THE BRIDGE TROLL
+  // ==========================================================================
+  bridge_troll: {
+    id: 'bridge_troll',
+    name: 'GRUMBLEGUT THE BRIDGE TROLL',
+    subtitle: 'Self-Appointed Toll Collector',
+    sprite: 'bridge_troll',
+    isBoss: true,
+    difficulty: 0.9,
+    maxHp: 96,
+    atk: 5,
+    xpReward: 42,
+    goldReward: 38,
+    introText: 'GRUMBLEGUT slams his spiked timber club into the bridge planks! "NO COIN, NO CROSSING, DIPSHIT!"',
+    idleLines: [
+      'Grumblegut picks moss out of his giant tusks and glares down at your wallet.',
+      'The rickety bridge groans under the troll’s massive boots.',
+      'Marlowe whispers: "He’s huge, yeah, but his ego is thinner than wet toilet paper."',
+    ],
+    taunts: [
+      'PAY THE TOLL OR EAT MY CLUB!',
+      'FIFTEEN GOLD AIN’T EVEN INFLATION-ADJUSTED!',
+      'I BUILT THIS DAMN BRIDGE! (OKAY I FOUND IT!)',
+      'CITY FOLK NEVER RESPECT BRIDGE MAINTENANCE!',
+    ],
+    patterns: ['troll_club', 'root_spears', 'spore_rain'],
+    killLine: 'Grumblegut crashes onto the bridge in a massive crimson splash! His coin pouch bursts open.',
+    spareLine: 'Grumblegut grunts, hoists his club onto his shoulder, and waves you past into Firefly City.',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'GRUMBLEGUT — BRIDGE TROLL (ATK 5 / HP 96). Loud, territorial, and strangely proud of his toll booth. Vulnerable to insults or bribes.',
+      },
+      {
+        label: 'Pay 15 G Toll',
+        run: ({ store, addMercy }) => {
+          if ((store.game.player.gold || 0) >= 15) {
+            store.addGold(-15);
+            addMercy(100);
+            return 'You toss 15 shining Gold into his meaty palm. Grumblegut grins wide: "SEE?! WAS THAT SO HARD?! YOU CAN SPARE ME NOW!"';
+          }
+          return 'You pat your pockets—not enough Gold (need 15 G)! Grumblegut scoffs louder.';
+        },
+      },
+      {
+        label: 'Roast His Bridge',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(40);
+          breakDef();
+          return 'You point out half the planks are rotting and held together with spit. Grumblegut turns bright red—his guard drops wide open!';
+        },
+      },
+      {
+        label: 'Compliment Tusks',
+        run: ({ addMercy }) => {
+          addMercy(50);
+          return 'You tell him his tusks look immaculate. Grumblegut blushes furiously: "...Aw hell, nobody ever notices I floss!"';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // FIREFLY CITY CITIZEN (Kill-Anybody Encounter — Customizable Name & Sprite!)
+  // ==========================================================================
+  firefly_citizen: {
+    id: 'firefly_citizen',
+    name: 'FIREFLY CITIZEN',
+    subtitle: 'Panicked Resident of Firefly City',
+    sprite: 'firefly_folk',
+    isBoss: false,
+    difficulty: 0.72,
+    maxHp: 44,
+    atk: 3,
+    xpReward: 24,
+    goldReward: 24,
+    introText: 'You lunge with cold intent! The glowing creature scrambles backward in terror!',
+    idleLines: [
+      'Their little lantern-glow flickers wildly in panic.',
+      'Marlowe stares at you in disbelief: "Jesus Christ, Rowan—what the hell are you doing?!"',
+      'Somewhere down the cobblestone street, a police whistle shatters the night...',
+    ],
+    taunts: [
+      'WAIT—PLEASE! WHAT DID I DO?!',
+      'SOMEBODY CALL THE POLICE!!',
+      'GET AWAY FROM ME, YOU PSYCHO!',
+      'DON’T KILL ME! TAKE MY GOLD!',
+    ],
+    patterns: ['spore_rain', 'aimed_lanterns'],
+    killLine: 'Their warm light snaps out in a spray of bright crimson. Sirens begin wailing across Firefly City...',
+    spareLine: 'Shaking violently, they bolt down the alleyway screaming for the Lantern Watch.',
+    acts: [
+      {
+        label: 'Check',
+        run: ({ battle }) =>
+          `${battle.enemy.name} — ATK 3 / HP ${battle.enemyMaxHp}. Just a regular Firefly City local. Killing them will bring the Police down on you!`,
+      },
+      {
+        label: 'Back Off',
+        run: ({ addMercy }) => {
+          addMercy(100);
+          return 'You lower your weapon. They freeze, hyperventilating, ready to run if you choose MERCY.';
+        },
+      },
+      {
+        label: 'Threaten',
+        run: ({ breakDef }) => {
+          breakDef();
+          return 'You step closer with a cold stare. They drop their guard completely in terror.';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // FIREFLY CITY CRAZY STREET LOCAL
+  // ==========================================================================
+  firefly_crazy: {
+    id: 'firefly_crazy',
+    name: 'TIN-HAT BARNABY',
+    subtitle: 'Unhinged Street Prophet',
+    sprite: 'firefly_crazy',
+    isBoss: false,
+    difficulty: 0.92,
+    maxHp: 58,
+    atk: 5,
+    xpReward: 30,
+    goldReward: 28,
+    introText: 'TIN-HAT BARNABY shrieks and starts hurling rusted tin cans and cursed sparks everywhere!',
+    idleLines: [
+      'Barnaby’s tin funnel hat vibrates like a tuning fork.',
+      'He’s screaming about government mushrooms and sky-eyeballs.',
+      'Marlowe ducks behind a lamppost: "Never pick a fight with the crazy ones!"',
+    ],
+    taunts: [
+      'THE CLOUDS ARE GOVERNMENT SPONGES!!',
+      'YOU’RE A FED! I CAN SMELL YOUR BADGE!',
+      'MY TIN FUNNEL MAKES ME INVINCIBLE, BITCH!',
+      'BITE THE CURB, SKY-SPY!!',
+    ],
+    patterns: ['crazy_spiral', 'spore_rain'],
+    killLine: 'His dented tin funnel clatters across the cobblestones in a smear of bright crimson. Police sirens wail nearby!',
+    spareLine: 'He cackles triumphantly, claiming you "feared the tin-wavelength," and cartwheels away.',
+    acts: [
+      {
+        label: 'Check',
+        run: ({ battle }) =>
+          `${battle.enemy.name} — ATK 5 / HP ${battle.enemyMaxHp}. Completely unhinged Firefly City local. Chaotic patterns, zero self-preservation.`,
+      },
+      {
+        label: 'Agree With Conspiracy',
+        run: ({ addMercy }) => {
+          addMercy(60);
+          return 'You solemnly nod and say the mushrooms ARE listening. He gasps: "FINALLY, SOMEONE WITH A WORKING BRAIN!"';
+        },
+      },
+      {
+        label: 'Flick His Funnel Hat',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(45);
+          breakDef();
+          return 'CLANG! The funnel spins backwards over his eyes—he’s wide open!';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // FIREFLY CITY POLICE (Chases & Takes You Down When Wanted!)
+  // ==========================================================================
+  firefly_cop: {
+    id: 'firefly_cop',
+    name: 'FIREFLY CITY POLICE',
+    subtitle: 'Lantern Watch Constable',
+    sprite: 'firefly_cop',
+    isBoss: false,
+    difficulty: 1.08,
+    maxHp: 90,
+    atk: 6,
+    xpReward: 46,
+    goldReward: 40,
+    introText: 'RED AND BLUE LIGHTS BLIND THE ALLEY! A FIREFLY POLICE CONSTABLE swings a crackling shock-baton!',
+    idleLines: [
+      'The constable’s helmet beacon strobes violently red and blue against the void.',
+      'Radio chatter crackles from their collar: "Suspect armed and bloody—requesting backup!"',
+      'Marlowe hisses: "Either pay the fine, take ’em down, or run like hell!"',
+    ],
+    taunts: [
+      'ON THE GROUND! NOW, SCUMBAG!',
+      'YOU’RE GOING IN THE CELL FOR LIFE!',
+      'STOP RESISTING!!',
+      'FIREFLY CITY DOESN’T TOLERATE BUTCHERS!',
+    ],
+    patterns: ['siren_sweep', 'aimed_lanterns', 'card_sweep'],
+    killLine: 'The constable’s siren shorts out in a shower of sparks and bright crimson! More police units are converging!',
+    spareLine: 'The constable lowers their baton and steps back, eyeing you through radio static.',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'FIREFLY CITY POLICE — ATK 6 / HP 90. Armed Lantern Watch officer responding to your crimes. Pay your fine or fight your way out!',
+      },
+      {
+        label: 'Pay Fine (Clear Heat)',
+        run: ({ store, addMercy }) => {
+          const fine = Math.max(20, (store.game.wantedLevel || 1) * 20);
+          if ((store.game.player.gold || 0) >= fine) {
+            store.addGold(-fine);
+            store.game.wantedLevel = 0;
+            addMercy(100);
+            return `You drop ${fine} G onto the cobblestones. The officer pockets it grimly: "Fine paid. Keep your nose clean—now beat it!" (MERCY READY)`;
+          }
+          return `Fine is ${fine} G, and you don’t have enough! The officer raises their baton higher.`;
+        },
+      },
+      {
+        label: 'Taunt Their Siren',
+        run: ({ breakDef }) => {
+          breakDef();
+          return 'You mock their squeaky brass whistle. Furious, the constable lunges sloppily—defense broken!';
+        },
+      },
+      {
+        label: 'Plead Self-Defense',
+        run: ({ addMercy }) => {
+          addMercy(50);
+          return 'You insist the other guy swung first. The officer squints suspiciously, hesitating.';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // FIREFLY CITY POLICE CHIEF (Spawns at 3+ Wanted Stars / Precinct Raid!)
+  // ==========================================================================
+  firefly_chief: {
+    id: 'firefly_chief',
+    name: 'CHIEF CAPTAIN BRASS',
+    subtitle: 'Firefly Precinct Heavy Takedown Unit',
+    sprite: 'firefly_chief',
+    isBoss: true,
+    difficulty: 1.28,
+    maxHp: 158,
+    atk: 7,
+    xpReward: 95,
+    goldReward: 85,
+    introText: 'CHIEF CAPTAIN BRASS kicks open the barricade with twin riot-batons blazing red and blue! "END OF THE LINE, KILLER!"',
+    idleLines: [
+      'Heavy brass armor clanks in the dark—twin sirens howl from his shoulders!',
+      'Every streetlamp in Firefly City flickers under the Precinct lockdown.',
+      'Marlowe shouts: "That’s the Chief! Watch the red-and-blue crossfire!"',
+    ],
+    taunts: [
+      'YOU BUTCHERED MY CITY!',
+      'DEAD OR ALIVE—I PREFER DEAD!',
+      'LOCKDOWN PROTOCOL ENGAGED!',
+      'NO BRIBE CAN BUY YOUR WAY OUT OF THIS!',
+    ],
+    patterns: ['siren_sweep', 'crimson_ring', 'troll_club', 'aimed_lanterns'],
+    killLine: 'Chief Captain Brass drops to one knee as his siren armor shatters in crimson sparks! Firefly City falls dead silent.',
+    spareLine: 'Chief Brass exhales hard, flicks off his sirens, and lets you walk away under heavy glare.',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'CHIEF CAPTAIN BRASS — PRECINCT BOSS (ATK 7 / HP 158). Heavy takedown commander sent after high-bounty killers.',
+      },
+      {
+        label: 'Massive Bribe (60 G)',
+        run: ({ store, addMercy }) => {
+          if ((store.game.player.gold || 0) >= 60) {
+            store.addGold(-60);
+            store.game.wantedLevel = 0;
+            addMercy(100);
+            return 'You toss a heavy sack of 60 Gold at his boots. Chief Brass scowls—then kicks it into his coat: "Fine. Leave my precinct. Now."';
+          }
+          return 'Need 60 G to buy off the Chief! He swings his riot baton instead.';
+        },
+      },
+      {
+        label: 'Crack His Visor',
+        run: ({ breakDef, addMercy }) => {
+          breakDef();
+          addMercy(35);
+          return 'Marlowe nails his helmet beacon with a hurled pebble—his guard drops wide open!';
+        },
+      },
+      {
+        label: 'Stand Down',
+        run: ({ addMercy }) => {
+          addMercy(45);
+          return 'You drop into a calm stance and refuse to swing first. The Chief hesitates, breathing hard.';
+        },
+      },
+    ],
+  },
 };
+

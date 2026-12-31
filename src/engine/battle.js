@@ -146,15 +146,15 @@ export class BattleEngine {
     this.canvasEl.addEventListener('pointercancel', endDrag);
   }
 
-  start(enemyId) {
+  start(enemyId, overrides = null) {
     const def = this.enemies[enemyId];
     if (!def) return Promise.resolve({ outcome: 'spared' });
 
     return new Promise((resolve) => {
       this.resolveBattle = resolve;
-      this.enemy = { ...def, _defBroken: false };
-      this.enemyMaxHp = def.maxHp;
-      this.enemyHp = def.maxHp;
+      this.enemy = { ...def, ...(overrides || {}), _defBroken: false };
+      this.enemyMaxHp = this.enemy.maxHp;
+      this.enemyHp = this.enemy.maxHp;
       this.mercy = 0;
       this.turn = 0;
       this.active = true;
@@ -430,15 +430,21 @@ export class BattleEngine {
 
     if (outcome === 'killed') {
       store.game.player.xp += this.enemy.xpReward || 25;
-      while (store.game.player.xp >= store.game.player.lv * 35 && store.game.player.lv < 5) {
+      const goldDrop = this.enemy.goldReward || 25;
+      store.addGold(goldDrop);
+      while (store.game.player.xp >= store.game.player.lv * 35 && store.game.player.lv < 8) {
         store.game.player.lv += 1;
         store.game.player.maxHp += 6;
         store.game.player.hp = Math.min(store.game.player.maxHp, store.game.player.hp + 8);
         store.game.player.atk += 3;
       }
-      this.narratorTextEl.textContent = this.enemy.killLine || `${this.enemy.name} collapses in a pool of glowing crimson sap.`;
+      const baseLine = this.enemy.killLine || `${this.enemy.name} collapses in a pool of glowing crimson sap.`;
+      this.narratorTextEl.textContent = `${baseLine} (+${goldDrop} G)`;
     } else if (outcome === 'spared') {
-      this.narratorTextEl.textContent = this.enemy.spareLine || `${this.enemy.name} lowers its weapons and melts into the neon mist.`;
+      const goldDrop = Math.round((this.enemy.goldReward || 20) * 0.7);
+      if (goldDrop > 0) store.addGold(goldDrop);
+      const baseLine = this.enemy.spareLine || `${this.enemy.name} lowers its weapons and melts into the neon mist.`;
+      this.narratorTextEl.textContent = goldDrop > 0 ? `${baseLine} (+${goldDrop} G)` : baseLine;
     } else if (outcome === 'defeated') {
       this.narratorTextEl.textContent = 'Your vision fractures into pitch black...';
     } else {
@@ -712,6 +718,89 @@ export class BattleEngine {
           vy: Math.sin(ang) * spd,
           r: 7.5,
           color: i % 2 === 0 ? '#ff2442' : '#ff2ebd',
+          life: 0,
+        });
+      }
+    } else if (pattern === 'troll_club') {
+      // Heavy Bridge Troll timber shockwaves & tumbling mossy boulders!
+      this.patternSpawnTimer = Math.max(0.5, 0.96 / mult);
+      const fromTop = Math.random() > 0.4;
+      if (fromTop) {
+        const count = 4;
+        for (let i = 0; i < count; i++) {
+          const bx = a.x + 24 + ((i + Math.random() * 0.45) / count) * (a.w - 48);
+          this.bullets.push({
+            kind: 'orb',
+            x: bx,
+            y: a.y - 14,
+            vx: (Math.random() - 0.5) * 35,
+            vy: 138 * mult,
+            r: 10,
+            color: i % 2 === 0 ? '#63e6a8' : '#ffcf56',
+            life: 0,
+          });
+        }
+      } else {
+        const fromLeft = Math.random() > 0.5;
+        const gapY = a.y + 42 + Math.random() * (a.h - 84);
+        for (let y = a.y + 16; y < a.y + a.h - 14; y += 30) {
+          if (Math.abs(y - gapY) < 34) continue;
+          this.bullets.push({
+            kind: 'shard',
+            x: fromLeft ? a.x - 14 : a.x + a.w + 14,
+            y,
+            vx: (fromLeft ? 1 : -1) * (150 * mult),
+            vy: 0,
+            r: 8.5,
+            color: '#c49845',
+            life: 0,
+          });
+        }
+      }
+    } else if (pattern === 'siren_sweep') {
+      // Firefly Police alternating RED & BLUE flashing siren crossfire!
+      this.patternSpawnTimer = Math.max(0.32, 0.62 / mult);
+      const isBlue = Math.floor(this.dodgeTimer * 3) % 2 === 0;
+      const col = isBlue ? '#3884ff' : '#ff2442';
+      const y = a.y + 20 + Math.random() * (a.h - 40);
+      this.bullets.push({
+        kind: 'shard',
+        x: isBlue ? a.x - 14 : a.x + a.w + 14,
+        y,
+        vx: (isBlue ? 1 : -1) * (175 * mult),
+        vy: (Math.random() - 0.5) * 38,
+        r: 8,
+        color: col,
+        life: 0,
+      });
+      // Vertical taser bolt from top
+      this.bullets.push({
+        kind: 'orb',
+        x: a.x + 24 + Math.random() * (a.w - 48),
+        y: a.y - 12,
+        vx: 0,
+        vy: 145 * mult,
+        r: 7,
+        color: isBlue ? '#2cf4ff' : '#ffcf56',
+        life: 0,
+      });
+    } else if (pattern === 'crazy_spiral') {
+      // Unhinged chaotic tin-can / spark spiral!
+      this.patternSpawnTimer = Math.max(0.28, 0.48 / mult);
+      const cx = a.x + a.w * 0.5;
+      const cy = a.y + 18;
+      const baseAng = this.dodgeTimer * 3.4;
+      for (let i = 0; i < 4; i++) {
+        const ang = baseAng + (i / 4) * Math.PI * 2;
+        const spd = 124 * mult;
+        this.bullets.push({
+          kind: 'orb',
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd + 45,
+          r: 7.5,
+          color: i % 2 === 0 ? '#ff2ebd' : '#2cf4ff',
           life: 0,
         });
       }

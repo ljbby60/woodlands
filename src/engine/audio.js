@@ -456,6 +456,20 @@ class AudioEngine {
         wave: 'sawtooth',
         cutoff: 480,
       },
+      firefly: {
+        stepMs: 310,
+        melody: [74, 78, 81, 78, 76, 79, 83, null, 74, 76, 78, 81, 86, 81, 78, null],
+        bass: [50, 47, 45, 43],
+        wave: 'triangle',
+        cutoff: 1350,
+      },
+      interior: {
+        stepMs: 430,
+        melody: [72, 76, 79, null, 74, 77, 81, null, 72, 74, 76, 79, 76, 74, 72, null],
+        bass: [48, 45, 41, 43],
+        wave: 'sine',
+        cutoff: 880,
+      },
     };
 
     const cfg = configs[mood] || configs.thicket;
@@ -693,8 +707,14 @@ class AudioEngine {
       gideon:   { freq: 240, spread: 25, type: 'sine',     dur: 0.045, vol: 0.1 },
       listener: { freq: 185, spread: 40, type: 'sawtooth', dur: 0.052, vol: 0.075 },
       warden:   { freq: 145, spread: 20, type: 'sawtooth', dur: 0.058, vol: 0.1 },
-      duchess:  { freq: 520, spread: 45, type: 'triangle', dur: 0.044, vol: 0.09 },
-      sovereign:{ freq: 98,  spread: 14, type: 'sawtooth', dur: 0.075, vol: 0.13 },
+      duchess:   { freq: 520, spread: 45, type: 'triangle', dur: 0.044, vol: 0.09 },
+      sovereign: { freq: 98,  spread: 14, type: 'sawtooth', dur: 0.075, vol: 0.13 },
+      troll:     { freq: 118, spread: 22, type: 'sawtooth', dur: 0.062, vol: 0.12 },
+      firefly:   { freq: 620, spread: 70, type: 'sine',     dur: 0.032, vol: 0.085 },
+      shopkeeper:{ freq: 510, spread: 60, type: 'triangle', dur: 0.034, vol: 0.085 },
+      crazy:     { freq: 680, spread: 190,type: 'square',   dur: 0.028, vol: 0.06 },
+      homeless:  { freq: 215, spread: 30, type: 'triangle', dur: 0.046, vol: 0.085 },
+      cop:       { freq: 295, spread: 28, type: 'square',   dur: 0.040, vol: 0.075 },
     };
     const p = presets[voice] || presets.narrator;
     const osc = this.ctx.createOscillator();
@@ -711,6 +731,51 @@ class AudioEngine {
     g.connect(this.sfxGain);
     osc.start(now);
     osc.stop(now + p.dur + 0.01);
+  }
+
+  playCoin() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    [987.77, 1318.51].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(f, now + i * 0.07);
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.value = 2600;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.09, now + i * 0.07);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.24);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(now + i * 0.07);
+      osc.stop(now + i * 0.07 + 0.26);
+    });
+  }
+
+  playPoliceSiren() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.linearRampToValueAtTime(980, now + 0.22);
+    osc.frequency.linearRampToValueAtTime(620, now + 0.44);
+    osc.frequency.linearRampToValueAtTime(980, now + 0.66);
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = 1100;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.14, now + 0.05);
+    g.gain.setValueAtTime(0.14, now + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+    osc.connect(flt);
+    flt.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.8);
   }
 
   playSlashHit(heavy = false) {

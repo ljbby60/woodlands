@@ -37,7 +37,7 @@ class WoodlandsGame {
     this.world = new WorldEngine({
       rooms: ROOMS,
       cutscenes: CUTSCENES,
-      onLaunchBattle: (enemyId) => this.launchBattle(enemyId),
+      onLaunchBattle: (enemyId, overrides) => this.launchBattle(enemyId, overrides),
       onReturnToTitle: () => this.transitionToTitle(),
       onChapterEnd: (info) => this.showChapterEnd(info),
     });
@@ -220,12 +220,12 @@ class WoodlandsGame {
     });
   }
 
-  async launchBattle(enemyId) {
+  async launchBattle(enemyId, overrides = null) {
     const prevRoomMood = this.world.currentRoom?.musicMood || 'thicket';
     this.world.hideWorldUI();
     this.mode = 'battle';
 
-    const result = await this.battle.start(enemyId);
+    const result = await this.battle.start(enemyId, overrides);
 
     if (result.outcome === 'defeated') {
       this.showGameOver(enemyId);

@@ -146,14 +146,22 @@ export class OwnerAccountController {
         },
       },
       {
-        label: 'MAX HEAL + FULL ITEMS',
+        label: 'MAX HEAL + FULL ITEMS + 500 G',
         onClick: () => {
           store.game.player.hp = store.game.player.maxHp;
           store.game.companion.joined = true;
+          store.addGold(500);
           store.addItem('liquid_gold', 3);
           store.addItem('black_tea', 2);
           store.addItem('crushed_glowcap', 3);
-          modals.showSaveToast('✦ MAX HP & FULL PACK');
+          modals.showSaveToast('✦ MAX HP, FULL PACK & +500 G');
+        },
+      },
+      {
+        label: 'CLEAR POLICE WANTED STARS',
+        onClick: () => {
+          store.game.wantedLevel = 0;
+          modals.showSaveToast('★ WANTED LEVEL CLEARED');
         },
       },
       {
@@ -182,13 +190,17 @@ export class OwnerAccountController {
     ]);
 
     // 2. WARP TO ANY ZONE / PART OF THE GAME
-    addSection('WARP TO ANY ZONE (CHAPTER 1)', [
+    addSection('WARP TO ANY ZONE (CHAPTER 1 + FIREFLY CITY)', [
       { label: '1. Pitch-Black Thicket', onClick: () => { this.closePanel(); this.cb.warpToRoom('thicket_awakening', 440, 420); } },
       { label: '2. Neon Canopy (Boss I Gate)', onClick: () => { this.closePanel(); this.cb.warpToRoom('neon_canopy', 465, 420); } },
       { label: '3. Whispering Glade (River)', onClick: () => { this.closePanel(); this.cb.warpToRoom('whispering_glade', 560, 365); } },
       { label: '4. Hidden Root Den (Secret)', onClick: () => { this.closePanel(); this.cb.warpToRoom('hidden_root_den', 400, 440); } },
       { label: '5. Crimson Clearing (Boss II)', onClick: () => { this.closePanel(); this.cb.warpToRoom('blood_clearing', 470, 500); } },
       { label: '6. Hollow Shrine (Final Boss)', onClick: () => { this.closePanel(); this.cb.warpToRoom('hollow_shrine', 460, 540); } },
+      { label: '7. Rickety Bridge (Bridge Troll!)', extraClass: 'active-toggle', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
+      { label: '8. FIREFLY CITY (Huge Plaza!)', extraClass: 'active-toggle', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
+      { label: '9. Glimmer’s Dedicated Shop', extraClass: 'active-toggle', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
+      { label: '10. Firefly Police Precinct', onClick: () => { this.closePanel(); this.cb.warpToRoom('house_precinct', 410, 380); } },
     ]);
 
     // 3. PLAY ANY STORY CUTSCENE DIRECTLY
@@ -203,8 +215,10 @@ export class OwnerAccountController {
     // 4. FIGHT ANY BOSS DIRECTLY (With Live Skip Buttons Inside Battle!)
     addSection('FIGHT ANY BOSS (LIVE SKIP AVAILABLE IN BATTLE)', [
       { label: 'Mini-Boss: Snare-Maw (Easy)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('snare_maw'); } },
+      { label: 'Mini-Boss: Grumblegut Bridge Troll', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('bridge_troll'); } },
       { label: 'Boss I: Hollow Warden — Cards (Fair)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('hollow_warden'); } },
       { label: 'Boss II: Briar Duchess (Medium)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('briar_duchess'); } },
+      { label: 'Police Boss: Chief Captain Brass', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('firefly_chief'); } },
       { label: 'FINAL BOSS: Canopy Sovereign (HARD!)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('canopy_sovereign'); } },
     ]);
   }

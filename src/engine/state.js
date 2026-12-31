@@ -36,7 +36,9 @@ export function createFreshGameState() {
       def: 2,
       lv: 1,
       xp: 0,
-      gold: 0,
+      gold: 45,
+      weapon: 'Cracked Pocketknife',
+      armor: 'Torn Jacket',
     },
     companion: {
       joined: false,
@@ -48,6 +50,8 @@ export function createFreshGameState() {
       { id: 'crushed_glowcap', qty: 2 },
       { id: 'stained_bandage', qty: 1 },
     ],
+    wantedLevel: 0,      // 0..5 Police wanted stars in Firefly City
+    killedNpcs: {},      // { [npcId]: { roomId, x, y, name } }
     flags: {
       introCutsceneSeen: false,
       marloweJoined: false,
@@ -66,6 +70,11 @@ export function createFreshGameState() {
       wardenDefeated: false,
       chapter1Complete: false,
       profanityResponseChoice: null,
+      bridgeTrollCleared: false,
+      bridgeTrollOutcome: null, // 'paid' | 'spared' | 'killed'
+      visitedFireflyCity: false,
+      helpedCinder: false,
+      robbedShop: false,
     },
     journal: [
       'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',
@@ -197,6 +206,30 @@ class StateStore {
     };
   }
 
+  addGold(amount) {
+    this.game.player.gold = Math.max(0, (this.game.player.gold || 0) + amount);
+    return this.game.player.gold;
+  }
+
+  isNpcKilled(npcId) {
+    return Boolean(this.game.killedNpcs && this.game.killedNpcs[npcId]);
+  }
+
+  markNpcKilled(npcId, info = {}) {
+    if (!this.game.killedNpcs) this.game.killedNpcs = {};
+    this.game.killedNpcs[npcId] = {
+      roomId: info.roomId || this.game.roomId,
+      x: info.x ?? this.game.player.x,
+      y: info.y ?? this.game.player.y,
+      name: info.name || npcId,
+    };
+  }
+
+  addWanted(amount = 1) {
+    this.game.wantedLevel = Math.max(0, Math.min(5, (this.game.wantedLevel || 0) + amount));
+    return this.game.wantedLevel;
+  }
+
   _applyLoadedSnapshot(data) {
     const fresh = createFreshGameState();
     this.game = {
@@ -205,6 +238,8 @@ class StateStore {
       player: { ...fresh.player, ...(data.player || {}) },
       companion: { ...fresh.companion, ...(data.companion || {}) },
       flags: { ...fresh.flags, ...(data.flags || {}) },
+      killedNpcs: { ...(data.killedNpcs || {}) },
+      wantedLevel: typeof data.wantedLevel === 'number' ? data.wantedLevel : 0,
     };
   }
 

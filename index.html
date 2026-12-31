@@ -15,7 +15,7 @@
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json?v=20261231px1" />
+  <link rel="manifest" href="./manifest.json?v=20261231fc1" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20261231px1" />
+  <link rel="stylesheet" href="./styles.css?v=20261231fc1" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
@@ -171,13 +171,24 @@
       </div>
     </section>
 
-    <!-- IN-GAME HUD (Zone Banner + Mini Status) -->
+    <!-- IN-GAME HUD (Zone Banner + Gold + Wanted Stars + Mini Status) -->
     <div id="world-hud" class="hidden">
-      <div class="hud-top-left" id="hud-zone-badge">
-        <span class="zone-dot"></span>
-        <span id="hud-zone-name">THE PITCH-BLACK THICKET</span>
+      <div class="hud-top-left-wrap">
+        <div class="hud-top-left" id="hud-zone-badge">
+          <span class="zone-dot"></span>
+          <span id="hud-zone-name">THE PITCH-BLACK THICKET</span>
+        </div>
+        <div class="hud-wanted-pill hidden" id="hud-wanted-pill" aria-label="Police Wanted Level">
+          <span class="wanted-siren">●</span>
+          <span id="hud-wanted-stars">★</span>
+          <span class="wanted-label">POLICE</span>
+        </div>
       </div>
       <div class="hud-top-right">
+        <div class="hud-gold-pill" id="hud-gold-pill" title="Gold">
+          <span class="gold-coin">◈</span>
+          <span id="hud-gold-text">45 G</span>
+        </div>
         <div class="hud-hp-pill" id="hud-hp-pill">
           <span class="hud-name">ROWAN</span>
           <div class="hud-hp-bar"><div class="hud-hp-fill" id="hud-hp-fill"></div></div>
@@ -192,6 +203,36 @@
         <span id="interact-prompt-label">INSPECT</span>
       </div>
     </div>
+
+    <!-- DEDICATED FIREFLY CITY SHOP MODAL -->
+    <section id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Firefly City Shop">
+      <div class="rpg-panel shop-panel">
+        <header class="panel-header">
+          <h2>◈ GLIMMER’S CURIOS &amp; BLADES</h2>
+          <button class="icon-close-btn" id="btn-close-shop" aria-label="Close">✕</button>
+        </header>
+        <div class="shop-keeper-bar">
+          <div class="shop-portrait-wrap">
+            <canvas id="shop-keeper-portrait" width="128" height="128"></canvas>
+          </div>
+          <div class="shop-keeper-meta">
+            <div class="shop-wallet-row">
+              <span class="shop-gold-badge" id="shop-gold-val">45 G</span>
+              <span class="shop-stats-badge" id="shop-stats-val">ATK 8 · DEF 2 · HP 30/30</span>
+            </div>
+            <p class="shop-keeper-line" id="shop-keeper-line">"Welcome! Spend your gold before the dark takes it!"</p>
+          </div>
+        </div>
+        <div class="pause-tabs">
+          <button class="shop-tab pause-tab active" data-tab="buy">BUY GOODS</button>
+          <button class="shop-tab pause-tab" data-tab="sell">SELL ITEMS</button>
+        </div>
+        <div class="shop-items-list" id="shop-items-list"></div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn primary" id="btn-shop-leave">LEAVE SHOP</button>
+        </footer>
+      </div>
+    </section>
 
     <!-- OWNER PASSCODE GATE MODAL -->
     <section id="owner-pass-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Owner Passcode">
@@ -356,6 +397,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js?v=20261231px1"></script>
+  <script type="module" src="./src/main.js?v=20261231fc1"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 // ============================================================================
-// WOODLANDS — Chapter 1 Interconnected World Maps (6 Zones incl. Secret Den)
+// WOODLANDS — Chapter 1 Interconnected World Maps (incl. Firefly City!)
 // ============================================================================
+
+import { FIREFLY_ROOMS } from './firefly_city.js';
 
 export const ROOMS = {
   // ==========================================================================
@@ -258,7 +260,8 @@ export const ROOMS = {
       { x: 390, y: 80, w: 150, h: 45, condition: (st) => !st.game.flags.wardenCleared },
       { x: 0, y: 0, w: 80, h: 300 },
       { x: 0, y: 440, w: 80, h: 280 },
-      { x: 865, y: 0, w: 95, h: 720 },
+      { x: 865, y: 0, w: 95, h: 300 },
+      { x: 865, y: 440, w: 95, h: 280 },
       { x: 0, y: 650, w: 390, h: 70 },
       { x: 540, y: 650, w: 420, h: 70 },
     ],
@@ -284,6 +287,17 @@ export const ROOMS = {
         toY: 365,
         color: '#2cf4ff',
         label: '◀ GLADE',
+      },
+      {
+        x: 882,
+        y: 310,
+        w: 62,
+        h: 120,
+        toRoom: 'firefly_bridge',
+        toX: 115,
+        toY: 340,
+        color: '#ffcf56',
+        label: '▶ FIREFLY CITY',
       },
       {
         x: 400,
@@ -844,4 +858,6 @@ export const ROOMS = {
       }
     },
   },
+
+  ...FIREFLY_ROOMS,
 };

@@ -8,10 +8,14 @@ import { store } from './state.js';
 import { dialogue } from './dialogue.js';
 import { ParticleSystem } from './particles.js';
 import { modals } from './ui_modals.js';
+import { shop } from './shop.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
   renderPixelMushrooms,
+  renderOldTimeyHouse,
+  renderStreetLamp,
+  renderBurnBarrel,
 } from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
@@ -93,16 +97,22 @@ export class WorldEngine {
     this.biomeTint = { r: 10, g: 24, b: 36 };
     this.targetTint = { r: 10, g: 24, b: 36 };
 
-    // Interaction target
+    // Interaction target & Firefly City Police chase state
     this.nearestInteractable = null;
     this.portalCooldown = 0;
     this.paused = false;
+    this.policeUnits = [];
+    this.policeGraceTimer = 0;
+    this.policeAmbushPending = false;
 
     // HUD & Pause DOM
     this.hudEl = document.getElementById('world-hud');
     this.zoneNameEl = document.getElementById('hud-zone-name');
     this.hpFillEl = document.getElementById('hud-hp-fill');
     this.hpTextEl = document.getElementById('hud-hp-text');
+    this.goldTextEl = document.getElementById('hud-gold-text');
+    this.wantedPillEl = document.getElementById('hud-wanted-pill');
+    this.wantedStarsEl = document.getElementById('hud-wanted-stars');
     this.promptEl = document.getElementById('interact-prompt');
     this.promptLabelEl = document.getElementById('interact-prompt-label');
     this.pauseModal = document.getElementById('pause-modal');
@@ -165,7 +175,9 @@ export class WorldEngine {
     return (
       this.paused ||
       modals.isOpen() ||
+      shop.isOpen() ||
       dialogue.isActive() ||
+      this.policeAmbushPending ||
       (this.cutsceneRunner && this.cutsceneRunner.isRunning())
     );
   }
@@ -174,7 +186,9 @@ export class WorldEngine {
     return (
       !this.paused &&
       !modals.isOpen() &&
+      !shop.isOpen() &&
       !dialogue.isActive() &&
+      !this.policeAmbushPending &&
       !(this.cutsceneRunner && this.cutsceneRunner.isRunning())
     );
   }
@@ -216,7 +230,13 @@ export class WorldEngine {
 
     this.particles.clear();
     this.cutsceneActors = [];
+    this.policeUnits = [];
+    this.policeGraceTimer = 2.0;
     this.portalCooldown = 0.55;
+
+    if (room.isCity && store.game.wantedLevel > 0) {
+      this.triggerPoliceAlert(false);
+    }
 
     // Seed ambient spores across the room
     for (let i = 0; i < 36; i++) {
@@ -263,6 +283,16 @@ export class WorldEngine {
     const pct = Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100));
     this.hpFillEl.style.width = `${pct}%`;
     this.hpTextEl.textContent = `${p.hp}/${p.maxHp}`;
+    if (this.goldTextEl) {
+      this.goldTextEl.textContent = `${p.gold || 0} G`;
+    }
+    if (this.wantedPillEl && this.wantedStarsEl) {
+      const stars = store.game.wantedLevel || 0;
+      this.wantedPillEl.classList.toggle('hidden', stars <= 0);
+      if (stars > 0) {
+        this.wantedStarsEl.textContent = '★'.repeat(stars);
+      }
+    }
   }
 
   // ==========================================================================
@@ -364,8 +394,12 @@ export class WorldEngine {
             <span>HP: <strong style="color:var(--crimson-bright)">${p.hp}/${p.maxHp}</strong></span>
             <span>ATK: ${p.atk}</span>
             <span>DEF: ${p.def}</span>
+            <span>GOLD: <strong style="color:var(--gold)">${p.gold || 0} G</strong></span>
             <span>XP: ${p.xp}</span>
           </div>
+          <p style="margin:6px 0 0;font-size:.76rem;font-family:var(--font-mono);color:var(--cyan)">
+            WEAPON: ${p.weapon || 'Pocketknife'} · ARMOR: ${p.armor || 'Torn Jacket'}
+          </p>
           <p style="margin:8px 0 0;font-size:.82rem;color:var(--text-muted)">
             Stranded in the Woodlands with a cracked watch, blood on their sleeve, and no memory of how they crossed the treeline.
           </p>
@@ -541,6 +575,7 @@ export class WorldEngine {
       );
     }
     this.particles.update(dt);
+    shop.update(dt);
 
     // Menu button check
     if (input.consumeMenu()) {
@@ -551,6 +586,7 @@ export class WorldEngine {
     // Player exploration movement (when not in dialogue/cutscene/pause)
     if (!this.isBusy()) {
       this._updatePlayerMovement(dt);
+      this._updatePoliceChase(dt);
       this._checkPortals();
       this._updateInteractables();
 
@@ -569,6 +605,113 @@ export class WorldEngine {
     this.camY += (targetCamY - this.camY) * camFollow;
 
     this._updateCameraBounds(canvasW, canvasH);
+  }
+
+  // ==========================================================================
+  // FIREFLY CITY POLICE CHASE SYSTEM (Active pursuit when Wanted > 0!)
+  // ==========================================================================
+  triggerPoliceAlert(playSiren = true) {
+    if (!this.currentRoom || !this.currentRoom.isCity) return;
+    const stars = store.game.wantedLevel || 0;
+    if (stars <= 0) return;
+    if (playSiren) audio.playPoliceSiren();
+
+    const desired = Math.min(3, Math.max(1, stars));
+    const p = store.game.player;
+    const spawnOffsets = [
+      [-340, -220],
+      [340, -200],
+      [0, 320],
+    ];
+    while (this.policeUnits.length < desired) {
+      const idx = this.policeUnits.length;
+      const [ox, oy] = spawnOffsets[idx % spawnOffsets.length];
+      this.policeUnits.push({
+        id: `chase_cop_${Date.now()}_${idx}`,
+        x: Math.max(120, Math.min(this.currentRoom.width - 120, p.x + ox)),
+        y: Math.max(200, Math.min(this.currentRoom.height - 190, p.y + oy)),
+        facing: 'down',
+        speed: 132 + Math.min(45, stars * 9),
+      });
+    }
+    this.policeGraceTimer = Math.max(this.policeGraceTimer, 2.2);
+  }
+
+  _updatePoliceChase(dt) {
+    if (!this.currentRoom || !this.currentRoom.isCity) {
+      this.policeUnits = [];
+      return;
+    }
+    const stars = store.game.wantedLevel || 0;
+    if (stars <= 0) {
+      this.policeUnits = [];
+      return;
+    }
+    if (this.policeGraceTimer > 0) {
+      this.policeGraceTimer = Math.max(0, this.policeGraceTimer - dt);
+    }
+    if (this.policeUnits.length === 0) {
+      this.triggerPoliceAlert(false);
+    }
+
+    const p = store.game.player;
+    for (const cop of this.policeUnits) {
+      const dx = p.x - cop.x;
+      const dy = p.y - cop.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) {
+        const nx = cop.x + (dx / dist) * cop.speed * dt;
+        const ny = cop.y + (dy / dist) * cop.speed * dt;
+        if (!this._collides(nx, cop.y)) cop.x = nx;
+        if (!this._collides(cop.x, ny)) cop.y = ny;
+        cop.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      }
+
+      if (dist < 34 && this.policeGraceTimer <= 0 && !this.policeAmbushPending) {
+        this._launchPoliceAmbush(cop);
+        break;
+      }
+    }
+  }
+
+  async _launchPoliceAmbush(cop) {
+    this.policeAmbushPending = true;
+    input.resetJoystick();
+    audio.playPoliceSiren();
+    this.triggerFlash('#3884ff', 0.35);
+    this.triggerShake(8, 0.3);
+
+    const stars = store.game.wantedLevel || 1;
+    const isChief = stars >= 3;
+    await dialogue.say([
+      {
+        speaker: isChief ? 'CHIEF CAPTAIN BRASS' : 'FIREFLY CITY POLICE',
+        portrait: 'firefly_cop',
+        mood: 'angry',
+        voice: 'cop',
+        text: isChief
+          ? `FREEZE, KILLER! ${stars} WANTED STARS — CHIEF BRASS IS TAKING YOU DOWN RIGHT HERE!`
+          : `HALT! FIREFLY CITY POLICE! HANDS UP OR WE DROP YOU ON THE COBBLESTONES!`,
+      },
+    ]);
+
+    const res = await this.onLaunchBattle(isChief ? 'firefly_chief' : 'firefly_cop');
+    this.policeAmbushPending = false;
+    this.policeGraceTimer = 6.5;
+
+    if (res.outcome === 'killed') {
+      store.addWanted(1);
+      // Push surviving police back slightly so player can sprint or duck into a house
+      this.policeUnits = this.policeUnits.filter((u) => u !== cop);
+      this.particles.spawnBloodBurst(cop.x, cop.y, 28, 210, true);
+      modals.showSaveToast(`★ WANTED ${'★'.repeat(store.game.wantedLevel)} — MORE POLICE INBOUND!`);
+    } else if (store.game.wantedLevel <= 0) {
+      this.policeUnits = [];
+    } else {
+      // Spared / escaped — knock cop back so player can run
+      cop.x = Math.max(120, Math.min(this.currentRoom.width - 120, cop.x + 260));
+    }
+    this.updateHUD();
   }
 
   _updatePlayerMovement(dt) {
@@ -700,7 +843,7 @@ export class WorldEngine {
         dialogue,
         world: this,
         runCutscene: (name) => this.cutsceneRunner.run(this.cutscenes[name]),
-        startBattle: (enemyId) => this.onLaunchBattle(enemyId),
+        startBattle: (enemyId, overrides) => this.onLaunchBattle(enemyId, overrides),
         endChapter: (info) => this.onChapterEnd(info),
       });
       this.updateHUD();
@@ -769,6 +912,22 @@ export class WorldEngine {
     for (const b of room.bloodTrails || []) {
       this._renderBloodTrail(ctx, b);
     }
+    // Permanent crimson bloodstains where any Firefly City citizen was killed!
+    const killedMap = store.game.killedNpcs || {};
+    for (const kId of Object.keys(killedMap)) {
+      const dead = killedMap[kId];
+      if (dead && dead.roomId === room.id) {
+        this._renderBloodTrail(ctx, {
+          x: dead.x,
+          y: dead.y + 4,
+          rx: 22,
+          ry: 9,
+          rot: 0.12,
+          bright: true,
+          drops: [[18, -5, 3.5], [-16, 7, 3], [8, 10, 2.5]],
+        });
+      }
+    }
     this.particles.renderDecals(ctx);
 
     // 4. Zone Portals (soft glowing bioluminescent exit indicators)
@@ -782,9 +941,18 @@ export class WorldEngine {
       this._renderRootEyes(ctx, eye);
     }
 
-    // 6. Y-sorted entities (Trees, Mushrooms, Lanterns, Props, NPCs, Companion, Rowan)
+    // 6. Y-sorted entities (Houses, Streetlamps, Barrels, Trees, Mushrooms, Lanterns, Props, NPCs, Police, Companion, Rowan)
     const drawList = [];
 
+    for (const house of room.houses || []) {
+      drawList.push({ y: house.y, fn: () => renderOldTimeyHouse(ctx, house, this.time) });
+    }
+    for (const lamp of room.streetLamps || []) {
+      drawList.push({ y: lamp.y, fn: () => renderStreetLamp(ctx, lamp.x, lamp.y, this.time) });
+    }
+    for (const barrel of room.burnBarrels || []) {
+      drawList.push({ y: barrel.y, fn: () => renderBurnBarrel(ctx, barrel.x, barrel.y, this.time) });
+    }
     for (const tr of room.trees || []) {
       drawList.push({ y: tr.y, fn: () => this._renderObsidianTree(ctx, tr) });
     }
@@ -800,6 +968,12 @@ export class WorldEngine {
     for (const npc of room.npcs || []) {
       if (npc.condition && !npc.condition(store)) continue;
       drawList.push({ y: npc.y, fn: () => this._renderCharacter(ctx, npc, npc.sprite) });
+    }
+    for (const cop of this.policeUnits) {
+      drawList.push({
+        y: cop.y,
+        fn: () => renderDetailedOverworldSprite(ctx, cop, 'firefly_cop', this.time, true),
+      });
     }
     for (const actor of this.cutsceneActors) {
       drawList.push({ y: actor.y, fn: () => this._renderCharacter(ctx, actor, actor.sprite) });
@@ -850,6 +1024,52 @@ export class WorldEngine {
   }
 
   _renderGround(ctx, room) {
+    if (room.floorStyle === 'wood') {
+      // Warm old-timey wooden floorboards & dark timber interior walls!
+      ctx.fillStyle = '#070506';
+      ctx.fillRect(0, 0, room.width, room.height);
+
+      // Interior room footprint
+      const rx = 70;
+      const ry = 128;
+      const rw = room.width - 140;
+      const rh = room.height - 178;
+      ctx.fillStyle = '#241812';
+      ctx.fillRect(rx, ry, rw, rh);
+
+      // Plank seams
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.lineWidth = 2;
+      for (let py = ry + 26; py < ry + rh; py += 26) {
+        ctx.beginPath();
+        ctx.moveTo(rx, py);
+        ctx.lineTo(rx + rw, py);
+        ctx.stroke();
+      }
+
+      // Back wainscoting timber wall
+      ctx.fillStyle = '#1b1412';
+      ctx.fillRect(rx, 42, rw, ry - 42);
+      ctx.fillStyle = '#473021';
+      ctx.fillRect(rx, 42, rw, 8);
+      ctx.fillRect(rx, ry - 8, rw, 8);
+      for (let wx = rx; wx <= rx + rw; wx += 95) {
+        ctx.fillRect(wx, 42, 7, ry - 42);
+      }
+
+      // Woven old-timey center rug
+      const rugW = Math.min(280, rw * 0.5);
+      const rugH = 120;
+      const rugX = Math.round(room.width * 0.5 - rugW * 0.5);
+      const rugY = Math.round(ry + rh * 0.54 - rugH * 0.5);
+      ctx.fillStyle = '#3d1726';
+      ctx.strokeStyle = '#c49845';
+      ctx.lineWidth = 3;
+      ctx.fillRect(rugX, rugY, rugW, rugH);
+      ctx.strokeRect(rugX + 6, rugY + 6, rugW - 12, rugH - 12);
+      return;
+    }
+
     // Organic textured dark forest floor (replaces flat black box)
     if (!this.floorPattern) {
       this.floorPattern = ctx.createPattern(this.floorTile, 'repeat');
@@ -861,12 +1081,11 @@ export class WorldEngine {
     ctx.fillStyle = `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`;
     ctx.fillRect(0, 0, room.width, room.height);
 
-    // Feathered organic woodland trails + stepping stones
+    // Feathered organic woodland trails + stepping stones (or old-timey cobblestones in Firefly City!)
     for (const path of room.paths || []) {
       ctx.save();
       const cx = path.x + path.w * 0.5;
       const cy = path.y + path.h * 0.5;
-      // Outer soft mossy dirt bleed
       ctx.fillStyle = path.color || 'rgba(18, 25, 36, 0.55)';
       ctx.shadowColor = path.color || 'rgba(18, 25, 36, 0.65)';
       ctx.shadowBlur = 24;
@@ -874,6 +1093,17 @@ export class WorldEngine {
       ctx.roundRect(path.x + 6, path.y + 6, Math.max(20, path.w - 12), Math.max(20, path.h - 12), path.r || 36);
       ctx.fill();
       ctx.shadowBlur = 0;
+
+      if (room.floorStyle === 'cobble') {
+        ctx.strokeStyle = 'rgba(255, 224, 150, 0.09)';
+        ctx.lineWidth = 1.5;
+        for (let bx = path.x + 20; bx < path.x + path.w - 20; bx += 38) {
+          for (let by = path.y + 18; by < path.y + path.h - 18; by += 26) {
+            const offset = ((Math.floor(by / 26) % 2) * 16);
+            ctx.strokeRect(bx + offset, by, 30, 18);
+          }
+        }
+      }
 
       // Subtle worn inner footpath + scattered dark stones
       ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
@@ -1220,6 +1450,91 @@ export class WorldEngine {
       ctx.fillRect(-11, -7, 22, 15);
       ctx.fillStyle = '#e61938';
       ctx.fillRect(-3, -4, 10, 6);
+    } else if (prop.kind === 'shop_counter') {
+      // Old-timey wooden merchant / precinct desk counter
+      ctx.fillStyle = '#0c0806';
+      ctx.fillRect(-116, -20, 232, 42);
+      ctx.fillStyle = '#523421';
+      ctx.fillRect(-112, -16, 224, 34);
+      ctx.fillStyle = '#7a5233';
+      ctx.fillRect(-112, -16, 224, 8);
+      // Glowing lantern & brass register on counter
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(66, -26, 22, 14);
+      ctx.fillStyle = '#2cf4ff';
+      ctx.shadowColor = '#2cf4ff';
+      ctx.shadowBlur = 12;
+      ctx.fillRect(-84, -24, 14, 12);
+    } else if (prop.kind === 'shop_shelf') {
+      ctx.fillStyle = '#3b2517';
+      ctx.strokeStyle = '#080607';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-52, -54, 104, 58);
+      ctx.strokeRect(-52, -54, 104, 58);
+      // Glowing potion bottles & blades on shelves
+      const cols = ['#2cf4ff', '#ffcf56', '#ff2ebd', '#ff2442', '#63e6a8'];
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = cols[i];
+        ctx.fillRect(-40 + i * 18, -44, 10, 14);
+        ctx.fillStyle = cols[(i + 2) % 5];
+        ctx.fillRect(-40 + i * 18, -20, 10, 14);
+      }
+    } else if (prop.kind === 'hearth') {
+      // Warm old-timey brick fireplace with flickering pixel fire!
+      ctx.fillStyle = '#2b2226';
+      ctx.strokeStyle = '#080607';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-38, -56, 76, 58);
+      ctx.strokeRect(-38, -56, 76, 58);
+      ctx.fillStyle = '#0a0708';
+      ctx.fillRect(-22, -30, 44, 30);
+      const fh = Math.round(14 + Math.sin(this.time * 14) * 4);
+      ctx.fillStyle = '#ff4b24';
+      ctx.shadowColor = '#ff7b24';
+      ctx.shadowBlur = 18;
+      ctx.fillRect(-14, -fh - 4, 28, fh);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(-8, -Math.round(fh * 0.7) - 4, 16, Math.round(fh * 0.7));
+    } else if (prop.kind === 'wood_table') {
+      ctx.fillStyle = '#472d1c';
+      ctx.strokeStyle = '#0a0706';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-42, -24, 84, 42);
+      ctx.strokeRect(-42, -24, 84, 42);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(-6, -14, 10, 12);
+    } else if (prop.kind === 'old_bed') {
+      ctx.fillStyle = '#422a1b';
+      ctx.fillRect(-34, -44, 68, 72);
+      ctx.fillStyle = '#d9cfc2';
+      ctx.fillRect(-28, -36, 56, 18);
+      ctx.fillStyle = '#781d34';
+      ctx.fillRect(-28, -16, 56, 38);
+    } else if (prop.kind === 'grandfather_clock') {
+      ctx.fillStyle = '#3b2416';
+      ctx.strokeStyle = '#0a0706';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-22, -88, 44, 92);
+      ctx.strokeRect(-22, -88, 44, 92);
+      // Glowing frozen 11:47 clock face
+      ctx.fillStyle = '#f5eedc';
+      ctx.fillRect(-14, -78, 28, 28);
+      ctx.fillStyle = '#121521';
+      ctx.fillRect(-1, -72, 2, 10);
+      ctx.fillRect(-9, -64, 10, 2);
+      // Swinging brass pendulum
+      const pend = Math.round(Math.sin(this.time * 4) * 6);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(pend - 4, -26, 8, 8);
+    } else if (prop.kind === 'jail_cell') {
+      ctx.fillStyle = '#121520';
+      ctx.fillRect(-64, -56, 128, 66);
+      ctx.fillStyle = '#6f7b91';
+      for (let bx = -58; bx <= 58; bx += 16) {
+        ctx.fillRect(bx, -56, 5, 66);
+      }
+      ctx.fillRect(-64, -56, 128, 6);
+      ctx.fillRect(-64, 4, 128, 6);
     }
     ctx.restore();
   }
@@ -1251,14 +1566,30 @@ export class WorldEngine {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Lantern glow radius expands once Marlowe joins with the brass lantern!
-    const lightR = store.game.companion.joined ? Math.min(w, h) * 0.68 : Math.min(w, h) * 0.5;
+    // Lantern glow radius expands once Marlowe joins with the brass lantern (or inside warm city/houses!)
+    const isBrightZone = this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
+    const lightR = isBrightZone
+      ? Math.min(w, h) * 0.85
+      : store.game.companion.joined
+      ? Math.min(w, h) * 0.68
+      : Math.min(w, h) * 0.5;
     const darkness = ctx.createRadialGradient(px, py, lightR * 0.26, px, py, lightR * 1.48);
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)');
     darkness.addColorStop(0.58, `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`);
-    darkness.addColorStop(1, 'rgba(0, 0, 0, 0.78)');
+    darkness.addColorStop(1, isBrightZone ? 'rgba(0, 0, 0, 0.55)' : 'rgba(0, 0, 0, 0.78)');
     ctx.fillStyle = darkness;
     ctx.fillRect(0, 0, w, h);
+
+    // Flashing red/blue police siren edge glow while Wanted in Firefly City!
+    if ((store.game.wantedLevel || 0) > 0 && this.currentRoom?.isCity) {
+      const bluePhase = Math.floor(this.time * 6) % 2 === 0;
+      const edge = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+      edge.addColorStop(0, 'rgba(0,0,0,0)');
+      edge.addColorStop(1, bluePhase ? 'rgba(56, 132, 255, 0.24)' : 'rgba(255, 36, 66, 0.24)');
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, w, h);
+    }
+
     ctx.restore();
   }
 }
