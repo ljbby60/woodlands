@@ -75,6 +75,8 @@ export function createFreshGameState() {
       visitedFireflyCity: false,
       helpedCinder: false,
       robbedShop: false,
+      ch2IntroSeen: false,
+      ch2GuideIntroSeen: false,
     },
     journal: [
       'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',

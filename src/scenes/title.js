@@ -8,9 +8,10 @@ import { store } from '../engine/state.js';
 import { modals } from '../engine/ui_modals.js';
 
 export class TitleScene {
-  constructor({ onNewGame, onLoadGame, onOpenOwner }) {
+  constructor({ onNewGame, onLoadGame, onStartChapter2, onOpenOwner }) {
     this.onNewGame = onNewGame;
     this.onLoadGame = onLoadGame;
+    this.onStartChapter2 = onStartChapter2;
     this.onOpenOwner = onOpenOwner;
 
     this.overlay = document.getElementById('title-overlay');
@@ -159,6 +160,10 @@ export class TitleScene {
       audio.playUiConfirm();
       this.exit();
       this.onNewGame();
+    } else if (action === 'chapter2') {
+      audio.playUiConfirm();
+      this.exit();
+      if (this.onStartChapter2) this.onStartChapter2();
     } else if (action === 'load-game') {
       if (!store.hasAnySave()) {
         audio.playUiCancel();

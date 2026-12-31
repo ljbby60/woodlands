@@ -253,11 +253,11 @@ export const FIREFLY_ROOMS = {
         y: 282,
         w: 58,
         h: 116,
-        toRoom: 'neon_canopy',
-        toX: 855,
-        toY: 365,
-        color: '#2cf4ff',
-        label: '◀ NEON CANOPY',
+        toRoom: 'hollow_shrine',
+        toX: 460,
+        toY: 320,
+        color: '#9e5bff',
+        label: '◀ CH I ARCHWAY',
       },
       {
         x: 1048,
@@ -265,7 +265,7 @@ export const FIREFLY_ROOMS = {
         w: 58,
         h: 116,
         toRoom: 'firefly_city',
-        toX: 145,
+        toX: 165,
         toY: 785,
         color: '#ffcf56',
         label: '▶ FIREFLY CITY',
@@ -274,11 +274,11 @@ export const FIREFLY_ROOMS = {
   },
 
   // ==========================================================================
-  // ZONE 8: FIREFLY CITY — HUGE OLD-TIMEY FOREST METROPOLIS (2100 x 1560!)
+  // ZONE 8: FIREFLY CITY — CHAPTER II OLD-TIMEY FOREST METROPOLIS (2100 x 1560!)
   // ==========================================================================
   firefly_city: {
     id: 'firefly_city',
-    name: 'FIREFLY CITY',
+    name: 'CH II — FIREFLY CITY',
     width: 2100,
     height: 1560,
     isCity: true,
@@ -314,13 +314,13 @@ export const FIREFLY_ROOMS = {
         id: 'shop_building',
         x: 455,
         y: 420,
-        w: 240,
-        h: 156,
+        w: 255,
+        h: 158,
         roofColor: '#1f2d45',
         wallColor: '#33261e',
         trimColor: '#69462d',
         accentColor: '#2cf4ff',
-        sign: '◈ GLIMMER’S SHOP',
+        sign: '◈ GLIMMER’S POTIONS & SWORDS',
       },
       {
         id: 'precinct_building',
@@ -424,6 +424,60 @@ export const FIREFLY_ROOMS = {
       },
     ],
     npcs: [
+      // --- LANTERN-GUIDE FLICK (YOUR OFFICIAL CHAPTER II CITY GUIDE!) ---
+      {
+        id: 'ff_flick',
+        sprite: 'firefly_folk',
+        x: 265,
+        y: 785,
+        prompt: 'TALK TO FLICK (GUIDE)',
+        condition: (st) => !st.isNpcKilled('ff_flick'),
+        onInteract: async ({ store, dialogue, world, runCutscene, startBattle }) => {
+          const ch = await dialogue.say([
+            {
+              speaker: 'FLICK (CITY GUIDE)',
+              portrait: 'firefly_folk',
+              mood: 'neutral',
+              voice: 'firefly',
+              text: 'Need another tour of {gold}Firefly City{/}, pal? I know every shop, old cottage, homeless barrel, and shortcut in town!',
+              choices: [
+                { label: 'Show me around Firefly City again!', value: 'tour' },
+                { label: 'Where do I buy Potions & Swords?', value: 'shop_dir' },
+                { label: 'I’m good, thanks Flick', value: 'ok' },
+                { label: '⚔ ATTACK FLICK', value: 'kill' },
+              ],
+            },
+          ]);
+          if (ch === 'tour') {
+            await runCutscene('ch2_guide_welcome');
+          } else if (ch === 'shop_dir') {
+            await dialogue.say([
+              {
+                speaker: 'FLICK (CITY GUIDE)',
+                portrait: 'firefly_folk',
+                mood: 'neutral',
+                voice: 'firefly',
+                text: 'Walk east a little, then head straight {cyan}NORTH{/} up the West Connector Alley! Look for the glowing cyan sign: {cyan}◈ GLIMMER’S POTIONS & SWORDS{/}—walk right through the front door!',
+              },
+            ]);
+          } else if (ch === 'kill') {
+            await handleKillableAttack({
+              npcId: 'ff_flick',
+              displayName: 'Flick the City Guide',
+              sprite: 'firefly_folk',
+              goldReward: 25,
+              x: 265,
+              y: 785,
+              roomId: 'firefly_city',
+              store,
+              dialogue,
+              world,
+              startBattle,
+            });
+          }
+        },
+      },
+
       // --- LITTLE GLOWING FIREFLY-FOLK CREATURES ---
       {
         id: 'ff_pip',
@@ -888,22 +942,23 @@ export const FIREFLY_ROOMS = {
         label: '▲ ENTER',
       },
     ],
-    onEnter: ({ store }) => {
+    onEnter: ({ store, runCutscene }) => {
+      store.game.chapter = 2;
       if (!store.game.flags.visitedFireflyCity) {
         store.game.flags.visitedFireflyCity = true;
-        store.addJournal(
-          'Crossed the Toll Bridge into Firefly City—an old-timey lantern-lit forest metropolis full of glowing creatures, walkable houses, Glimmer’s Shop, and armed Police.'
-        );
+      }
+      if (!store.game.flags.ch2GuideIntroSeen) {
+        runCutscene('ch2_guide_welcome');
       }
     },
   },
 
   // ==========================================================================
-  // INTERIOR 1: GLIMMER'S CURIOS & BLADES (DEDICATED SHOP!)
+  // INTERIOR 1: GLIMMER'S POTIONS & SWORDS (DEDICATED CHAPTER II SHOP!)
   // ==========================================================================
   firefly_shop: {
     id: 'firefly_shop',
-    name: 'GLIMMER’S CURIOS & BLADES',
+    name: 'GLIMMER’S POTIONS & SWORDS',
     width: 760,
     height: 560,
     floorStyle: 'wood',
@@ -922,7 +977,7 @@ export const FIREFLY_ROOMS = {
         sprite: 'firefly_shop',
         x: 380,
         y: 205,
-        prompt: 'SHOP — GLIMMER',
+        prompt: 'SHOP — POTIONS & SWORDS',
         condition: (st) => !st.isNpcKilled('ff_glimmer'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
           const ch = await dialogue.say([
@@ -931,9 +986,9 @@ export const FIREFLY_ROOMS = {
               portrait: 'firefly_shop',
               mood: 'neutral',
               voice: 'shopkeeper',
-              text: 'Welcome to {cyan}Glimmer’s Curios & Blades{/}! Got hot meat pies, obsidian blades, copper-lined coats—and if the cops are after you, I can make fines disappear for a fee!',
+              text: 'Welcome to {cyan}Glimmer’s Potions & Swords{/}! Got bubbling {red}Health Potions{/}, razor {cyan}Obsidian & Neon Swords{/}, armor—and if the cops are after you, I can make fines disappear for a fee!',
               choices: [
-                { label: '◈ OPEN DEDICATED SHOP (BUY / SELL)', value: 'shop' },
+                { label: '◈ BUY POTIONS & SWORDS (OPEN SHOP)', value: 'shop' },
                 { label: 'Ask About Firefly City', value: 'lore' },
                 { label: '⚔ ROB & ATTACK GLIMMER', value: 'kill' },
               ],

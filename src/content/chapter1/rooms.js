@@ -260,8 +260,7 @@ export const ROOMS = {
       { x: 390, y: 80, w: 150, h: 45, condition: (st) => !st.game.flags.wardenCleared },
       { x: 0, y: 0, w: 80, h: 300 },
       { x: 0, y: 440, w: 80, h: 280 },
-      { x: 865, y: 0, w: 95, h: 300 },
-      { x: 865, y: 440, w: 95, h: 280 },
+      { x: 865, y: 0, w: 95, h: 720 },
       { x: 0, y: 650, w: 390, h: 70 },
       { x: 540, y: 650, w: 420, h: 70 },
     ],
@@ -287,17 +286,6 @@ export const ROOMS = {
         toY: 365,
         color: '#2cf4ff',
         label: '◀ GLADE',
-      },
-      {
-        x: 882,
-        y: 310,
-        w: 62,
-        h: 120,
-        toRoom: 'firefly_bridge',
-        toX: 115,
-        toY: 340,
-        color: '#ffcf56',
-        label: '▶ FIREFLY CITY',
       },
       {
         x: 400,
@@ -821,14 +809,21 @@ export const ROOMS = {
       {
         x: 460,
         y: 235,
-        prompt: 'INSPECT ARCHWAY',
+        prompt: 'ENTER CHAPTER II ARCHWAY',
         condition: (st) => st.game.flags.sovereignDefeated,
-        onInteract: async ({ dialogue }) => {
-          await dialogue.say([
+        onInteract: async ({ dialogue, world }) => {
+          const ch = await dialogue.say([
             {
-              text: 'The gnarled Archway stands open over an abyss of glowing roots. Beyond it lies {gold}Chapter II{/}.',
+              text: 'The gnarled Archway stands wide open over a glowing golden valley. Beyond the treeline lies {gold}CHAPTER II — FIREFLY CITY{/}.',
+              choices: [
+                { label: '▶ BEGIN CHAPTER II: FIREFLY CITY', value: 'ch2' },
+                { label: 'Stay in Chapter I for now', value: 'stay' },
+              ],
             },
           ]);
+          if (ch === 'ch2' && world.onStartChapter2) {
+            world.onStartChapter2();
+          }
         },
       },
     ],

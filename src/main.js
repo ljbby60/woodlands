@@ -12,6 +12,7 @@ import { BattleEngine } from './engine/battle.js';
 import { OwnerAccountController } from './engine/owner.js';
 import { BootScene } from './scenes/boot.js';
 import { TitleScene } from './scenes/title.js';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js';
 import { ROOMS } from './content/chapter1/rooms.js';
 import { ENEMIES } from './content/chapter1/enemies.js';
 import { CUTSCENES } from './content/chapter1/cutscenes.js';
@@ -28,7 +29,7 @@ class WoodlandsGame {
     this.height = window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // State machine: 'unlock' -> 'boot' -> 'title' -> 'world' <-> 'battle'
+    // State machine: 'unlock' -> 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro'
     this.mode = 'unlock';
 
     // Core subsystems
@@ -40,6 +41,7 @@ class WoodlandsGame {
       onLaunchBattle: (enemyId, overrides) => this.launchBattle(enemyId, overrides),
       onReturnToTitle: () => this.transitionToTitle(),
       onChapterEnd: (info) => this.showChapterEnd(info),
+      onStartChapter2: () => this.startChapter2(),
     });
 
     this.cutscenes = new CutsceneRunner(this.world, (enemyId) => this.launchBattle(enemyId));
@@ -50,9 +52,14 @@ class WoodlandsGame {
       this.title.enter();
     });
 
+    this.ch2Intro = new Chapter2IntroScene(() => {
+      this._enterFireflyCityAfterIntro();
+    });
+
     this.title = new TitleScene({
       onNewGame: () => this.startNewGame(),
       onLoadGame: () => this.startLoadedGame(),
+      onStartChapter2: () => this.startChapter2(),
       onOpenOwner: () => {
         if (store.owner.unlocked) this.owner.openPanel();
         else this.owner.openPasscodeModal();
@@ -65,6 +72,7 @@ class WoodlandsGame {
       launchBoss: (enemyId) => this.ownerLaunchBoss(enemyId),
       skipToEnding: (outcome) => this.ownerSkipToEnding(outcome),
       replayIntro: () => this.ownerReplayIntro(),
+      startChapter2: () => this.startChapter2(),
     });
 
     this._bindResize();
@@ -272,6 +280,35 @@ class WoodlandsGame {
     this.endOverlay.classList.remove('hidden');
   }
 
+  startChapter2() {
+    this._fadeTransition(() => {
+      this.title.exit();
+      this.world.hideWorldUI();
+      this.endOverlay.classList.add('hidden');
+      input.setGameplayContext(false);
+
+      // Prepare Chapter 2 state cleanly while keeping existing stats/items if coming from Chapter 1!
+      store.game.chapter = 2;
+      store.game.companion.joined = true;
+      store.game.flags.introCutsceneSeen = true;
+      store.game.flags.ch2GuideIntroSeen = false;
+      if ((store.game.player.gold || 0) < 45) {
+        store.game.player.gold = 45;
+      }
+
+      this.mode = 'ch2_intro';
+      this.ch2Intro.start();
+    });
+  }
+
+  _enterFireflyCityAfterIntro() {
+    this._fadeTransition(() => {
+      this.mode = 'world';
+      // Drop Rowan & Marlowe right at the West Gate of Firefly City facing Flick the City Guide!
+      this.world.enterWorld('firefly_city', 190, 785, false);
+    });
+  }
+
   showChapterEnd({ title, body }) {
     input.setGameplayContext(false);
     document.getElementById('end-kicker').textContent = 'CHAPTER I COMPLETE';
@@ -281,9 +318,18 @@ class WoodlandsGame {
     const actions = document.getElementById('end-actions');
     actions.innerHTML = '';
 
+    const ch2Btn = document.createElement('button');
+    ch2Btn.className = 'rpg-pill-btn primary';
+    ch2Btn.textContent = '▶ BEGIN CHAPTER II: FIREFLY CITY';
+    ch2Btn.addEventListener('click', () => {
+      audio.playUiConfirm();
+      this.endOverlay.classList.add('hidden');
+      this.startChapter2();
+    });
+
     const keepBtn = document.createElement('button');
-    keepBtn.className = 'rpg-pill-btn primary';
-    keepBtn.textContent = 'CONTINUE EXPLORING';
+    keepBtn.className = 'rpg-pill-btn';
+    keepBtn.textContent = 'EXPLORE CHAPTER I';
     keepBtn.addEventListener('click', () => {
       audio.playUiConfirm();
       this.endOverlay.classList.add('hidden');
@@ -298,7 +344,7 @@ class WoodlandsGame {
       this.transitionToTitle();
     });
 
-    actions.append(keepBtn, titleBtn);
+    actions.append(ch2Btn, keepBtn, titleBtn);
     this.endOverlay.classList.remove('hidden');
   }
 
@@ -314,6 +360,8 @@ class WoodlandsGame {
         this.boot.update(dt);
       } else if (this.mode === 'title') {
         this.title.update(dt);
+      } else if (this.mode === 'ch2_intro') {
+        this.ch2Intro.update(dt);
       } else if (this.mode === 'world') {
         dialogue.update(dt);
         this.world.update(dt, this.width, this.height);
@@ -332,6 +380,8 @@ class WoodlandsGame {
         this.boot.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'title') {
         this.title.render(this.ctx, this.width, this.height);
+      } else if (this.mode === 'ch2_intro') {
+        this.ch2Intro.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'world') {
         this.world.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'battle') {

@@ -1,5 +1,5 @@
 // ============================================================================
-// WOODLANDS — Chapter 1 & Firefly City Items + Shop Goods Registry
+// WOODLANDS — Chapter 1 & Chapter 2 (Firefly City) Items, Potions & Swords
 // ============================================================================
 
 export const ITEMS = {
@@ -36,66 +36,76 @@ export const ITEMS = {
     battleFlavor: 'A blinding golden warmth restores your battered soul.',
   },
 
-  // --- FIREFLY CITY DEDICATED SHOP GOODS ---
-  firefly_cider: {
-    id: 'firefly_cider',
-    name: 'Firefly Cider',
-    heal: 22,
-    price: 15,
+  // --- CHAPTER 2: FIREFLY CITY POTIONS, SWORDS & ARMOR ---
+  crimson_potion: {
+    id: 'crimson_potion',
+    name: 'Crimson Health Potion',
+    heal: 26,
+    price: 16,
     shop: true,
-    category: 'FOOD',
-    desc: 'Fizzy glowing amber cider brewed in Firefly City cellars. Burns sweet all the way down.',
-    battleFlavor: 'Golden sparks pop on your tongue as your strength snaps back!',
+    category: 'POTION',
+    desc: 'Glowing ruby-red glass potion brewed in Firefly City apothecaries. Restores 26 HP in one gulp.',
+    battleFlavor: 'Sweet crimson warmth rushes through your veins! (+26 HP)',
+  },
+  glow_potion: {
+    id: 'glow_potion',
+    name: 'Firefly Vitality Potion',
+    heal: 42,
+    price: 28,
+    shop: true,
+    category: 'POTION',
+    desc: 'Swirling amber-and-cyan potion bottled from lantern nectar. Restores 42 HP.',
+    battleFlavor: 'Golden sparks flash behind your eyes as wounds snap shut! (+42 HP)',
+  },
+  lantern_elixir: {
+    id: 'lantern_elixir',
+    name: 'Grand Lantern Elixir',
+    heal: 75,
+    price: 46,
+    shop: true,
+    category: 'POTION',
+    desc: 'Top-shelf wax-sealed Firefly Elixir. Fully restores almost any catastrophic injury (+75 HP).',
+    battleFlavor: 'Blinding amber warmth floods your entire body! (+75 HP)',
   },
   meat_pie: {
     id: 'meat_pie',
     name: 'Old-Timey Meat Pie',
     heal: 32,
-    price: 24,
+    price: 22,
     shop: true,
     category: 'FOOD',
     desc: 'Flaky crust stuffed with peppered mystery woodland meat. Better not ask whose.',
     battleFlavor: 'Savory, greasy, and disturbingly delicious. (+32 HP)',
   },
-  void_coffee: {
-    id: 'void_coffee',
-    name: 'Pitch-Black Espresso',
-    heal: 40,
-    price: 34,
+  iron_shortsword: {
+    id: 'iron_shortsword',
+    name: 'Iron Shortsword',
+    price: 30,
     shop: true,
-    category: 'FOOD',
-    desc: 'Brewed from roasted shadow-beans. Tastes like jet fuel and makes your heart beat in 7/8 time.',
-    battleFlavor: 'Your pupils dilate to saucers—pure chaotic energy floods your veins!',
-  },
-  lantern_tonic: {
-    id: 'lantern_tonic',
-    name: 'Distilled Lantern Tonic',
-    heal: 60,
-    price: 48,
-    shop: true,
-    category: 'FOOD',
-    desc: 'Pure Firefly City street-lamp nectar in a wax-sealed bottle. Fully restores almost any wound.',
-    battleFlavor: 'Blinding amber warmth knits torn flesh back together!',
-  },
-  rusty_switchblade: {
-    id: 'rusty_switchblade',
-    name: 'Alley Switchblade',
-    price: 35,
-    shop: true,
-    category: 'WEAPON',
+    category: 'SWORD',
     equipSlot: 'weapon',
-    atkBonus: 4,
-    desc: 'Flicks open with a nasty brass snap. Raises your base ATK by +4 immediately.',
+    atkBonus: 5,
+    desc: 'Old-timey forged forest blade with a leather-wrapped grip. Immediately boosts ATK by +5.',
   },
-  obsidian_cleaver: {
-    id: 'obsidian_cleaver',
-    name: 'Obsidian Cleaver',
-    price: 78,
+  obsidian_longsword: {
+    id: 'obsidian_longsword',
+    name: 'Obsidian Longsword',
+    price: 68,
     shop: true,
-    category: 'WEAPON',
+    category: 'SWORD',
     equipSlot: 'weapon',
-    atkBonus: 9,
-    desc: 'Heavy black-glass butcher blade forged in the lower alley. Raises ATK by +9!',
+    atkBonus: 10,
+    desc: 'Razor black-glass longsword quenched in glowing river water. Carves through armor (+10 ATK)!',
+  },
+  neon_voidblade: {
+    id: 'neon_voidblade',
+    name: 'Neon Voidblade',
+    price: 120,
+    shop: true,
+    category: 'SWORD',
+    equipSlot: 'weapon',
+    atkBonus: 16,
+    desc: 'Legendary Firefly City contraband sword humming with cyan-and-crimson light (+16 ATK)!',
   },
   patched_overcoat: {
     id: 'patched_overcoat',
@@ -110,7 +120,7 @@ export const ITEMS = {
   firefly_charm: {
     id: 'firefly_charm',
     name: 'Stolen Firefly Locket',
-    price: 68,
+    price: 65,
     shop: true,
     category: 'ARMOR',
     equipSlot: 'armor',
@@ -120,12 +130,13 @@ export const ITEMS = {
 };
 
 export const SHOP_STOCK = [
-  'firefly_cider',
+  'crimson_potion',
+  'glow_potion',
+  'lantern_elixir',
   'meat_pie',
-  'void_coffee',
-  'lantern_tonic',
-  'rusty_switchblade',
-  'obsidian_cleaver',
+  'iron_shortsword',
+  'obsidian_longsword',
+  'neon_voidblade',
   'patched_overcoat',
   'firefly_charm',
 ];

@@ -58,12 +58,13 @@ function createForestFloorTile() {
 }
 
 export class WorldEngine {
-  constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd }) {
+  constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd, onStartChapter2 }) {
     this.rooms = rooms;
     this.cutscenes = cutscenes;
     this.onLaunchBattle = onLaunchBattle;
     this.onReturnToTitle = onReturnToTitle;
     this.onChapterEnd = onChapterEnd;
+    this.onStartChapter2 = onStartChapter2;
 
     this.particles = new ParticleSystem();
     this.floorTile = createForestFloorTile();

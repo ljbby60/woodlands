@@ -474,4 +474,119 @@ export const CUTSCENES = {
       });
     }
   },
+
+  // ==========================================================================
+  // CHAPTER II OPENING GUIDE CUTSCENE: FLICK'S GUIDED TOUR OF FIREFLY CITY
+  // ==========================================================================
+  ch2_guide_welcome: async (cs) => {
+    store.game.chapter = 2;
+    store.game.flags.ch2IntroSeen = true;
+    store.game.flags.ch2GuideIntroSeen = true;
+    store.game.flags.visitedFireflyCity = true;
+    store.game.companion.joined = true;
+
+    cs.playMusic('firefly');
+    cs.faceActor('player', 'right');
+    await cs.wait(260);
+
+    const takeTour = await cs.say([
+      {
+        speaker: 'FLICK (CITY GUIDE)',
+        portrait: 'firefly_folk',
+        mood: 'neutral',
+        voice: 'firefly',
+        text: 'WELL HEY THERE, NEWCOMERS! Welcome to {gold}CHAPTER II — FIREFLY CITY{/}! Name’s {cyan}Flick{/}, official Lantern-Guide of the valley!',
+      },
+      {
+        speaker: 'MARLOWE',
+        portrait: 'marlowe',
+        mood: 'smirk',
+        voice: 'marlowe',
+        text: 'Wait—there’s a whole damn old-timey city hidden past the Hollow Archway? And why are all you little guys glowing?',
+      },
+      {
+        speaker: 'FLICK (CITY GUIDE)',
+        portrait: 'firefly_folk',
+        mood: 'neutral',
+        voice: 'firefly',
+        text: 'We’re Firefly-folk, pal—not bugs, so don’t call us that unless you want a shoe thrown at your head! Want me to walk you around and show you the {cyan}Potions & Swords Shop{/}, the {gold}houses{/}, and the {red}Police{/}?',
+        choices: [
+          { label: 'Yes! Give us the guided tour!', value: 'tour' },
+          { label: 'No thanks, I’ll explore myself', value: 'skip' },
+        ],
+      },
+    ]);
+
+    if (takeTour === 'tour') {
+      // Stop 1: Glimmer's Potions & Swords Shop!
+      await cs.panCamera(455, 420, 1.15);
+      cs.sparks(455, 400, '#2cf4ff', 28);
+      await cs.say([
+        {
+          speaker: 'FLICK (CITY GUIDE)',
+          portrait: 'firefly_folk',
+          mood: 'neutral',
+          voice: 'firefly',
+          text: 'First stop: {cyan}GLIMMER’S POTIONS & SWORDS{/}! Walk right through that glowing front door to buy healing {red}Potions{/}, forged {cyan}Swords{/}, and heavy coats!',
+        },
+      ]);
+
+      // Stop 2: Firefly Police Precinct!
+      await cs.panCamera(1050, 395, 1.1);
+      await cs.say([
+        {
+          speaker: 'FLICK (CITY GUIDE)',
+          portrait: 'firefly_folk',
+          mood: 'neutral',
+          voice: 'firefly',
+          text: 'Dead north is the {cyan}FIREFLY POLICE PRECINCT{/}. Fair warning: every citizen and house in this city is open—you {red}can{/} attack anybody you see... but kill someone and the Police will come tearing down the street after you!',
+        },
+      ]);
+
+      // Stop 3: Old-Timey Houses, Crazy Locals & Homeless Alley!
+      await cs.panCamera(685, 1080, 1.2);
+      await cs.say([
+        {
+          speaker: 'FLICK (CITY GUIDE)',
+          portrait: 'firefly_folk',
+          mood: 'neutral',
+          voice: 'firefly',
+          text: 'Down south you’ve got {gold}Granny Wick’s Cottage{/} (free hot stew!), {gold}Old Cinder{/} warming by his trash barrel, {gold}Hollis’s Clock Parlor{/}, the {gold}Crooked Inn{/}, and crazy {magenta}Tin-Hat Barnaby{/} screaming at streetlights!',
+        },
+      ]);
+
+      // Stop 4: Return to player + mention Toll Bridge & hand welcome gold!
+      await cs.panCamera(store.game.player.x, store.game.player.y, 1.0);
+      cs.releaseCamera();
+      store.addGold(25);
+      cs.playSfx('save');
+      cs.world.updateHUD();
+      await cs.say([
+        {
+          speaker: 'FLICK (CITY GUIDE)',
+          portrait: 'firefly_folk',
+          mood: 'neutral',
+          voice: 'firefly',
+          text: 'Oh—and if you head back west out the gate, watch out for {gold}Grumblegut the Bridge Troll{/} on the toll bridge! Here’s {gold}25 GOLD{/} on the house so you can grab a Potion or Sword at Glimmer’s right away. Enjoy Firefly City!',
+        },
+      ]);
+    } else {
+      store.addGold(25);
+      cs.world.updateHUD();
+      await cs.say([
+        {
+          speaker: 'FLICK (CITY GUIDE)',
+          portrait: 'firefly_folk',
+          mood: 'neutral',
+          voice: 'firefly',
+          text: 'Suit yourself! Here’s {gold}25 GOLD{/} to get started. {cyan}Glimmer’s Potions & Swords{/} is straight north-east up the lane—holler if you need directions!',
+        },
+      ]);
+    }
+
+    store.addJournal(
+      'Arrived in Chapter II — Firefly City! Flick the City Guide showed me Glimmer’s Potions & Swords, the walkable old-timey houses, and warned me about the Firefly Police.'
+    );
+    cs.releaseCamera();
+  },
 };

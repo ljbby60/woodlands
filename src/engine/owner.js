@@ -189,22 +189,35 @@ export class OwnerAccountController {
       },
     ]);
 
-    // 2. WARP TO ANY ZONE / PART OF THE GAME
-    addSection('WARP TO ANY ZONE (CHAPTER 1 + FIREFLY CITY)', [
+    // 2. CHAPTER II — FIREFLY CITY (Cinematic Intro, Guide, Shop, Houses, Police!)
+    addSection('CHAPTER II — FIREFLY CITY', [
+      {
+        label: '★ PLAY CH II CINEMATIC INTRO (WALK-IN + TOUR + GUIDE)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.startChapter2) this.cb.startChapter2();
+        },
+      },
+      { label: 'WARP: Firefly City (Huge Plaza)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
+      { label: 'WARP: Glimmer’s Potions & Swords', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
+      { label: 'WARP: Rickety Bridge (Bridge Troll)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
+      { label: 'WARP: Firefly Police Precinct', onClick: () => { this.closePanel(); this.cb.warpToRoom('house_precinct', 410, 380); } },
+      { label: 'Play Flick’s Guided Tour Cutscene', onClick: () => { this.closePanel(); this.cb.playCutscene('firefly_city', 'ch2_guide_welcome'); } },
+    ]);
+
+    // 3. WARP TO CHAPTER I ZONES
+    addSection('WARP TO CHAPTER I ZONES', [
       { label: '1. Pitch-Black Thicket', onClick: () => { this.closePanel(); this.cb.warpToRoom('thicket_awakening', 440, 420); } },
       { label: '2. Neon Canopy (Boss I Gate)', onClick: () => { this.closePanel(); this.cb.warpToRoom('neon_canopy', 465, 420); } },
       { label: '3. Whispering Glade (River)', onClick: () => { this.closePanel(); this.cb.warpToRoom('whispering_glade', 560, 365); } },
       { label: '4. Hidden Root Den (Secret)', onClick: () => { this.closePanel(); this.cb.warpToRoom('hidden_root_den', 400, 440); } },
       { label: '5. Crimson Clearing (Boss II)', onClick: () => { this.closePanel(); this.cb.warpToRoom('blood_clearing', 470, 500); } },
       { label: '6. Hollow Shrine (Final Boss)', onClick: () => { this.closePanel(); this.cb.warpToRoom('hollow_shrine', 460, 540); } },
-      { label: '7. Rickety Bridge (Bridge Troll!)', extraClass: 'active-toggle', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
-      { label: '8. FIREFLY CITY (Huge Plaza!)', extraClass: 'active-toggle', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
-      { label: '9. Glimmer’s Dedicated Shop', extraClass: 'active-toggle', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
-      { label: '10. Firefly Police Precinct', onClick: () => { this.closePanel(); this.cb.warpToRoom('house_precinct', 410, 380); } },
     ]);
 
-    // 3. PLAY ANY STORY CUTSCENE DIRECTLY
-    addSection('PLAY ANY CUTSCENE', [
+    // 4. PLAY ANY STORY CUTSCENE DIRECTLY
+    addSection('PLAY CHAPTER I CUTSCENES', [
       { label: 'Cutscene 1: Awakening & Marlowe', onClick: () => { this.closePanel(); this.cb.playCutscene('thicket_awakening', 'opening_awakening'); } },
       { label: 'Cutscene 2: Hollow Warden (Cards)', onClick: () => { this.closePanel(); this.cb.playCutscene('neon_canopy', 'warden_gate_intro'); } },
       { label: 'Cutscene 3: Crimson Clearing Camp', onClick: () => { this.closePanel(); this.cb.playCutscene('blood_clearing', 'clearing_discovery'); } },
@@ -212,13 +225,13 @@ export class OwnerAccountController {
       { label: 'Cutscene 5: Final Boss Sovereign Intro', onClick: () => { this.closePanel(); this.cb.playCutscene('hollow_shrine', 'sovereign_boss_intro'); } },
     ]);
 
-    // 4. FIGHT ANY BOSS DIRECTLY (With Live Skip Buttons Inside Battle!)
+    // 5. FIGHT ANY BOSS DIRECTLY (With Live Skip Buttons Inside Battle!)
     addSection('FIGHT ANY BOSS (LIVE SKIP AVAILABLE IN BATTLE)', [
       { label: 'Mini-Boss: Snare-Maw (Easy)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('snare_maw'); } },
-      { label: 'Mini-Boss: Grumblegut Bridge Troll', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('bridge_troll'); } },
+      { label: 'Ch II Mini-Boss: Grumblegut Bridge Troll', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('bridge_troll'); } },
       { label: 'Boss I: Hollow Warden — Cards (Fair)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('hollow_warden'); } },
       { label: 'Boss II: Briar Duchess (Medium)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('briar_duchess'); } },
-      { label: 'Police Boss: Chief Captain Brass', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('firefly_chief'); } },
+      { label: 'Ch II Police Boss: Chief Captain Brass', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('firefly_chief'); } },
       { label: 'FINAL BOSS: Canopy Sovereign (HARD!)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('canopy_sovereign'); } },
     ]);
   }
