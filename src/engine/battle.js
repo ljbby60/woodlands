@@ -9,6 +9,7 @@ import { audio } from './audio.js';
 import { input } from './input.js';
 import { store } from './state.js';
 import { ParticleSystem } from './particles.js';
+import { assets } from './assets.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
 export class BattleEngine {
@@ -773,25 +774,30 @@ export class BattleEngine {
     this.particles.renderDecals(ctx);
 
     const ex = w * 0.5;
-    const ey = Math.max(152, h * 0.29);
-    const aura = ctx.createRadialGradient(ex, ey, 12, ex, ey, Math.min(w, h) * 0.38);
+    const isShort = h < 500;
+    const ey =
+      this.phase === 'enemy_dodge'
+        ? (isShort ? h * 0.29 : Math.max(162, h * 0.29))
+        : (isShort ? h * 0.39 : Math.max(245, h * 0.40));
+    const aura = ctx.createRadialGradient(ex, ey, 16, ex, ey, Math.min(w, h) * 0.44);
     const auraCol =
       this.enemy.sprite === 'sovereign'
-        ? 'rgba(255, 28, 60, 0.32)'
+        ? 'rgba(255, 28, 60, 0.36)'
         : this.enemy.sprite === 'duchess'
-        ? 'rgba(255, 46, 189, 0.26)'
+        ? 'rgba(255, 46, 189, 0.28)'
         : this.enemy.sprite === 'warden'
-        ? 'rgba(158, 91, 255, 0.26)'
-        : 'rgba(230, 25, 56, 0.22)';
+        ? 'rgba(255, 207, 86, 0.26)'
+        : 'rgba(230, 25, 56, 0.24)';
     aura.addColorStop(0, auraCol);
+    aura.addColorStop(0.55, 'rgba(20, 8, 28, 0.14)');
     aura.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, w, h);
 
-    this._renderEnemy(ctx, ex, ey);
+    this._renderEnemy(ctx, ex, ey, w, h);
 
     if (this.enemySpeech) {
-      this._renderSpeechBubble(ctx, ex + 90, ey - 58, this.enemySpeech, w);
+      this._renderSpeechBubble(ctx, ex + Math.min(115, w * 0.16), ey - 58, this.enemySpeech, w);
     }
     if (this.phase === 'fight_bar') {
       this._renderFightBar(ctx, w, h);
@@ -816,287 +822,100 @@ export class BattleEngine {
     ctx.restore();
   }
 
-  _renderEnemy(ctx, ex, ey) {
-    const shakeX = this.enemyShake > 0 ? Math.sin(this.time * 95) * 14 * this.enemyShake : 0;
-    const breath = Math.sin(this.time * 2.8) * 5;
+  _renderEnemy(ctx, ex, ey, w, h) {
+    const shakeX = this.enemyShake > 0 ? Math.sin(this.time * 95) * 16 * this.enemyShake : 0;
+    const breathY = Math.sin(this.time * 2.4) * 5.5;
+    const swayRot = Math.sin(this.time * 1.5) * 0.028;
     const injured = this.enemyHp < this.enemyMaxHp * 0.55;
 
+    const artMap = {
+      warden: 'boss_warden',
+      duchess: 'boss_duchess',
+      sovereign: 'boss_sovereign',
+      snare_maw: 'enemy_snaremaw',
+    };
+    const img = assets.get(artMap[this.enemy.sprite] || 'boss_warden');
+
     ctx.save();
-    ctx.translate(ex + shakeX, ey + breath);
+    ctx.translate(ex + shakeX, ey + breathY);
 
-    if (this.enemy.sprite === 'warden') {
-      // BOSS 1: THE HOLLOW WARDEN — Card-Throwing Stag-Skull Guardian
-      ctx.strokeStyle = injured ? '#ff2442' : '#9e5bff';
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = 18;
-      ctx.lineWidth = 4;
-      for (const side of [-1, 1]) {
-        const flap = Math.sin(this.time * 2.4 + side) * 10;
-        ctx.beginPath();
-        ctx.moveTo(side * 26, -12);
-        ctx.quadraticCurveTo(side * 90, -44 + flap, side * 124, 14 + flap);
-        ctx.moveTo(side * 30, 12);
-        ctx.quadraticCurveTo(side * 78, 8 + flap, side * 104, 52 + flap);
-        ctx.stroke();
-      }
-      ctx.shadowBlur = 0;
-
-      // Layered royal woodland coat with gold shoulder pauldrons
-      const coatG = ctx.createLinearGradient(0, -24, 0, 82);
-      coatG.addColorStop(0, this.enemyFlash > 0 ? '#ffffff' : '#211833');
-      coatG.addColorStop(1, '#090710');
-      ctx.fillStyle = coatG;
-      ctx.strokeStyle = injured ? '#ff2442' : '#ffcf56';
-      ctx.lineWidth = 2.4;
+    // Subtle dramatic floating embers behind boss
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 8; i++) {
+      const a = this.time * 0.8 + (i / 8) * Math.PI * 2;
+      const rx = Math.cos(a) * Math.min(130, w * 0.16);
+      const ry = Math.sin(a * 1.3) * 48;
+      ctx.fillStyle =
+        this.enemy.sprite === 'duchess'
+          ? 'rgba(255, 46, 189, 0.55)'
+          : this.enemy.sprite === 'warden'
+          ? 'rgba(255, 207, 86, 0.55)'
+          : 'rgba(255, 36, 66, 0.55)';
       ctx.beginPath();
-      ctx.moveTo(-48, 82);
-      ctx.lineTo(-30, -22);
-      ctx.lineTo(30, -22);
-      ctx.lineTo(48, 82);
-      ctx.closePath();
+      ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
+    }
+    ctx.restore();
 
-      // Ribbed chest lantern core
-      const coreCol = this.mercy >= 100 ? '#ffcf56' : injured ? '#ff2442' : '#2cf4ff';
-      ctx.fillStyle = coreCol;
-      ctx.shadowColor = coreCol;
-      ctx.shadowBlur = 24;
-      ctx.beginPath();
-      ctx.ellipse(0, 18, 13, 21, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+    if (img) {
+      const maxH = this.phase === 'enemy_dodge'
+        ? Math.min(220, h * 0.34)
+        : Math.min(310, h * 0.44);
+      const scaleBoost = this.enemy.sprite === 'sovereign' ? 1.15 : 1.0;
+      const targetH = maxH * scaleBoost;
+      const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
+      const targetW = targetH * aspect;
 
-      // Branched antlers
-      ctx.strokeStyle = '#3d3054';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-18, -56); ctx.lineTo(-60, -108);
-      ctx.moveTo(-38, -82); ctx.lineTo(-24, -112);
-      ctx.moveTo(-44, -74); ctx.lineTo(-68, -76);
-      ctx.moveTo(18, -56); ctx.lineTo(60, -108);
-      ctx.moveTo(38, -82); ctx.lineTo(24, -112);
-      ctx.moveTo(44, -74); ctx.lineTo(68, -76);
-      ctx.stroke();
-
-      // Stag-skull mask
-      ctx.fillStyle = this.enemyFlash > 0 ? '#ffffff' : '#1e182c';
-      ctx.strokeStyle = injured ? '#ff2442' : '#f7f1e1';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(0, -78); ctx.lineTo(32, -48); ctx.lineTo(24, -8); ctx.lineTo(0, 8); ctx.lineTo(-24, -8); ctx.lineTo(-32, -48);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Eyes
-      const eyeCol = injured ? '#ff2442' : '#ffcf56';
-      ctx.fillStyle = eyeCol;
-      ctx.shadowColor = eyeCol;
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.ellipse(-11, -42, 6.5, 9.5, -0.2, 0, Math.PI * 2);
-      ctx.ellipse(11, -42, 6.5, 9.5, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Orbiting glowing playing cards fanning around him!
-      for (let i = 0; i < 5; i++) {
-        const ang = this.time * 1.9 + (i / 5) * Math.PI * 2;
-        const cx = Math.cos(ang) * 92;
-        const cy = 6 + Math.sin(ang) * 28;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(ang + 0.5);
-        ctx.fillStyle = '#faf6ec';
-        ctx.strokeStyle = i % 2 === 0 ? '#ff2442' : '#ffcf56';
-        ctx.shadowColor = ctx.strokeStyle;
-        ctx.shadowBlur = 10;
-        ctx.lineWidth = 1.8;
-        ctx.fillRect(-9, -13, 18, 26);
-        ctx.strokeRect(-9, -13, 18, 26);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = i % 2 === 0 ? '#ff2442' : '#12101c';
-        ctx.beginPath();
-        ctx.moveTo(0, -5); ctx.lineTo(4, 0); ctx.lineTo(0, 5); ctx.lineTo(-4, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-    } else if (this.enemy.sprite === 'duchess') {
-      // BOSS 2: THE BRIAR DUCHESS — Porcelain Mask, Thorn Crown & Crimson Vine Whips
-      ctx.strokeStyle = '#ff2ebd';
-      ctx.shadowColor = '#ff2ebd';
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 3.5;
-      for (const side of [-1, 1]) {
-        const wave = Math.sin(this.time * 3 + side) * 14;
-        ctx.beginPath();
-        ctx.moveTo(side * 22, 10);
-        ctx.bezierCurveTo(side * 75, -35 + wave, side * 110, 45 - wave, side * 130, -10 + wave);
-        ctx.stroke();
-      }
-      ctx.shadowBlur = 0;
-
-      // Flowing crimson-magenta aristocratic gown
-      const gownG = ctx.createLinearGradient(0, -25, 0, 86);
-      gownG.addColorStop(0, this.enemyFlash > 0 ? '#ffffff' : '#630c30');
-      gownG.addColorStop(1, '#12040c');
-      ctx.fillStyle = gownG;
-      ctx.strokeStyle = '#ff2ebd';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-58, 86);
-      ctx.quadraticCurveTo(-30, 12, -20, -22);
-      ctx.lineTo(20, -22);
-      ctx.quadraticCurveTo(30, 12, 58, 86);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Thorn crown
-      ctx.strokeStyle = '#ff2ebd';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-30, -64); ctx.lineTo(-20, -98); ctx.lineTo(-8, -74);
-      ctx.lineTo(0, -106); ctx.lineTo(8, -74); ctx.lineTo(20, -98); ctx.lineTo(30, -64);
-      ctx.stroke();
-
-      // Porcelain aristocratic mask
-      ctx.fillStyle = this.enemyFlash > 0 ? '#ffffff' : '#f4eff8';
-      ctx.beginPath();
-      ctx.ellipse(0, -44, 24, 30, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Crimson fracture
-      ctx.strokeStyle = '#e61938';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-10, -70); ctx.lineTo(-6, -48); ctx.lineTo(-14, -22);
-      ctx.stroke();
-
-      // Glowing magenta eyes & crimson lips
-      ctx.fillStyle = '#ff2ebd';
-      ctx.shadowColor = '#ff2ebd';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.ellipse(-10, -48, 7, 4, -0.22, 0, Math.PI * 2);
-      ctx.ellipse(10, -48, 7, 4, 0.22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#e61938';
-      ctx.beginPath();
-      ctx.ellipse(0, -28, 9, 3.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (this.enemy.sprite === 'sovereign') {
-      // FINAL BOSS: THE CANOPY SOVEREIGN — Immense Blazing Halo, Wings of Obsidian & Burning Eyes
-      // Rotating celestial golden-crimson halo
+      const breathScale = 1 + Math.sin(this.time * 2.4) * 0.018;
       ctx.save();
-      ctx.rotate(this.time * 0.55);
-      ctx.strokeStyle = '#ffcf56';
-      ctx.shadowColor = '#ff2442';
-      ctx.shadowBlur = 26;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(0, -28, 78, 0, Math.PI * 2);
-      ctx.stroke();
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 78, -28 + Math.sin(a) * 78);
-        ctx.lineTo(Math.cos(a) * 98, -28 + Math.sin(a) * 98);
-        ctx.stroke();
+      ctx.rotate(swayRot);
+      ctx.scale(breathScale, breathScale);
+
+      ctx.shadowColor =
+        this.enemyFlash > 0
+          ? '#ff2442'
+          : this.mercy >= 100
+          ? '#ffcf56'
+          : injured
+          ? 'rgba(255, 36, 66, 0.65)'
+          : 'rgba(158, 91, 255, 0.45)';
+      ctx.shadowBlur = this.enemyFlash > 0 ? 34 : 22;
+
+      if (this.enemyFlash > 0) {
+        ctx.filter = 'brightness(2.2) saturate(1.4)';
       }
+
+      ctx.drawImage(img, -targetW * 0.5, -targetH * 0.5, targetW, targetH);
+      ctx.filter = 'none';
       ctx.restore();
 
-      // Massive layered abyssal wings
-      for (const side of [-1, 1]) {
-        const flap = Math.sin(this.time * 3.1 + side) * 14;
-        ctx.fillStyle = '#0a0712';
-        ctx.strokeStyle = injured ? '#ff2442' : '#ffcf56';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(side * 24, -26);
-        ctx.lineTo(side * 142, -74 + flap);
-        ctx.lineTo(side * 120, -10 + flap);
-        ctx.lineTo(side * 136, 36 + flap);
-        ctx.lineTo(side * 34, 42);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+      // Animated extra glowing playing cards orbiting the Hollow Warden!
+      if (this.enemy.sprite === 'warden') {
+        const orbitR = targetW * 0.56;
+        for (let i = 0; i < 4; i++) {
+          const ang = this.time * 2.1 + (i / 4) * Math.PI * 2;
+          const cx = Math.cos(ang) * orbitR;
+          const cy = 10 + Math.sin(ang) * (targetH * 0.14);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang + 0.4);
+          ctx.fillStyle = '#faf6ec';
+          ctx.strokeStyle = i % 2 === 0 ? '#ff2442' : '#ffcf56';
+          ctx.shadowColor = ctx.strokeStyle;
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(-8, -12, 16, 24);
+          ctx.strokeRect(-8, -12, 16, 24);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = i % 2 === 0 ? '#ff2442' : '#12101c';
+          ctx.beginPath();
+          ctx.moveTo(0, -4.5); ctx.lineTo(3.5, 0); ctx.lineTo(0, 4.5); ctx.lineTo(-3.5, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
-
-      // Sovereign obsidian body & horned crown
-      ctx.fillStyle = this.enemyFlash > 0 ? '#ffffff' : '#080510';
-      ctx.strokeStyle = '#ff2442';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-48, 86);
-      ctx.lineTo(-34, -44);
-      ctx.lineTo(-18, -92);
-      ctx.lineTo(0, -64);
-      ctx.lineTo(18, -92);
-      ctx.lineTo(34, -44);
-      ctx.lineTo(48, 86);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Five burning eldritch eyes
-      const eyes = [
-        [0, -40, 14, '#ffcf56'],
-        [-19, -16, 8.5, '#ff2442'],
-        [19, -16, 8.5, '#ff2442'],
-        [-12, 8, 6, '#2cf4ff'],
-        [12, 8, 6, '#2cf4ff'],
-      ];
-      eyes.forEach(([x, y, r, c]) => {
-        ctx.fillStyle = c;
-        ctx.shadowColor = c;
-        ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.ellipse(x, y, r, r * 0.56, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#000';
-        ctx.fillRect(x - 1.8, y - r * 0.48, 3.6, r * 0.96);
-      });
-    } else {
-      // SNARE-MAW — Detailed thorny bioluminescent hound
-      ctx.fillStyle = this.enemyFlash > 0 ? '#ffffff' : '#14091a';
-      ctx.strokeStyle = this.mercy >= 100 ? '#ffcf56' : '#ff2442';
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let i = 0; i < 14; i++) {
-        const ang = (i / 14) * Math.PI * 2;
-        const r = i % 2 === 0 ? 66 : 44;
-        const px = Math.cos(ang) * r;
-        const py = Math.sin(ang) * r * 0.78;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = '#2cf4ff';
-      ctx.shadowColor = '#2cf4ff';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.arc(-18, -14, 7.5, 0, Math.PI * 2);
-      ctx.arc(18, -14, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      ctx.strokeStyle = '#ff2442';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-26, 12); ctx.lineTo(-14, 24); ctx.lineTo(0, 12); ctx.lineTo(14, 24); ctx.lineTo(26, 12);
-      ctx.stroke();
     }
 
     ctx.restore();
