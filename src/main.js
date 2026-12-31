@@ -9,6 +9,7 @@ import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
 import { WorldEngine } from './engine/world.js';
 import { BattleEngine } from './engine/battle.js';
+import { OwnerAccountController } from './engine/owner.js';
 import { BootScene } from './scenes/boot.js';
 import { TitleScene } from './scenes/title.js';
 import { ROOMS } from './content/chapter1/rooms.js';
@@ -54,10 +55,77 @@ class WoodlandsGame {
       onLoadGame: () => this.startLoadedGame(),
     });
 
+    this.owner = new OwnerAccountController({
+      warpToRoom: (roomId, x, y) => this.ownerWarpToRoom(roomId, x, y),
+      playCutscene: (roomId, cutsceneId) => this.ownerPlayCutscene(roomId, cutsceneId),
+      launchBoss: (enemyId) => this.ownerLaunchBoss(enemyId),
+      skipToEnding: (outcome) => this.ownerSkipToEnding(outcome),
+      replayIntro: () => this.ownerReplayIntro(),
+    });
+
     this._bindResize();
     this._bindUnlockGate();
     this._bindAutoSaveLifecycle();
     this._startLoop();
+  }
+
+  _prepareOwnerWorld(roomId, x = 460, y = 440, suppressAutoCutscenes = true) {
+    this.title.exit();
+    this.endOverlay.classList.add('hidden');
+    if (suppressAutoCutscenes) {
+      store.game.flags.introCutsceneSeen = true;
+      store.game.flags.clearingCutsceneSeen = true;
+      store.game.companion.joined = true;
+    }
+    this.mode = 'world';
+    this.world.enterWorld(roomId, x, y, true);
+  }
+
+  ownerWarpToRoom(roomId, x, y) {
+    this._fadeTransition(() => {
+      this._prepareOwnerWorld(roomId, x, y, true);
+    });
+  }
+
+  ownerPlayCutscene(roomId, cutsceneId) {
+    this._fadeTransition(() => {
+      this.title.exit();
+      this.endOverlay.classList.add('hidden');
+      store.game.companion.joined = cutsceneId !== 'opening_awakening';
+      if (cutsceneId === 'warden_gate_intro') store.game.flags.wardenCleared = false;
+      if (cutsceneId === 'duchess_boss_intro') store.game.flags.duchessCleared = false;
+      if (cutsceneId === 'sovereign_boss_intro') store.game.flags.sovereignDefeated = false;
+      this.mode = 'world';
+      this.world.enterWorld(roomId, 460, 440, true);
+      if (CUTSCENES[cutsceneId]) {
+        setTimeout(() => this.cutscenes.run(CUTSCENES[cutsceneId]), 120);
+      }
+    });
+  }
+
+  ownerLaunchBoss(enemyId) {
+    this.title.exit();
+    this.endOverlay.classList.add('hidden');
+    store.game.companion.joined = true;
+    store.game.player.hp = store.game.player.maxHp;
+    if (!this.world.currentRoom) {
+      store.game.flags.introCutsceneSeen = true;
+      this.world.enterWorld('neon_canopy', 465, 420, true);
+    }
+    this.launchBattle(enemyId);
+  }
+
+  ownerSkipToEnding(outcome) {
+    const csKey = outcome === 'killed' ? 'ending_killed' : 'ending_spared';
+    this.ownerPlayCutscene('hollow_shrine', csKey);
+  }
+
+  ownerReplayIntro() {
+    this.title.exit();
+    this.world.hideWorldUI();
+    this.endOverlay.classList.add('hidden');
+    this.mode = 'boot';
+    this.boot.start();
   }
 
   _bindAutoSaveLifecycle() {

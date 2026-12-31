@@ -56,9 +56,14 @@ export function createFreshGameState() {
       metListener: false,
       snareMawCleared: false,
       snareMawOutcome: null, // 'spared' | 'killed'
-      clearingCutsceneSeen: false,
-      wardenDefeated: false,
+      wardenCleared: false,
       wardenOutcome: null,   // 'spared' | 'killed'
+      clearingCutsceneSeen: false,
+      duchessCleared: false,
+      duchessOutcome: null,  // 'spared' | 'killed'
+      sovereignDefeated: false,
+      sovereignOutcome: null,// 'spared' | 'killed'
+      wardenDefeated: false,
       chapter1Complete: false,
       profanityResponseChoice: null,
     },
@@ -74,6 +79,10 @@ class StateStore {
   constructor() {
     this.settings = this.loadSettings();
     this.game = createFreshGameState();
+    this.owner = {
+      unlocked: false,
+      godMode: false,
+    };
     this.applySettingsToCSS();
   }
 

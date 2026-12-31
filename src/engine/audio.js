@@ -692,7 +692,9 @@ class AudioEngine {
       vex:      { freq: 560, spread: 90, type: 'sawtooth', dur: 0.032, vol: 0.055 },
       gideon:   { freq: 240, spread: 25, type: 'sine',     dur: 0.045, vol: 0.1 },
       listener: { freq: 185, spread: 40, type: 'sawtooth', dur: 0.052, vol: 0.075 },
-      warden:   { freq: 132, spread: 18, type: 'sawtooth', dur: 0.062, vol: 0.11 },
+      warden:   { freq: 145, spread: 20, type: 'sawtooth', dur: 0.058, vol: 0.1 },
+      duchess:  { freq: 520, spread: 45, type: 'triangle', dur: 0.044, vol: 0.09 },
+      sovereign:{ freq: 98,  spread: 14, type: 'sawtooth', dur: 0.075, vol: 0.13 },
     };
     const p = presets[voice] || presets.narrator;
     const osc = this.ctx.createOscillator();

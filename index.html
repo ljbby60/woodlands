@@ -50,6 +50,14 @@
 
     <!-- TITLE SCREEN & MAIN MENU OVERLAY -->
     <section id="title-overlay" class="overlay hidden" aria-label="Title Screen">
+      <!-- Barely visible secret Owner Access button at the top of the menu screen -->
+      <button
+        id="btn-secret-owner"
+        class="secret-owner-btn"
+        aria-label="Owner Access"
+        title="Owner Access"
+      >◈</button>
+
       <div class="title-stage">
         <div class="title-logo-wrap" id="title-logo-wrap">
           <div class="title-lantern-aura"></div>
@@ -169,6 +177,7 @@
           <div class="hud-hp-bar"><div class="hud-hp-fill" id="hud-hp-fill"></div></div>
           <span class="hud-hp-text" id="hud-hp-text">30/30</span>
         </div>
+        <button class="hud-owner-chip hidden" id="btn-hud-owner" aria-label="Owner Panel">OWNER</button>
         <button class="hud-save-chip" id="btn-hud-save" aria-label="Save Game">SAVE</button>
         <button class="hud-menu-chip" id="btn-hud-menu" aria-label="Open Menu">MENU</button>
       </div>
@@ -177,6 +186,47 @@
         <span id="interact-prompt-label">INSPECT</span>
       </div>
     </div>
+
+    <!-- OWNER PASSCODE GATE MODAL -->
+    <section id="owner-pass-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Owner Passcode">
+      <div class="rpg-panel owner-pass-panel">
+        <header class="panel-header">
+          <h2>OWNER ACCESS</h2>
+          <button class="icon-close-btn" id="btn-close-owner-pass" aria-label="Close">✕</button>
+        </header>
+        <div class="owner-pass-body">
+          <p class="owner-pass-hint">Enter secret owner passcode to unlock developer &amp; QA controls.</p>
+          <input
+            type="password"
+            id="owner-pass-input"
+            class="owner-pass-input"
+            placeholder="ENTER PASSCODE..."
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+          />
+          <p id="owner-pass-error" class="owner-pass-error hidden">INVALID PASSCODE</p>
+        </div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn" id="btn-owner-pass-cancel">CANCEL</button>
+          <button class="rpg-pill-btn primary" id="btn-owner-pass-submit">UNLOCK</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- OWNER ACCOUNT / QA CONTROL PANEL MODAL -->
+    <section id="owner-panel-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Owner Account Panel">
+      <div class="rpg-panel owner-console-panel">
+        <header class="panel-header">
+          <h2>★ OWNER ACCOUNT — QA CONSOLE</h2>
+          <button class="icon-close-btn" id="btn-close-owner-panel" aria-label="Close">✕</button>
+        </header>
+        <div class="owner-console-scroll" id="owner-console-body"></div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn primary" id="btn-owner-panel-done">CLOSE</button>
+        </footer>
+      </div>
+    </section>
 
     <!-- IN-GAME PAUSE / PARTY / ITEMS MENU -->
     <section id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Menu">
@@ -220,6 +270,10 @@
           </div>
           <div class="battle-enemy-mercy-track" title="Mercy Progress">
             <div class="battle-enemy-mercy-fill" id="battle-enemy-mercy-fill"></div>
+          </div>
+          <div class="battle-owner-bar hidden" id="battle-owner-bar">
+            <button class="owner-mini-btn spare" id="btn-owner-skip-spare">★ OWNER: SKIP (SPARE)</button>
+            <button class="owner-mini-btn kill" id="btn-owner-skip-kill">⚔ OWNER: SKIP (KILL)</button>
           </div>
         </div>
       </div>

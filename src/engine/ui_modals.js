@@ -34,9 +34,13 @@ export class UIModals {
   }
 
   isOpen() {
+    const ownerPass = document.getElementById('owner-pass-modal');
+    const ownerPanel = document.getElementById('owner-panel-modal');
     return (
       !this.settingsModal.classList.contains('hidden') ||
-      !this.savesModal.classList.contains('hidden')
+      !this.savesModal.classList.contains('hidden') ||
+      (ownerPass && !ownerPass.classList.contains('hidden')) ||
+      (ownerPanel && !ownerPanel.classList.contains('hidden'))
     );
   }
 

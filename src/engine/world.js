@@ -8,6 +8,7 @@ import { store } from './state.js';
 import { dialogue } from './dialogue.js';
 import { ParticleSystem } from './particles.js';
 import { modals } from './ui_modals.js';
+import { renderDetailedOverworldSprite } from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
 export class WorldEngine {
@@ -134,10 +135,10 @@ export class WorldEngine {
     );
   }
 
-  enterWorld(roomId = store.game.roomId, spawnX = null, spawnY = null) {
+  enterWorld(roomId = store.game.roomId, spawnX = null, spawnY = null, suppressOnEnter = false) {
     this.hudEl.classList.remove('hidden');
     input.setGameplayContext(true);
-    this.loadRoom(roomId, spawnX, spawnY, true);
+    this.loadRoom(roomId, spawnX, spawnY, true, suppressOnEnter);
     this.updateHUD();
   }
 
@@ -148,7 +149,7 @@ export class WorldEngine {
     this.paused = false;
   }
 
-  loadRoom(roomId, spawnX = null, spawnY = null, snapCamera = false) {
+  loadRoom(roomId, spawnX = null, spawnY = null, snapCamera = false, suppressOnEnter = false) {
     const room = this.rooms[roomId];
     if (!room) return;
     this.currentRoom = room;
@@ -197,8 +198,8 @@ export class WorldEngine {
       this.autoSave(true);
     }
 
-    // Trigger room entry cutscene if defined and not yet played
-    if (room.onEnter && this.cutsceneRunner) {
+    // Trigger room entry cutscene if defined and not suppressed
+    if (!suppressOnEnter && room.onEnter && this.cutsceneRunner) {
       setTimeout(() => {
         room.onEnter({
           store,
@@ -1142,206 +1143,11 @@ export class WorldEngine {
   }
 
   _renderCharacter(ctx, ent, sprite) {
-    ctx.save();
-    ctx.translate(ent.x, ent.y);
-    const bob = Math.sin(this.time * 5 + ent.x * 0.04) * 1.6;
-
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.75)';
-    ctx.beginPath();
-    ctx.ellipse(0, 10, 14, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (sprite === 'rowan') {
-      // Protagonist Rowan: dark traveler cloak, bright cyan scarf, crisp outline
-      ctx.translate(0, bob * 0.5);
-      ctx.fillStyle = '#151b2b';
-      ctx.strokeStyle = 'rgba(44, 244, 255, 0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(-11, -18, 22, 26, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cyan scarf
-      ctx.fillStyle = '#2cf4ff';
-      ctx.shadowColor = '#2cf4ff';
-      ctx.shadowBlur = 8;
-      ctx.fillRect(-10, -16, 20, 5);
-      ctx.shadowBlur = 0;
-
-      // Head
-      ctx.fillStyle = '#e2e8f5';
-      ctx.beginPath();
-      ctx.arc(0, -25, 10, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Hair
-      ctx.fillStyle = '#0c0f18';
-      ctx.beginPath();
-      ctx.arc(0, -28, 10.5, Math.PI, 0);
-      ctx.fill();
-
-      // Eyes (shift by facing)
-      if (ent.facing !== 'up') {
-        const ox = ent.facing === 'left' ? -3 : ent.facing === 'right' ? 3 : 0;
-        ctx.fillStyle = '#070910';
-        ctx.fillRect(-4 + ox, -26, 3, 3);
-        ctx.fillRect(2 + ox, -26, 3, 3);
-      }
-    } else if (sprite === 'marlowe') {
-      // Companion Marlowe: violet-black coat, crooked hat, glowing gold eyes & swinging brass lantern
-      ctx.translate(0, bob * 0.6);
-      ctx.fillStyle = '#1b1429';
-      ctx.strokeStyle = 'rgba(255, 207, 86, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-12, 8);
-      ctx.lineTo(-8, -18);
-      ctx.lineTo(8, -18);
-      ctx.lineTo(12, 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Shadow head + glowing gold eyes
-      ctx.fillStyle = '#09080f';
-      ctx.beginPath();
-      ctx.arc(0, -24, 9.5, 0, Math.PI * 2);
-      ctx.fill();
-      if (ent.facing !== 'up') {
-        ctx.fillStyle = '#ffcf56';
-        ctx.shadowColor = '#ffcf56';
-        ctx.shadowBlur = 8;
-        ctx.fillRect(-4.5, -25, 3, 2.5);
-        ctx.fillRect(1.5, -25, 3, 2.5);
-        ctx.shadowBlur = 0;
-      }
-
-      // Crooked hat
-      ctx.fillStyle = '#141024';
-      ctx.strokeStyle = '#ffcf56';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.ellipse(0, -31, 16, 4.5, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-8, -31);
-      ctx.lineTo(2, -45);
-      ctx.lineTo(9, -31);
-      ctx.closePath();
-      ctx.fill();
-
-      // Held glowing lantern on right side
-      const lx = ent.facing === 'left' ? -15 : 15;
-      ctx.fillStyle = '#ffe588';
-      ctx.shadowColor = '#ffcf56';
-      ctx.shadowBlur = 16;
-      ctx.fillRect(lx - 3, -14, 6, 9);
-      ctx.shadowBlur = 0;
-    } else if (sprite === 'vex') {
-      // Spore-Mouth Vex
-      ctx.translate(0, bob);
-      ctx.fillStyle = '#241736';
-      ctx.fillRect(-8, -16, 16, 24);
-      ctx.fillStyle = '#e01b9c';
-      ctx.shadowColor = '#ff2ebd';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.ellipse(0, -22, 20, 12, 0, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#2cf4ff';
-      ctx.beginPath();
-      ctx.arc(-8, -26, 2.5, 0, Math.PI * 2);
-      ctx.arc(6, -28, 3, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (sprite === 'gideon') {
-      ctx.fillStyle = '#1f2d38';
-      ctx.fillRect(-10, -16, 20, 24);
-      ctx.fillStyle = '#cfd7e3';
-      ctx.beginPath();
-      ctx.arc(0, -24, 9.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#e61938';
-      ctx.fillRect(2, -29, 5, 4);
-      ctx.strokeStyle = '#2cf4ff';
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(-7, -26, 6, 4);
-      ctx.strokeRect(1, -26, 6, 4);
-    } else if (sprite === 'listener') {
-      // Floating cluster of eerie eyes in the dark
-      ctx.translate(0, Math.sin(this.time * 2) * 4);
-      [[-9, -22, '#2cf4ff'], [9, -22, '#2cf4ff'], [0, -32, '#ffcf56']].forEach(([x, y, c]) => {
-        ctx.fillStyle = c;
-        ctx.shadowColor = c;
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.ellipse(x, y, 5, 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    } else if (sprite === 'snare_maw') {
-      // Predatory luminescent root-hound lurking in the grass
-      ctx.translate(0, Math.sin(this.time * 6) * 2);
-      ctx.fillStyle = '#120814';
-      ctx.strokeStyle = '#ff2442';
-      ctx.shadowColor = '#ff2442';
-      ctx.shadowBlur = 12;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, -14, 20, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ff2442';
-      ctx.fillRect(-8, -19, 5, 4);
-      ctx.fillRect(4, -19, 5, 4);
-    } else if (sprite === 'warden') {
-      // Towering Hollow Warden Boss in the Shrine
-      ctx.translate(0, Math.sin(this.time * 2.2) * 3);
-      ctx.fillStyle = '#0d0a14';
-      ctx.strokeStyle = '#9e5bff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-24, 12);
-      ctx.lineTo(-16, -42);
-      ctx.lineTo(16, -42);
-      ctx.lineTo(24, 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Antlers
-      ctx.strokeStyle = '#2c2238';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(-10, -56);
-      ctx.lineTo(-28, -82);
-      ctx.moveTo(10, -56);
-      ctx.lineTo(28, -82);
-      ctx.stroke();
-
-      // Hollow skull mask
-      ctx.fillStyle = '#1a1624';
-      ctx.strokeStyle = '#ff2442';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, -52, 16, 20, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Burning eyes
-      ctx.fillStyle = '#ffcf56';
-      ctx.shadowColor = '#ffcf56';
-      ctx.shadowBlur = 16;
-      ctx.beginPath();
-      ctx.arc(-6, -54, 4, 0, Math.PI * 2);
-      ctx.arc(6, -54, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
+    const vec = input.getMoveVector();
+    const isPlayerOrFollower = sprite === 'rowan' || sprite === 'marlowe';
+    const isMoving =
+      isPlayerOrFollower && !this.isBusy() && Math.hypot(vec.x, vec.y) > 0.1;
+    renderDetailedOverworldSprite(ctx, ent, sprite, this.time, isMoving);
   }
 
   _renderLightingOverlay(ctx, w, h, offsetX, offsetY) {

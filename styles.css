@@ -229,6 +229,189 @@ body {
   background: rgba(255, 207, 86, 0.2);
 }
 
+.hud-owner-chip {
+  min-height: 36px;
+  padding: 6px 11px;
+  background: rgba(20, 8, 30, 0.88);
+  border: 1.5px solid rgba(255, 46, 189, 0.75);
+  border-radius: 6px;
+  color: var(--magenta);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+/* Barely visible secret button at the very top of the Title Menu Screen */
+.secret-owner-btn {
+  position: absolute;
+  top: calc(6px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  width: 48px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.14);
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.secret-owner-btn:hover,
+.secret-owner-btn:focus-visible {
+  color: rgba(255, 207, 86, 0.45);
+  border-color: rgba(255, 207, 86, 0.28);
+  outline: none;
+}
+
+.owner-pass-panel {
+  width: min(420px, 92vw);
+}
+
+.owner-pass-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.owner-pass-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.owner-pass-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: #04050a;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.owner-pass-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(255, 207, 86, 0.25);
+}
+
+.owner-pass-error {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--crimson-bright);
+}
+
+.owner-console-panel {
+  width: min(640px, 95vw);
+}
+
+.owner-console-scroll {
+  padding: 16px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.owner-section h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 6px;
+}
+
+.owner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.owner-action-btn {
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f3f5fa;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.owner-action-btn:hover,
+.owner-action-btn:active {
+  border-color: var(--gold);
+  background: rgba(255, 207, 86, 0.14);
+  color: var(--gold);
+}
+
+.owner-action-btn.boss-btn {
+  border-color: rgba(230, 25, 56, 0.55);
+}
+
+.owner-action-btn.active-toggle {
+  border-color: var(--gold);
+  background: rgba(255, 207, 86, 0.2);
+  color: var(--gold);
+}
+
+.battle-owner-bar {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.owner-mini-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.owner-mini-btn.spare {
+  background: rgba(255, 207, 86, 0.14);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.owner-mini-btn.kill {
+  background: rgba(230, 25, 56, 0.18);
+  border: 1px solid var(--crimson-bright);
+  color: #ff6b81;
+}
+
 /* ============================================================================
    TITLE SCREEN & LOGO REVEAL
    ============================================================================ */

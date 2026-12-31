@@ -218,6 +218,17 @@ export const ROOMS = {
           }
         },
       },
+      {
+        id: 'warden_gate_boss',
+        sprite: 'warden',
+        x: 465,
+        y: 155,
+        prompt: 'FACE HOLLOW WARDEN',
+        condition: (st) => !st.game.flags.wardenCleared,
+        onInteract: async ({ runCutscene }) => {
+          await runCutscene('warden_gate_intro');
+        },
+      },
     ],
     interactables: [
       {
@@ -243,6 +254,8 @@ export const ROOMS = {
     colliders: [
       { x: 0, y: 0, w: 390, h: 100 },
       { x: 540, y: 0, w: 420, h: 100 },
+      // Hollow Warden blocks northern exit until defeated or spared!
+      { x: 390, y: 80, w: 150, h: 45, condition: (st) => !st.game.flags.wardenCleared },
       { x: 0, y: 0, w: 80, h: 300 },
       { x: 0, y: 440, w: 80, h: 280 },
       { x: 865, y: 0, w: 95, h: 720 },
@@ -282,6 +295,7 @@ export const ROOMS = {
         toY: 615,
         color: '#ff2442',
         label: '▲ CRIMSON CLEARING',
+        condition: (st) => st.game.flags.wardenCleared,
       },
     ],
   },
@@ -630,6 +644,19 @@ export const ROOMS = {
         flavor: 'Even surrounded by dried crimson, the brass lantern refuses to flicker out. {gold}(HP fully restored.){/}',
       },
     ],
+    npcs: [
+      {
+        id: 'duchess_boss',
+        sprite: 'duchess',
+        x: 470,
+        y: 165,
+        prompt: 'FACE BRIAR DUCHESS',
+        condition: (st) => !st.game.flags.duchessCleared,
+        onInteract: async ({ runCutscene }) => {
+          await runCutscene('duchess_boss_intro');
+        },
+      },
+    ],
     interactables: [
       {
         x: 352,
@@ -682,6 +709,7 @@ export const ROOMS = {
     colliders: [
       { x: 0, y: 0, w: 390, h: 95 },
       { x: 550, y: 0, w: 390, h: 95 },
+      { x: 390, y: 80, w: 160, h: 45, condition: (st) => !st.game.flags.duchessCleared },
       { x: 0, y: 0, w: 80, h: 700 },
       { x: 860, y: 0, w: 80, h: 700 },
       { x: 0, y: 635, w: 390, h: 65 },
@@ -709,6 +737,7 @@ export const ROOMS = {
         toY: 590,
         color: '#ffcf56',
         label: '▲ HOLLOW SHRINE',
+        condition: (st) => st.game.flags.duchessCleared,
       },
     ],
     onEnter: ({ store, runCutscene }) => {
@@ -719,7 +748,7 @@ export const ROOMS = {
   },
 
   // ==========================================================================
-  // ZONE 6: THE HOLLOW SHRINE (Grand Archway + Boss Fight + Chapter 1 Finale)
+  // ZONE 6: THE HOLLOW SHRINE (Grand Archway + Final Boss Canopy Sovereign!)
   // ==========================================================================
   hollow_shrine: {
     id: 'hollow_shrine',
@@ -763,14 +792,14 @@ export const ROOMS = {
     ],
     npcs: [
       {
-        id: 'warden_boss',
-        sprite: 'warden',
+        id: 'sovereign_boss',
+        sprite: 'sovereign',
         x: 460,
-        y: 285,
-        prompt: 'FACE THE WARDEN',
-        condition: (st) => !st.game.flags.wardenDefeated,
+        y: 280,
+        prompt: 'FACE THE SOVEREIGN',
+        condition: (st) => !st.game.flags.sovereignDefeated,
         onInteract: async ({ runCutscene }) => {
-          await runCutscene('shrine_boss_intro');
+          await runCutscene('sovereign_boss_intro');
         },
       },
     ],
@@ -779,7 +808,7 @@ export const ROOMS = {
         x: 460,
         y: 235,
         prompt: 'INSPECT ARCHWAY',
-        condition: (st) => st.game.flags.wardenDefeated,
+        condition: (st) => st.game.flags.sovereignDefeated,
         onInteract: async ({ dialogue }) => {
           await dialogue.say([
             {
@@ -810,8 +839,8 @@ export const ROOMS = {
       },
     ],
     onEnter: ({ store, runCutscene }) => {
-      if (!store.game.flags.wardenDefeated) {
-        runCutscene('shrine_boss_intro');
+      if (!store.game.flags.sovereignDefeated) {
+        runCutscene('sovereign_boss_intro');
       }
     },
   },

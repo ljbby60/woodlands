@@ -1,0 +1,211 @@
+// ============================================================================
+// WOODLANDS — Secret Owner Account & QA Control Panel
+// Triggered via barely-visible secret button at top of Title Screen.
+// Passcode: WOODLANDS
+// ============================================================================
+
+import { audio } from './audio.js';
+import { store } from './state.js';
+import { modals } from './ui_modals.js';
+
+const OWNER_PASSCODE = 'WOODLANDS';
+
+export class OwnerAccountController {
+  constructor(callbacks) {
+    // callbacks: { warpToRoom, playCutscene, launchBoss, skipToEnding, replayIntro }
+    this.cb = callbacks;
+
+    this.secretBtn = document.getElementById('btn-secret-owner');
+    this.hudOwnerBtn = document.getElementById('btn-hud-owner');
+
+    this.passModal = document.getElementById('owner-pass-modal');
+    this.passInput = document.getElementById('owner-pass-input');
+    this.passError = document.getElementById('owner-pass-error');
+
+    this.panelModal = document.getElementById('owner-panel-modal');
+    this.panelBody = document.getElementById('owner-console-body');
+
+    this._bindEvents();
+  }
+
+  isOpen() {
+    return (
+      !this.passModal.classList.contains('hidden') ||
+      !this.panelModal.classList.contains('hidden')
+    );
+  }
+
+  _bindEvents() {
+    if (this.secretBtn) {
+      this.secretBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.playUiMove();
+        if (store.owner.unlocked) {
+          this.openPanel();
+        } else {
+          this.openPasscodeModal();
+        }
+      });
+    }
+
+    if (this.hudOwnerBtn) {
+      this.hudOwnerBtn.addEventListener('click', () => {
+        if (!store.owner.unlocked) return;
+        audio.playUiConfirm();
+        this.openPanel();
+      });
+    }
+
+    const closePass = () => {
+      audio.playUiCancel();
+      this.passModal.classList.add('hidden');
+    };
+    document.getElementById('btn-close-owner-pass').addEventListener('click', closePass);
+    document.getElementById('btn-owner-pass-cancel').addEventListener('click', closePass);
+
+    const tryUnlock = () => {
+      const entered = (this.passInput.value || '').trim().toUpperCase();
+      if (entered === OWNER_PASSCODE) {
+        store.owner.unlocked = true;
+        audio.playSaveChime();
+        this.passModal.classList.add('hidden');
+        this.passError.classList.add('hidden');
+        if (this.hudOwnerBtn) this.hudOwnerBtn.classList.remove('hidden');
+        modals.showSaveToast('★ OWNER ACCOUNT UNLOCKED');
+        this.openPanel();
+      } else {
+        audio.playUiCancel();
+        this.passError.classList.remove('hidden');
+        this.passInput.select();
+      }
+    };
+
+    document.getElementById('btn-owner-pass-submit').addEventListener('click', tryUnlock);
+    this.passInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') tryUnlock();
+      else if (e.key === 'Escape') closePass();
+    });
+
+    const closePanel = () => {
+      audio.playUiCancel();
+      this.panelModal.classList.add('hidden');
+    };
+    document.getElementById('btn-close-owner-panel').addEventListener('click', closePanel);
+    document.getElementById('btn-owner-panel-done').addEventListener('click', closePanel);
+  }
+
+  openPasscodeModal() {
+    this.passInput.value = '';
+    this.passError.classList.add('hidden');
+    this.passModal.classList.remove('hidden');
+    setTimeout(() => this.passInput.focus(), 60);
+  }
+
+  openPanel() {
+    this._renderPanel();
+    this.panelModal.classList.remove('hidden');
+  }
+
+  closePanel() {
+    this.panelModal.classList.add('hidden');
+  }
+
+  _renderPanel() {
+    this.panelBody.innerHTML = '';
+
+    const addSection = (title, buttons) => {
+      const sec = document.createElement('div');
+      sec.className = 'owner-section';
+      sec.innerHTML = `<h3>${title}</h3>`;
+      const grid = document.createElement('div');
+      grid.className = 'owner-grid';
+      buttons.forEach((cfg) => {
+        const b = document.createElement('button');
+        b.className = `owner-action-btn${cfg.extraClass ? ' ' + cfg.extraClass : ''}`;
+        b.textContent = cfg.label;
+        b.addEventListener('click', () => {
+          audio.playUiConfirm();
+          cfg.onClick();
+        });
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid);
+      this.panelBody.appendChild(sec);
+    };
+
+    // 1. QUICK QA TOOLS & INSTANT ENDING SKIPS
+    addSection('QUICK QA CONTROLS & SKIP TO ENDING', [
+      {
+        label: store.owner.godMode ? '★ GOD MODE: ON (INVINCIBLE)' : 'GOD MODE: OFF',
+        extraClass: store.owner.godMode ? 'active-toggle' : '',
+        onClick: () => {
+          store.owner.godMode = !store.owner.godMode;
+          this._renderPanel();
+          modals.showSaveToast(store.owner.godMode ? '★ GOD MODE ENABLED' : 'GOD MODE OFF');
+        },
+      },
+      {
+        label: 'MAX HEAL + FULL ITEMS',
+        onClick: () => {
+          store.game.player.hp = store.game.player.maxHp;
+          store.game.companion.joined = true;
+          store.addItem('liquid_gold', 3);
+          store.addItem('black_tea', 2);
+          store.addItem('crushed_glowcap', 3);
+          modals.showSaveToast('✦ MAX HP & FULL PACK');
+        },
+      },
+      {
+        label: 'SKIP TO ENDING (SPARED)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          this.cb.skipToEnding('spared');
+        },
+      },
+      {
+        label: 'SKIP TO ENDING (KILLED)',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          this.closePanel();
+          this.cb.skipToEnding('killed');
+        },
+      },
+      {
+        label: 'REPLAY AAA STUDIO INTRO',
+        onClick: () => {
+          this.closePanel();
+          this.cb.replayIntro();
+        },
+      },
+    ]);
+
+    // 2. WARP TO ANY ZONE / PART OF THE GAME
+    addSection('WARP TO ANY ZONE (CHAPTER 1)', [
+      { label: '1. Pitch-Black Thicket', onClick: () => { this.closePanel(); this.cb.warpToRoom('thicket_awakening', 440, 420); } },
+      { label: '2. Neon Canopy (Boss I Gate)', onClick: () => { this.closePanel(); this.cb.warpToRoom('neon_canopy', 465, 420); } },
+      { label: '3. Whispering Glade (River)', onClick: () => { this.closePanel(); this.cb.warpToRoom('whispering_glade', 560, 365); } },
+      { label: '4. Hidden Root Den (Secret)', onClick: () => { this.closePanel(); this.cb.warpToRoom('hidden_root_den', 400, 440); } },
+      { label: '5. Crimson Clearing (Boss II)', onClick: () => { this.closePanel(); this.cb.warpToRoom('blood_clearing', 470, 500); } },
+      { label: '6. Hollow Shrine (Final Boss)', onClick: () => { this.closePanel(); this.cb.warpToRoom('hollow_shrine', 460, 540); } },
+    ]);
+
+    // 3. PLAY ANY STORY CUTSCENE DIRECTLY
+    addSection('PLAY ANY CUTSCENE', [
+      { label: 'Cutscene 1: Awakening & Marlowe', onClick: () => { this.closePanel(); this.cb.playCutscene('thicket_awakening', 'opening_awakening'); } },
+      { label: 'Cutscene 2: Hollow Warden (Cards)', onClick: () => { this.closePanel(); this.cb.playCutscene('neon_canopy', 'warden_gate_intro'); } },
+      { label: 'Cutscene 3: Crimson Clearing Camp', onClick: () => { this.closePanel(); this.cb.playCutscene('blood_clearing', 'clearing_discovery'); } },
+      { label: 'Cutscene 4: Briar Duchess Boss Intro', onClick: () => { this.closePanel(); this.cb.playCutscene('blood_clearing', 'duchess_boss_intro'); } },
+      { label: 'Cutscene 5: Final Boss Sovereign Intro', onClick: () => { this.closePanel(); this.cb.playCutscene('hollow_shrine', 'sovereign_boss_intro'); } },
+    ]);
+
+    // 4. FIGHT ANY BOSS DIRECTLY (With Live Skip Buttons Inside Battle!)
+    addSection('FIGHT ANY BOSS (LIVE SKIP AVAILABLE IN BATTLE)', [
+      { label: 'Mini-Boss: Snare-Maw (Easy)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('snare_maw'); } },
+      { label: 'Boss I: Hollow Warden — Cards (Fair)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('hollow_warden'); } },
+      { label: 'Boss II: Briar Duchess (Medium)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('briar_duchess'); } },
+      { label: 'FINAL BOSS: Canopy Sovereign (HARD!)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('canopy_sovereign'); } },
+    ]);
+  }
+}
