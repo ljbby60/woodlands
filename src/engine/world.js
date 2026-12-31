@@ -517,25 +517,14 @@ export class WorldEngine {
       this.promptEl.classList.add('hidden');
     }
 
-    // Smooth camera tracking clamped to room bounds
+    // Smooth camera tracking clamped to zoomed room bounds
     const targetCamX = this.camOverride ? this.camOverride.x : store.game.player.x;
     const targetCamY = this.camOverride ? this.camOverride.y : store.game.player.y;
     const camFollow = Math.min(1, dt * 7.5);
     this.camX += (targetCamX - this.camX) * camFollow;
     this.camY += (targetCamY - this.camY) * camFollow;
 
-    const halfW = canvasW * 0.5;
-    const halfH = canvasH * 0.5;
-    if (this.currentRoom.width > canvasW) {
-      this.camX = Math.max(halfW, Math.min(this.currentRoom.width - halfW, this.camX));
-    } else {
-      this.camX = this.currentRoom.width * 0.5;
-    }
-    if (this.currentRoom.height > canvasH) {
-      this.camY = Math.max(halfH, Math.min(this.currentRoom.height - halfH, this.camY));
-    } else {
-      this.camY = this.currentRoom.height * 0.5;
-    }
+    this._updateCameraBounds(canvasW, canvasH);
   }
 
   _updatePlayerMovement(dt) {
@@ -674,18 +663,43 @@ export class WorldEngine {
     }
   }
 
+  getCameraZoom(w, h) {
+    // Zoomed-out view so the player sees much more of the glowing Woodlands around them
+    const minDim = Math.min(w, h);
+    if (minDim < 500) return 0.72;
+    if (minDim < 820) return 0.8;
+    return 0.86;
+  }
+
+  _updateCameraBounds(canvasW, canvasH) {
+    const zoom = this.getCameraZoom(canvasW, canvasH);
+    const halfW = (canvasW * 0.5) / zoom;
+    const halfH = (canvasH * 0.5) / zoom;
+    if (this.currentRoom.width > halfW * 2) {
+      this.camX = Math.max(halfW, Math.min(this.currentRoom.width - halfW, this.camX));
+    } else {
+      this.camX = this.currentRoom.width * 0.5;
+    }
+    if (this.currentRoom.height > halfH * 2) {
+      this.camY = Math.max(halfH, Math.min(this.currentRoom.height - halfH, this.camY));
+    } else {
+      this.camY = this.currentRoom.height * 0.5;
+    }
+  }
+
   // ==========================================================================
   // RENDERING ("VOID & VIBRANCE" + BLOOD CONTRAST + DYNAMIC LIGHTING)
   // ==========================================================================
   render(ctx, w, h) {
     if (!this.currentRoom) return;
     const room = this.currentRoom;
+    const zoom = this.getCameraZoom(w, h);
 
     // Pure pitch-black void base
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
 
-    // Camera transform + shake
+    // Camera transform + shake + zoomed-out view
     let sx = 0;
     let sy = 0;
     if (this.shakeTimer > 0) {
@@ -693,11 +707,10 @@ export class WorldEngine {
       sy = (Math.random() - 0.5) * this.shakeIntensity * 2;
     }
 
-    const offsetX = Math.round(w * 0.5 - this.camX + sx);
-    const offsetY = Math.round(h * 0.5 - this.camY + sy);
-
     ctx.save();
-    ctx.translate(offsetX, offsetY);
+    ctx.translate(Math.round(w * 0.5 + sx), Math.round(h * 0.5 + sy));
+    ctx.scale(zoom, zoom);
+    ctx.translate(Math.round(-this.camX), Math.round(-this.camY));
 
     // 1. Subtle ground texture / forest path silhouettes against pitch-black void
     this._renderGround(ctx, room);
@@ -779,7 +792,7 @@ export class WorldEngine {
     ctx.restore();
 
     // 9. Dynamic Void & Lantern Lighting Vignette (Screen Space)
-    this._renderLightingOverlay(ctx, w, h, offsetX, offsetY);
+    this._renderLightingOverlay(ctx, w, h, zoom, sx, sy);
 
     // 10. Screen Flash (Cutscene impacts / blood crimson flash)
     if (this.flashTimer > 0 && this.flashColor) {
@@ -1150,18 +1163,18 @@ export class WorldEngine {
     renderDetailedOverworldSprite(ctx, ent, sprite, this.time, isMoving);
   }
 
-  _renderLightingOverlay(ctx, w, h, offsetX, offsetY) {
-    const px = store.game.player.x + offsetX;
-    const py = store.game.player.y + offsetY - 12;
+  _renderLightingOverlay(ctx, w, h, zoom, sx, sy) {
+    const px = w * 0.5 + sx + (store.game.player.x - this.camX) * zoom;
+    const py = h * 0.5 + sy + (store.game.player.y - 12 - this.camY) * zoom;
 
     // Lantern glow radius expands once Marlowe joins with the brass lantern!
-    const lightR = store.game.companion.joined ? Math.min(w, h) * 0.58 : Math.min(w, h) * 0.42;
+    const lightR = store.game.companion.joined ? Math.min(w, h) * 0.62 : Math.min(w, h) * 0.46;
 
     ctx.save();
-    const darkness = ctx.createRadialGradient(px, py, lightR * 0.22, px, py, lightR * 1.35);
+    const darkness = ctx.createRadialGradient(px, py, lightR * 0.24, px, py, lightR * 1.42);
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    darkness.addColorStop(0.55, `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.16)`);
-    darkness.addColorStop(1, 'rgba(0, 0, 0, 0.84)');
+    darkness.addColorStop(0.55, `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`);
+    darkness.addColorStop(1, 'rgba(0, 0, 0, 0.8)');
     ctx.fillStyle = darkness;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();

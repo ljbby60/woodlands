@@ -243,31 +243,39 @@ body {
   cursor: pointer;
 }
 
-/* Barely visible secret button at the very top of the Title Menu Screen */
+/* Clearly visible Owner Access button at the top-right of the Title Screen */
 .secret-owner-btn {
   position: absolute;
-  top: calc(6px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
-  width: 48px;
-  height: 44px;
+  top: calc(16px + var(--safe-top));
+  right: calc(16px + var(--safe-right));
+  z-index: 40;
+  min-height: 40px;
+  padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
-  color: rgba(255, 255, 255, 0.14);
-  font-size: 0.9rem;
+  border: 1.5px solid var(--gold);
+  background: rgba(24, 10, 34, 0.9);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  box-shadow: 0 0 20px rgba(255, 207, 86, 0.3), inset 0 0 10px rgba(255, 46, 189, 0.16);
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  gap: 6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .secret-owner-btn:hover,
+.secret-owner-btn:active,
 .secret-owner-btn:focus-visible {
-  color: rgba(255, 207, 86, 0.45);
-  border-color: rgba(255, 207, 86, 0.28);
+  background: rgba(46, 18, 62, 0.96);
+  box-shadow: 0 0 28px rgba(255, 207, 86, 0.5);
+  transform: scale(1.03);
   outline: none;
 }
 
@@ -420,6 +428,9 @@ body {
   z-index: 25;
   pointer-events: auto;
   background: transparent;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(58px + var(--safe-top)) calc(18px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(18px + var(--safe-left));
 }
 
 .title-stage {
@@ -427,10 +438,10 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(14px, 2.6dvh, 28px);
+  gap: clamp(10px, 1.8dvh, 18px);
   width: 100%;
-  max-width: 580px;
-  max-height: 100%;
+  max-width: 680px;
+  margin: auto;
 }
 
 .title-logo-wrap {
@@ -452,8 +463,8 @@ body {
   position: absolute;
   top: 40%;
   left: 50%;
-  width: clamp(170px, 34vmin, 290px);
-  height: clamp(170px, 34vmin, 290px);
+  width: clamp(120px, 26vmin, 220px);
+  height: clamp(120px, 26vmin, 220px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
@@ -476,8 +487,8 @@ body {
 #title-logo-img {
   position: relative;
   z-index: 2;
-  width: clamp(200px, 42vmin, 370px);
-  max-height: 44dvh;
+  width: clamp(128px, 27vmin, 240px);
+  max-height: 28dvh;
   object-fit: contain;
   filter: drop-shadow(0 0 24px rgba(255, 207, 86, 0.24)) drop-shadow(0 0 42px rgba(44, 244, 255, 0.14));
   animation: logoFloat 6s ease-in-out infinite;
@@ -485,18 +496,18 @@ body {
 
 @keyframes logoFloat {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-5px); }
 }
 
 .title-wordmark {
   position: relative;
   z-index: 2;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.85rem, 5.2vmin, 3.1rem);
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;
+  font-size: clamp(1.35rem, 3.8vmin, 2.3rem);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
   color: #f8f5ec;
   text-shadow:
     0 0 24px rgba(255, 207, 86, 0.45),
@@ -505,10 +516,10 @@ body {
 }
 
 .title-chapter-tag {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 1.5vmin, 0.84rem);
-  letter-spacing: 0.28em;
+  font-size: clamp(0.6rem, 1.25vmin, 0.76rem);
+  letter-spacing: 0.24em;
   color: rgba(44, 244, 255, 0.78);
   text-transform: uppercase;
 }
@@ -517,8 +528,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
-  width: min(340px, 86vw);
+  gap: 8px;
+  width: min(310px, 84vw);
   opacity: 1;
   transform: translateY(0);
   transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
@@ -530,21 +541,38 @@ body {
   pointer-events: none;
 }
 
+/* Landscape compact screens (e.g. phone/iPad split-screen or standalone landscape web app):
+   place logo on left and menu on right so ALL buttons including Settings are 100% visible! */
+@media (max-height: 560px) and (orientation: landscape) {
+  .title-stage {
+    flex-direction: row;
+    gap: 28px;
+    max-width: 780px;
+  }
+  #title-logo-img {
+    width: clamp(120px, 34dvh, 210px);
+    max-height: 48dvh;
+  }
+  .title-menu {
+    width: min(290px, 44vw);
+  }
+}
+
 .rpg-menu-btn {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 52px;
-  padding: 12px 20px;
-  background: rgba(8, 10, 16, 0.82);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  min-height: 44px;
+  padding: 9px 16px;
+  background: rgba(8, 10, 16, 0.84);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
   color: var(--text);
   font-family: var(--font-display);
-  font-size: clamp(0.92rem, 2.2vmin, 1.08rem);
-  letter-spacing: 0.16em;
+  font-size: clamp(0.82rem, 1.9vmin, 0.96rem);
+  letter-spacing: 0.14em;
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
@@ -554,14 +582,14 @@ body {
   opacity: 0;
   transform: translateX(-6px);
   transition: opacity 0.16s ease, transform 0.16s ease;
-  font-size: 0.95em;
+  font-size: 0.92em;
 }
 
 .rpg-menu-btn .btn-sub {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
@@ -602,12 +630,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
 }
 
 .rpg-panel {
-  width: min(560px, 94vw);
-  max-height: min(86dvh, 720px);
+  width: min(540px, 94vw);
+  max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));
   display: flex;
   flex-direction: column;
   background: var(--void-panel);
