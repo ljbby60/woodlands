@@ -8,9 +8,15 @@ import { store } from './state.js';
 import { dialogue } from './dialogue.js';
 import { ParticleSystem } from './particles.js';
 import { modals } from './ui_modals.js';
-import { assets } from './assets.js';
-import { renderDetailedOverworldSprite } from './characters.js';
+import {
+  renderDetailedOverworldSprite,
+  renderPixelTree,
+  renderPixelMushrooms,
+} from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
+
+const shrineArchImg = new Image();
+shrineArchImg.src = './assets/logo.png';
 
 function createForestFloorTile() {
   const c = document.createElement('canvas');
@@ -20,7 +26,7 @@ function createForestFloorTile() {
   g.fillStyle = '#03050a';
   g.fillRect(0, 0, 256, 256);
 
-  // Organic dark soil mottling & mossy patches
+  // Subtle retro-RPG dark moss & soil pixel grain
   for (let i = 0; i < 48; i++) {
     const x = (i * 73) % 256;
     const y = (i * 131) % 256;
@@ -33,17 +39,16 @@ function createForestFloorTile() {
     g.arc(x, y, r, 0, Math.PI * 2);
     g.fill();
   }
-  // Subtle twigs, fallen needles, pebbles & faint bioluminescent lichen flecks
   for (let i = 0; i < 160; i++) {
-    const x = (i * 97 + 19) % 256;
-    const y = (i * 53 + 41) % 256;
+    const x = ((i * 97 + 19) % 256) & ~1;
+    const y = ((i * 53 + 41) % 256) & ~1;
     g.fillStyle =
       i % 29 === 0
-        ? 'rgba(44, 244, 255, 0.14)'
+        ? 'rgba(44, 244, 255, 0.16)'
         : i % 37 === 0
-        ? 'rgba(158, 91, 255, 0.12)'
-        : 'rgba(255, 255, 255, 0.035)';
-    g.fillRect(x, y, 2 + (i % 3), 1.5);
+        ? 'rgba(158, 91, 255, 0.14)'
+        : 'rgba(255, 255, 255, 0.04)';
+    g.fillRect(x, y, 2, 2);
   }
   return c;
 }
@@ -1074,85 +1079,11 @@ export class WorldEngine {
   }
 
   _renderObsidianTree(ctx, tr) {
-    const s = tr.scale || 1;
-    const treeImg = assets.get('env_tree');
-    ctx.save();
-    ctx.translate(tr.x, tr.y);
-
-    // Deep root contact shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-    ctx.beginPath();
-    ctx.ellipse(0, 6, 56 * s, 20 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (treeImg) {
-      const flip = (Math.round(tr.x) % 2 === 0) ? 1 : -1;
-      const targetH = 188 * s;
-      const aspect = treeImg.naturalWidth / Math.max(1, treeImg.naturalHeight);
-      const targetW = targetH * aspect;
-
-      ctx.save();
-      ctx.scale(flip, 1);
-      if (tr.rimColor) {
-        ctx.shadowColor = tr.rimColor;
-        ctx.shadowBlur = 14;
-      }
-      ctx.drawImage(treeImg, -targetW * 0.5, -targetH + 22 * s, targetW, targetH);
-      ctx.restore();
-      ctx.restore();
-      return;
-    }
-
-    // Fallback while image decodes
-    ctx.scale(s, s);
-    ctx.fillStyle = '#0b0b12';
-    ctx.beginPath();
-    ctx.arc(0, -76, 42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    renderPixelTree(ctx, tr.x, tr.y, tr.scale || 1, tr.rimColor || null);
   }
 
   _renderMushroomCluster(ctx, m) {
-    const col = m.color || '#2cf4ff';
-    const s = m.scale || 1;
-    const glow = 0.74 + 0.26 * Math.sin(this.time * 2.4 + m.x * 0.05);
-    const mushImg = assets.get('env_mushrooms');
-
-    ctx.save();
-    ctx.translate(m.x, m.y);
-
-    // Lush glowing pool of bioluminescent color on the dark soil
-    const rad = ctx.createRadialGradient(0, -8, 4, 0, -8, 68 * s);
-    rad.addColorStop(0, col);
-    rad.addColorStop(0.55, 'rgba(158, 91, 255, 0.14)');
-    rad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.34 * glow;
-    ctx.fillStyle = rad;
-    ctx.beginPath();
-    ctx.arc(0, -8, 68 * s, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    if (mushImg) {
-      const flip = (Math.round(m.x) % 2 === 0) ? 1 : -1;
-      const targetH = 66 * s;
-      const aspect = mushImg.naturalWidth / Math.max(1, mushImg.naturalHeight);
-      const targetW = targetH * aspect;
-      ctx.save();
-      ctx.scale(flip, 1);
-      ctx.shadowColor = col;
-      ctx.shadowBlur = 14 * glow;
-      ctx.drawImage(mushImg, -targetW * 0.5, -targetH + 10 * s, targetW, targetH);
-      ctx.restore();
-      ctx.restore();
-      return;
-    }
-
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(0, -14, 12 * s, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    renderPixelMushrooms(ctx, m.x, m.y, m.scale || 1, m.color || '#2cf4ff', this.time);
   }
 
   _renderSaveLantern(ctx, sl) {
@@ -1248,7 +1179,7 @@ export class WorldEngine {
       ctx.fill();
     } else if (prop.kind === 'archway') {
       // Grand Hollow Shrine Archway — uses the actual Woodlands Tree Archway & Hanging Lantern art!
-      const archImg = assets.get('env_archway');
+      const archImg = shrineArchImg.complete && shrineArchImg.naturalWidth > 0 ? shrineArchImg : null;
       const flick = 0.85 + 0.15 * Math.sin(this.time * 3.8);
       const aura = ctx.createRadialGradient(0, -110, 12, 0, -110, 155 * flick);
       aura.addColorStop(0, 'rgba(255, 214, 102, 0.48)');

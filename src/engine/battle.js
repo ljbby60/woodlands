@@ -9,7 +9,7 @@ import { audio } from './audio.js';
 import { input } from './input.js';
 import { store } from './state.js';
 import { ParticleSystem } from './particles.js';
-import { assets } from './assets.js';
+import { renderPixelBattleBoss } from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
 export class BattleEngine {
@@ -824,23 +824,11 @@ export class BattleEngine {
 
   _renderEnemy(ctx, ex, ey, w, h) {
     const shakeX = this.enemyShake > 0 ? Math.sin(this.time * 95) * 16 * this.enemyShake : 0;
-    const breathY = Math.sin(this.time * 2.4) * 5.5;
-    const swayRot = Math.sin(this.time * 1.5) * 0.028;
     const injured = this.enemyHp < this.enemyMaxHp * 0.55;
-
-    const artMap = {
-      warden: 'boss_warden',
-      duchess: 'boss_duchess',
-      sovereign: 'boss_sovereign',
-      snare_maw: 'enemy_snaremaw',
-    };
-    const img = assets.get(artMap[this.enemy.sprite] || 'boss_warden');
-
-    ctx.save();
-    ctx.translate(ex + shakeX, ey + breathY);
 
     // Subtle dramatic floating embers behind boss
     ctx.save();
+    ctx.translate(ex + shakeX, ey);
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 8; i++) {
       const a = this.time * 0.8 + (i / 8) * Math.PI * 2;
@@ -852,73 +840,22 @@ export class BattleEngine {
           : this.enemy.sprite === 'warden'
           ? 'rgba(255, 207, 86, 0.55)'
           : 'rgba(255, 36, 66, 0.55)';
-      ctx.beginPath();
-      ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(Math.round(rx - 2), Math.round(ry - 2), 4, 4);
     }
     ctx.restore();
 
-    if (img) {
-      const maxH = this.phase === 'enemy_dodge'
-        ? Math.min(220, h * 0.34)
-        : Math.min(310, h * 0.44);
-      const scaleBoost = this.enemy.sprite === 'sovereign' ? 1.15 : 1.0;
-      const targetH = maxH * scaleBoost;
-      const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
-      const targetW = targetH * aspect;
-
-      const breathScale = 1 + Math.sin(this.time * 2.4) * 0.018;
-      ctx.save();
-      ctx.rotate(swayRot);
-      ctx.scale(breathScale, breathScale);
-
-      ctx.shadowColor =
-        this.enemyFlash > 0
-          ? '#ff2442'
-          : this.mercy >= 100
-          ? '#ffcf56'
-          : injured
-          ? 'rgba(255, 36, 66, 0.65)'
-          : 'rgba(158, 91, 255, 0.45)';
-      ctx.shadowBlur = this.enemyFlash > 0 ? 34 : 22;
-
-      if (this.enemyFlash > 0) {
-        ctx.filter = 'brightness(2.2) saturate(1.4)';
-      }
-
-      ctx.drawImage(img, -targetW * 0.5, -targetH * 0.5, targetW, targetH);
-      ctx.filter = 'none';
-      ctx.restore();
-
-      // Animated extra glowing playing cards orbiting the Hollow Warden!
-      if (this.enemy.sprite === 'warden') {
-        const orbitR = targetW * 0.56;
-        for (let i = 0; i < 4; i++) {
-          const ang = this.time * 2.1 + (i / 4) * Math.PI * 2;
-          const cx = Math.cos(ang) * orbitR;
-          const cy = 10 + Math.sin(ang) * (targetH * 0.14);
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(ang + 0.4);
-          ctx.fillStyle = '#faf6ec';
-          ctx.strokeStyle = i % 2 === 0 ? '#ff2442' : '#ffcf56';
-          ctx.shadowColor = ctx.strokeStyle;
-          ctx.shadowBlur = 12;
-          ctx.lineWidth = 1.8;
-          ctx.fillRect(-8, -12, 16, 24);
-          ctx.strokeRect(-8, -12, 16, 24);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = i % 2 === 0 ? '#ff2442' : '#12101c';
-          ctx.beginPath();
-          ctx.moveTo(0, -4.5); ctx.lineTo(3.5, 0); ctx.lineTo(0, 4.5); ctx.lineTo(-3.5, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-    }
-
-    ctx.restore();
+    const bossH = this.phase === 'enemy_dodge' ? h * 0.72 : h;
+    renderPixelBattleBoss(
+      ctx,
+      this.enemy.sprite,
+      ex + shakeX,
+      ey,
+      bossH,
+      this.time,
+      this.enemyFlash,
+      injured,
+      this.mercy
+    );
   }
 
   _renderSpeechBubble(ctx, bx, by, text, canvasW) {
