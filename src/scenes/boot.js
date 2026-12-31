@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { audio } from '../engine/audio.js';
+import { input } from '../engine/input.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -25,11 +26,26 @@ export class BootScene {
     this.onComplete = onComplete;
     this.phase = 'warning'; // 'warning' -> 'studio' -> 'done'
     this.t = 0;
+    this.totalElapsed = 0;
 
     // Part A timings: 0.85s fade-in + 4.0s full hold + 0.95s fade-out = 5.8s
     this.warningDuration = 5.8;
     // Part B timings: 30.5s excessively dramatic AAA blockbuster studio bumper
     this.studioDuration = 30.5;
+
+    this.skipBtn = document.getElementById('btn-skip-intro');
+    if (this.skipBtn) {
+      this.skipBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.skip();
+      });
+      this.skipBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.skip();
+      });
+    }
 
     this._initAAAEntities();
   }
@@ -92,11 +108,36 @@ export class BootScene {
   start() {
     this.phase = 'warning';
     this.t = 0;
+    this.totalElapsed = 0;
+    if (this.skipBtn) this.skipBtn.classList.add('hidden');
     audio.playWarningDrone(this.warningDuration);
   }
 
+  skip() {
+    if (this.phase === 'done') return;
+    this.phase = 'done';
+    if (this.skipBtn) this.skipBtn.classList.add('hidden');
+    audio.stopMusic(0.12);
+    audio.playUiMove();
+    this.onComplete();
+  }
+
   update(dt) {
+    if (this.phase === 'done') return;
     this.t += dt;
+    this.totalElapsed += dt;
+
+    // Show SKIP INTRO button smoothly after a brief 0.7s grace period so the initial TAP TO BEGIN tap doesn't accidentally skip
+    if (this.totalElapsed >= 0.7 && this.skipBtn && this.skipBtn.classList.contains('hidden')) {
+      this.skipBtn.classList.remove('hidden');
+    }
+
+    // Allow keyboard skip (Escape / Space / Enter / Z) after grace period
+    if (this.totalElapsed >= 0.7 && (input.consumeConfirm() || input.consumeCancel())) {
+      this.skip();
+      return;
+    }
+
     if (this.phase === 'warning') {
       if (this.t >= this.warningDuration) {
         this.phase = 'studio';
@@ -106,6 +147,7 @@ export class BootScene {
     } else if (this.phase === 'studio') {
       if (this.t >= this.studioDuration) {
         this.phase = 'done';
+        if (this.skipBtn) this.skipBtn.classList.add('hidden');
         this.onComplete();
       }
     }

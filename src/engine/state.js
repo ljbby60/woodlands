@@ -142,16 +142,41 @@ class StateStore {
     }
   }
 
-  hasAnySave() {
-    return this.getAllSaves().some(Boolean);
+  getAutoSave() {
+    try {
+      const raw = localStorage.getItem('woodlands_autosave_v1');
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
   }
 
-  saveToSlot(slotIndex, zoneName = 'THE WOODLANDS') {
-    const saves = this.getAllSaves();
+  hasAnySave() {
+    return Boolean(this.getAutoSave()) || this.getAllSaves().some(Boolean);
+  }
+
+  getMostRecentSave() {
+    const candidates = [];
+    const auto = this.getAutoSave();
+    if (auto) candidates.push({ source: 'auto', slot: -1, entry: auto });
+    this.getAllSaves().forEach((entry, idx) => {
+      if (entry) candidates.push({ source: 'slot', slot: idx, entry });
+    });
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => {
+      const ta = new Date(a.entry.savedAt || 0).getTime();
+      const tb = new Date(b.entry.savedAt || 0).getTime();
+      return tb - ta;
+    });
+    return candidates[0];
+  }
+
+  _buildSaveRecord(slot, zoneName) {
     const snapshot = JSON.parse(JSON.stringify(this.game));
     snapshot.lastSavedAt = new Date().toISOString();
-    saves[slotIndex] = {
-      slot: slotIndex,
+    return {
+      slot,
       zoneName,
       chapter: snapshot.chapter,
       lv: snapshot.player.lv,
@@ -161,8 +186,52 @@ class StateStore {
       savedAt: snapshot.lastSavedAt,
       data: snapshot,
     };
+  }
+
+  _applyLoadedSnapshot(data) {
+    const fresh = createFreshGameState();
+    this.game = {
+      ...fresh,
+      ...data,
+      player: { ...fresh.player, ...(data.player || {}) },
+      companion: { ...fresh.companion, ...(data.companion || {}) },
+      flags: { ...fresh.flags, ...(data.flags || {}) },
+    };
+  }
+
+  saveAuto(zoneName = 'THE WOODLANDS') {
+    const record = this._buildSaveRecord('auto', zoneName);
+    try {
+      localStorage.setItem('woodlands_autosave_v1', JSON.stringify(record));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  loadAutoSave() {
+    const entry = this.getAutoSave();
+    if (!entry || !entry.data) return false;
+    this._applyLoadedSnapshot(entry.data);
+    return true;
+  }
+
+  deleteAutoSave() {
+    try {
+      localStorage.removeItem('woodlands_autosave_v1');
+    } catch {
+      // Ignore
+    }
+  }
+
+  saveToSlot(slotIndex, zoneName = 'THE WOODLANDS') {
+    const saves = this.getAllSaves();
+    const record = this._buildSaveRecord(slotIndex, zoneName);
+    saves[slotIndex] = record;
     try {
       localStorage.setItem(SAVES_KEY, JSON.stringify(saves));
+      // Also mirror into auto-save so Continue always picks up the latest point
+      localStorage.setItem('woodlands_autosave_v1', JSON.stringify({ ...record, slot: 'auto' }));
       return true;
     } catch {
       return false;
@@ -173,14 +242,14 @@ class StateStore {
     const saves = this.getAllSaves();
     const entry = saves[slotIndex];
     if (!entry || !entry.data) return false;
-    const fresh = createFreshGameState();
-    this.game = {
-      ...fresh,
-      ...entry.data,
-      player: { ...fresh.player, ...(entry.data.player || {}) },
-      companion: { ...fresh.companion, ...(entry.data.companion || {}) },
-      flags: { ...fresh.flags, ...(entry.data.flags || {}) },
-    };
+    this._applyLoadedSnapshot(entry.data);
+    return true;
+  }
+
+  loadMostRecent() {
+    const recent = this.getMostRecentSave();
+    if (!recent || !recent.entry?.data) return false;
+    this._applyLoadedSnapshot(recent.entry.data);
     return true;
   }
 

@@ -15,9 +15,12 @@ export class TitleScene {
     this.overlay = document.getElementById('title-overlay');
     this.logoWrap = document.getElementById('title-logo-wrap');
     this.menuEl = document.getElementById('title-menu');
+    this.btnContinue = document.getElementById('btn-continue-game');
+    this.btnContinueSub = document.getElementById('btn-continue-sub');
     this.btnLoad = document.getElementById('btn-load-game');
     this.btnLoadSub = document.getElementById('btn-load-sub');
-    this.buttons = Array.from(this.menuEl.querySelectorAll('.rpg-menu-btn'));
+    this.allButtons = Array.from(this.menuEl.querySelectorAll('.rpg-menu-btn'));
+    this.buttons = [...this.allButtons];
 
     this.selectedIndex = 0;
     this.elapsed = 0;
@@ -48,10 +51,11 @@ export class TitleScene {
   }
 
   _bindMenuEvents() {
-    this.buttons.forEach((btn, idx) => {
+    this.allButtons.forEach((btn) => {
       btn.addEventListener('pointerenter', () => {
         if (!this.active || !this.menuReady || modals.isOpen()) return;
-        if (this.selectedIndex !== idx) {
+        const idx = this.buttons.indexOf(btn);
+        if (idx !== -1 && this.selectedIndex !== idx) {
           this.selectedIndex = idx;
           this._syncSelection();
           audio.playUiMove();
@@ -60,9 +64,12 @@ export class TitleScene {
 
       btn.addEventListener('click', () => {
         if (!this.active || !this.menuReady || modals.isOpen()) return;
-        this.selectedIndex = idx;
-        this._syncSelection();
-        this._activateSelected();
+        const idx = this.buttons.indexOf(btn);
+        if (idx !== -1) {
+          this.selectedIndex = idx;
+          this._syncSelection();
+          this._activateSelected();
+        }
       });
     });
   }
@@ -98,40 +105,55 @@ export class TitleScene {
   }
 
   _refreshLoadButton() {
-    const hasSave = store.hasAnySave();
+    const recent = store.getMostRecentSave();
+    const hasSave = Boolean(recent);
+    this.btnContinue.classList.toggle('hidden', !hasSave);
+    if (hasSave) {
+      this.btnContinueSub.textContent = recent.entry.zoneName;
+    }
     this.btnLoad.classList.toggle('muted-slot', !hasSave);
     this.btnLoadSub.textContent = hasSave ? 'SAVES READY' : 'NO SAVE DATA';
+    this.buttons = this.allButtons.filter((b) => !b.classList.contains('hidden'));
+    if (this.selectedIndex >= this.buttons.length) this.selectedIndex = 0;
   }
 
   _syncSelection() {
-    this.buttons.forEach((btn, idx) => {
-      btn.classList.toggle('selected', idx === this.selectedIndex);
-    });
+    this.allButtons.forEach((btn) => btn.classList.remove('selected'));
+    if (this.buttons[this.selectedIndex]) {
+      this.buttons[this.selectedIndex].classList.add('selected');
+    }
   }
 
   _activateSelected() {
     const action = this.buttons[this.selectedIndex]?.dataset.action;
-    if (action === 'new-game') {
+    if (action === 'continue') {
+      if (store.loadMostRecent()) {
+        audio.playUiConfirm();
+        this.exit();
+        this.onLoadGame();
+      }
+    } else if (action === 'new-game') {
       audio.playUiConfirm();
       this.exit();
       this.onNewGame();
     } else if (action === 'load-game') {
       if (!store.hasAnySave()) {
         audio.playUiCancel();
-        // Still allow opening the slots screen so user sees "Empty" slots clearly
       } else {
         audio.playUiConfirm();
       }
       modals.openSaveSlots({
         mode: 'load',
         onSelect: (slotIdx) => {
-          if (store.loadFromSlot(slotIdx)) {
+          const ok = slotIdx === 'auto' ? store.loadAutoSave() : store.loadFromSlot(slotIdx);
+          if (ok) {
             this.exit();
             this.onLoadGame();
           }
         },
         onClose: () => {
           this._refreshLoadButton();
+          this._syncSelection();
         },
       });
     } else if (action === 'settings') {

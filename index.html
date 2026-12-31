@@ -38,6 +38,16 @@
       </div>
     </section>
 
+    <!-- SKIP INTRO BUTTON (Shown during boot warning & LJSTUDIOS intro) -->
+    <button id="btn-skip-intro" class="skip-intro-btn hidden" aria-label="Skip Intro">
+      SKIP INTRO ▸▸
+    </button>
+
+    <!-- SAVE NOTIFICATION TOAST -->
+    <div id="save-toast" class="save-toast hidden" role="status" aria-live="polite">
+      ✦ GAME SAVED
+    </div>
+
     <!-- TITLE SCREEN & MAIN MENU OVERLAY -->
     <section id="title-overlay" class="overlay hidden" aria-label="Title Screen">
       <div class="title-stage">
@@ -54,6 +64,11 @@
         </div>
 
         <nav class="title-menu hidden-menu" id="title-menu" aria-label="Main Menu">
+          <button class="rpg-menu-btn hidden" data-action="continue" id="btn-continue-game">
+            <span class="cursor-heart" aria-hidden="true">◆</span>
+            <span class="btn-text">CONTINUE</span>
+            <span class="btn-sub" id="btn-continue-sub"></span>
+          </button>
           <button class="rpg-menu-btn selected" data-action="new-game" id="btn-new-game">
             <span class="cursor-heart" aria-hidden="true">◆</span>
             <span class="btn-text">START / NEW GAME</span>
@@ -154,6 +169,7 @@
           <div class="hud-hp-bar"><div class="hud-hp-fill" id="hud-hp-fill"></div></div>
           <span class="hud-hp-text" id="hud-hp-text">30/30</span>
         </div>
+        <button class="hud-save-chip" id="btn-hud-save" aria-label="Save Game">SAVE</button>
         <button class="hud-menu-chip" id="btn-hud-menu" aria-label="Open Menu">MENU</button>
       </div>
       <div id="interact-prompt" class="interact-prompt hidden">

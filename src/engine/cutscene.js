@@ -97,6 +97,7 @@ export class CutsceneRunner {
     } finally {
       this.world.releaseCameraOverride();
       this.running = false;
+      this.world.autoSave(false);
     }
   }
 }

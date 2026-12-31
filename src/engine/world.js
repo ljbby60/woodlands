@@ -72,6 +72,16 @@ export class WorldEngine {
   }
 
   _bindUI() {
+    document.getElementById('btn-hud-save').addEventListener('click', () => {
+      if (this.canOpenMenu()) {
+        audio.playUiConfirm();
+        input.resetJoystick();
+        modals.openSaveSlots({
+          mode: 'save',
+          zoneName: this.currentRoom?.name || 'THE WOODLANDS',
+        });
+      }
+    });
     document.getElementById('btn-hud-menu').addEventListener('click', () => {
       if (this.canOpenMenu()) this.openPauseMenu();
     });
@@ -96,6 +106,14 @@ export class WorldEngine {
         this._renderPauseTab();
       });
     });
+  }
+
+  autoSave(silent = true) {
+    if (!this.currentRoom) return;
+    const ok = store.saveAuto(this.currentRoom.name);
+    if (ok && !silent) {
+      modals.showSaveToast('✦ AUTO-SAVED');
+    }
   }
 
   isBusy() {
@@ -173,6 +191,11 @@ export class WorldEngine {
 
     this.zoneNameEl.textContent = room.name;
     audio.playExplorationTheme(room.musicMood || 'thicket');
+
+    // Auto-save progress on room entry (once opening cutscene has played)
+    if (store.game.flags.introCutsceneSeen) {
+      this.autoSave(true);
+    }
 
     // Trigger room entry cutscene if defined and not yet played
     if (room.onEnter && this.cutsceneRunner) {

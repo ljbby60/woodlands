@@ -148,16 +148,67 @@ export class UIModals {
     document.getElementById('btn-saves-back').addEventListener('click', close);
   }
 
+  showSaveToast(label = '✦ GAME SAVED') {
+    const el = document.getElementById('save-toast');
+    if (!el) return;
+    el.textContent = label;
+    el.classList.remove('hidden');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      el.classList.add('hidden');
+    }, 2000);
+  }
+
   openSaveSlots({ mode = 'load', zoneName = 'THE WOODLANDS', onSelect, onClose }) {
     this.onCloseSaves = onClose || null;
-    this.savesTitle.textContent = mode === 'save' ? 'SAVE AT LANTERN' : 'LOAD GAME';
+    this.savesTitle.textContent = mode === 'save' ? 'SAVE GAME' : 'LOAD GAME';
     this._renderSlots(mode, zoneName, onSelect);
     this.savesModal.classList.remove('hidden');
   }
 
   _renderSlots(mode, zoneName, onSelect) {
     const saves = store.getAllSaves();
+    const auto = store.getAutoSave();
     this.savesList.innerHTML = '';
+
+    // Show Auto-Save card at top when in Load mode
+    if (mode === 'load' && auto) {
+      const card = document.createElement('div');
+      card.className = 'save-slot-card';
+      card.style.borderColor = 'rgba(44, 244, 255, 0.5)';
+
+      const dt = new Date(auto.savedAt);
+      const stamp = isNaN(dt.getTime())
+        ? ''
+        : `${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      const meta = document.createElement('div');
+      meta.className = 'save-slot-meta';
+      meta.innerHTML = `
+        <h4 style="color:var(--cyan)">AUTO-SAVE — ${auto.zoneName}</h4>
+        <p>CH.${auto.chapter} · LV ${auto.lv} · HP ${auto.hp}/${auto.maxHp} · TIME ${formatPlayTime(auto.playTimeSeconds)}</p>
+        <p style="opacity:.65;margin-top:2px;">${stamp}</p>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'save-slot-actions';
+      const loadBtn = document.createElement('button');
+      loadBtn.className = 'rpg-pill-btn primary';
+      loadBtn.textContent = 'LOAD';
+      loadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.playUiConfirm();
+        this.savesModal.classList.add('hidden');
+        if (onSelect) onSelect('auto');
+      });
+      actions.appendChild(loadBtn);
+      card.append(meta, actions);
+      card.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.savesModal.classList.add('hidden');
+        if (onSelect) onSelect('auto');
+      });
+      this.savesList.appendChild(card);
+    }
 
     saves.forEach((slot, idx) => {
       const card = document.createElement('div');
@@ -186,16 +237,26 @@ export class UIModals {
       const actions = document.createElement('div');
       actions.className = 'save-slot-actions';
 
+      const doSave = () => {
+        const ok = store.saveToSlot(idx, zoneName);
+        if (ok) {
+          audio.playSaveChime();
+          this.showSaveToast(`✦ SAVED TO SLOT ${idx + 1}`);
+        } else {
+          audio.playUiCancel();
+          this.showSaveToast('⚠ STORAGE UNAVAILABLE');
+        }
+        this._renderSlots(mode, zoneName, onSelect);
+        if (onSelect) onSelect(idx);
+      };
+
       if (mode === 'save') {
         const saveBtn = document.createElement('button');
         saveBtn.className = 'rpg-pill-btn primary';
         saveBtn.textContent = slot ? 'OVERWRITE' : 'SAVE';
         saveBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          store.saveToSlot(idx, zoneName);
-          audio.playSaveChime();
-          this._renderSlots(mode, zoneName, onSelect);
-          if (onSelect) onSelect(idx);
+          doSave();
         });
         actions.appendChild(saveBtn);
       } else if (slot) {
@@ -224,13 +285,9 @@ export class UIModals {
       card.appendChild(meta);
       card.appendChild(actions);
 
-      // Direct tap on card also loads/saves conveniently on iPad
       card.addEventListener('click', () => {
         if (mode === 'save') {
-          store.saveToSlot(idx, zoneName);
-          audio.playSaveChime();
-          this._renderSlots(mode, zoneName, onSelect);
-          if (onSelect) onSelect(idx);
+          doSave();
         } else if (slot) {
           audio.playUiConfirm();
           this.savesModal.classList.add('hidden');

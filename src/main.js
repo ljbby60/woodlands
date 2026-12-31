@@ -56,7 +56,20 @@ class WoodlandsGame {
 
     this._bindResize();
     this._bindUnlockGate();
+    this._bindAutoSaveLifecycle();
     this._startLoop();
+  }
+
+  _bindAutoSaveLifecycle() {
+    const persistIfPlaying = () => {
+      if (this.mode === 'world' && this.world.currentRoom) {
+        this.world.autoSave(true);
+      }
+    };
+    window.addEventListener('pagehide', persistIfPlaying);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistIfPlaying();
+    });
   }
 
   _bindResize() {
@@ -124,6 +137,9 @@ class WoodlandsGame {
   }
 
   transitionToTitle() {
+    if (this.mode === 'world' && this.world.currentRoom) {
+      this.world.autoSave(true);
+    }
     this._fadeTransition(() => {
       this.endOverlay.classList.add('hidden');
       this.world.hideWorldUI();
@@ -147,6 +163,7 @@ class WoodlandsGame {
     this.mode = 'world';
     this.world.hudEl.classList.remove('hidden');
     this.world.updateHUD();
+    this.world.autoSave(false);
     audio.playExplorationTheme(prevRoomMood);
     return result;
   }
