@@ -53,6 +53,10 @@ class WoodlandsGame {
     this.title = new TitleScene({
       onNewGame: () => this.startNewGame(),
       onLoadGame: () => this.startLoadedGame(),
+      onOpenOwner: () => {
+        if (store.owner.unlocked) this.owner.openPanel();
+        else this.owner.openPasscodeModal();
+      },
     });
 
     this.owner = new OwnerAccountController({

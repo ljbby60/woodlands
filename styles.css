@@ -428,9 +428,8 @@ body {
   z-index: 25;
   pointer-events: auto;
   background: transparent;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: calc(58px + var(--safe-top)) calc(18px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(18px + var(--safe-left));
+  overflow: hidden;
+  padding: calc(16px + var(--safe-top)) calc(18px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(18px + var(--safe-left));
 }
 
 .title-stage {
@@ -438,10 +437,10 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.8dvh, 18px);
+  gap: clamp(8px, 1.6dvh, 16px);
   width: 100%;
-  max-width: 680px;
-  margin: auto;
+  max-width: 780px;
+  transform-origin: center center;
 }
 
 .title-logo-wrap {
@@ -463,8 +462,8 @@ body {
   position: absolute;
   top: 40%;
   left: 50%;
-  width: clamp(120px, 26vmin, 220px);
-  height: clamp(120px, 26vmin, 220px);
+  width: clamp(110px, 24vmin, 200px);
+  height: clamp(110px, 24vmin, 200px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
@@ -487,8 +486,8 @@ body {
 #title-logo-img {
   position: relative;
   z-index: 2;
-  width: clamp(128px, 27vmin, 240px);
-  max-height: 28dvh;
+  width: clamp(110px, 25vmin, 210px);
+  max-height: 25dvh;
   object-fit: contain;
   filter: drop-shadow(0 0 24px rgba(255, 207, 86, 0.24)) drop-shadow(0 0 42px rgba(44, 244, 255, 0.14));
   animation: logoFloat 6s ease-in-out infinite;
@@ -496,7 +495,7 @@ body {
 
 @keyframes logoFloat {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-4px); }
 }
 
 .title-wordmark {
@@ -505,9 +504,9 @@ body {
   margin: 4px 0 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.35rem, 3.8vmin, 2.3rem);
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
+  font-size: clamp(1.2rem, 3.4vmin, 2.1rem);
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
   color: #f8f5ec;
   text-shadow:
     0 0 24px rgba(255, 207, 86, 0.45),
@@ -516,10 +515,10 @@ body {
 }
 
 .title-chapter-tag {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
   font-family: var(--font-mono);
-  font-size: clamp(0.6rem, 1.25vmin, 0.76rem);
-  letter-spacing: 0.24em;
+  font-size: clamp(0.58rem, 1.2vmin, 0.74rem);
+  letter-spacing: 0.22em;
   color: rgba(44, 244, 255, 0.78);
   text-transform: uppercase;
 }
@@ -528,8 +527,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
-  width: min(310px, 84vw);
+  gap: 7px;
+  width: min(300px, 82vw);
   opacity: 1;
   transform: translateY(0);
   transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
@@ -541,20 +540,20 @@ body {
   pointer-events: none;
 }
 
-/* Landscape compact screens (e.g. phone/iPad split-screen or standalone landscape web app):
-   place logo on left and menu on right so ALL buttons including Settings are 100% visible! */
-@media (max-height: 560px) and (orientation: landscape) {
+/* On ANY landscape screen with limited vertical height (iPhone/iPad Web App landscape):
+   use side-by-side layout (logo left, menu right) so EVERYTHING is zoomed out & 100% visible! */
+@media (max-height: 700px) and (min-width: 540px) {
   .title-stage {
     flex-direction: row;
-    gap: 28px;
-    max-width: 780px;
+    gap: clamp(18px, 4vw, 44px);
+    max-width: 820px;
   }
   #title-logo-img {
-    width: clamp(120px, 34dvh, 210px);
-    max-height: 48dvh;
+    width: clamp(120px, 40dvh, 210px);
+    max-height: 52dvh;
   }
   .title-menu {
-    width: min(290px, 44vw);
+    width: min(300px, 46vw);
   }
 }
 
@@ -564,17 +563,23 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: 9px 16px;
-  background: rgba(8, 10, 16, 0.84);
+  min-height: 40px;
+  padding: 8px 14px;
+  background: rgba(8, 10, 16, 0.86);
   border: 1.5px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
   color: var(--text);
   font-family: var(--font-display);
-  font-size: clamp(0.82rem, 1.9vmin, 0.96rem);
-  letter-spacing: 0.14em;
+  font-size: clamp(0.76rem, 1.8vmin, 0.92rem);
+  letter-spacing: 0.13em;
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rpg-menu-btn.owner-menu-btn {
+  border-color: rgba(255, 207, 86, 0.55);
+  background: rgba(26, 12, 36, 0.86);
+  color: var(--gold);
 }
 
 .rpg-menu-btn .cursor-heart {
@@ -582,13 +587,13 @@ body {
   opacity: 0;
   transform: translateX(-6px);
   transition: opacity 0.16s ease, transform 0.16s ease;
-  font-size: 0.92em;
+  font-size: 0.9em;
 }
 
 .rpg-menu-btn .btn-sub {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -630,12 +635,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+  padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(12px + var(--safe-left));
 }
 
 .rpg-panel {
   width: min(540px, 94vw);
-  max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom));
   display: flex;
   flex-direction: column;
   background: var(--void-panel);
@@ -1619,3 +1624,51 @@ body {
     letter-spacing: 0.06em;
   }
 }
+
+/* Short-height landscape phone / standalone Web App adjustments (e.g. 844x390) */
+@media (max-height: 500px) {
+  .panel-header {
+    padding: 10px 14px;
+  }
+  .panel-header h2 {
+    font-size: 0.94rem;
+  }
+  .panel-footer {
+    padding: 8px 14px;
+  }
+  .settings-scroll,
+  .saves-list,
+  .pause-body,
+  .owner-console-scroll {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .dialogue-box {
+    min-height: 98px;
+    padding: 10px 14px;
+  }
+  .dialogue-portrait-wrap {
+    width: 72px;
+    height: 72px;
+  }
+  #joystick-zone {
+    left: calc(10px + var(--safe-left));
+    bottom: calc(10px + var(--safe-bottom));
+    transform: scale(0.76);
+    transform-origin: bottom left;
+  }
+  #touch-buttons {
+    right: calc(12px + var(--safe-right));
+    bottom: calc(12px + var(--safe-bottom));
+    transform: scale(0.76);
+    transform-origin: bottom right;
+  }
+  .secret-owner-btn {
+    top: calc(8px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    min-height: 34px;
+    padding: 5px 12px;
+    font-size: 0.7rem;
+  }
+}
+

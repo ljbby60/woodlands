@@ -664,11 +664,12 @@ export class WorldEngine {
   }
 
   getCameraZoom(w, h) {
-    // Zoomed-out view so the player sees much more of the glowing Woodlands around them
+    // Generous zoomed-out view so the player sees plenty of the glowing Woodlands on phones, iPads & desktop
     const minDim = Math.min(w, h);
-    if (minDim < 500) return 0.72;
-    if (minDim < 820) return 0.8;
-    return 0.86;
+    if (minDim < 460) return 0.54;
+    if (minDim < 700) return 0.64;
+    if (minDim < 900) return 0.72;
+    return 0.8;
   }
 
   _updateCameraBounds(canvasW, canvasH) {

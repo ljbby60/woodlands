@@ -8,11 +8,13 @@ import { store } from '../engine/state.js';
 import { modals } from '../engine/ui_modals.js';
 
 export class TitleScene {
-  constructor({ onNewGame, onLoadGame }) {
+  constructor({ onNewGame, onLoadGame, onOpenOwner }) {
     this.onNewGame = onNewGame;
     this.onLoadGame = onLoadGame;
+    this.onOpenOwner = onOpenOwner;
 
     this.overlay = document.getElementById('title-overlay');
+    this.stageEl = document.getElementById('title-stage');
     this.logoWrap = document.getElementById('title-logo-wrap');
     this.menuEl = document.getElementById('title-menu');
     this.btnContinue = document.getElementById('btn-continue-game');
@@ -48,6 +50,23 @@ export class TitleScene {
     }
 
     this._bindMenuEvents();
+    window.addEventListener('resize', () => this.fitStage());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.fitStage(), 120));
+  }
+
+  fitStage() {
+    if (!this.stageEl || this.overlay.classList.contains('hidden')) return;
+    // Reset scale to measure natural dimensions accurately
+    this.stageEl.style.transform = 'scale(1)';
+    const availW = window.innerWidth - 36;
+    const availH = window.innerHeight - 64;
+    const rect = this.stageEl.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const scale = Math.min(1, availW / rect.width, availH / rect.height);
+      // Slight extra zoom-out cushion (0.94x max on very compact screens) so nothing ever touches screen edges
+      const finalScale = scale < 1 ? Math.max(0.45, scale * 0.94) : 1;
+      this.stageEl.style.transform = `scale(${finalScale.toFixed(3)})`;
+    }
   }
 
   _bindMenuEvents() {
@@ -91,12 +110,15 @@ export class TitleScene {
     // Start eerie whimsical music-box + synth title soundtrack immediately
     audio.playTitleTheme();
 
-    // Smoothly fade & scale in the game logo
+    // Smoothly fade & scale in the game logo and auto-fit to viewport
     requestAnimationFrame(() => {
+      this.fitStage();
       requestAnimationFrame(() => {
         this.logoWrap.classList.add('revealed');
+        this.fitStage();
       });
     });
+    setTimeout(() => this.fitStage(), 350);
   }
 
   exit() {
@@ -115,6 +137,7 @@ export class TitleScene {
     this.btnLoadSub.textContent = hasSave ? 'SAVES READY' : 'NO SAVE DATA';
     this.buttons = this.allButtons.filter((b) => !b.classList.contains('hidden'));
     if (this.selectedIndex >= this.buttons.length) this.selectedIndex = 0;
+    this.fitStage();
   }
 
   _syncSelection() {
@@ -159,6 +182,9 @@ export class TitleScene {
     } else if (action === 'settings') {
       audio.playUiConfirm();
       modals.openSettings();
+    } else if (action === 'owner') {
+      audio.playUiConfirm();
+      if (this.onOpenOwner) this.onOpenOwner();
     }
   }
 

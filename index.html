@@ -9,12 +9,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#000000" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta
     name="description"
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=20261231b" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261231b" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
@@ -50,7 +51,7 @@
 
     <!-- TITLE SCREEN & MAIN MENU OVERLAY -->
     <section id="title-overlay" class="overlay hidden" aria-label="Title Screen">
-      <!-- Visible Owner Access button at the top of the Title Screen (Passcode: WOODLANDS) -->
+      <!-- Visible Owner Access button at the top-right of the Title Screen (Passcode: WOODLANDS) -->
       <button
         id="btn-secret-owner"
         class="secret-owner-btn"
@@ -58,7 +59,7 @@
         title="Owner Access"
       >★ OWNER</button>
 
-      <div class="title-stage">
+      <div class="title-stage" id="title-stage">
         <div class="title-logo-wrap" id="title-logo-wrap">
           <div class="title-lantern-aura"></div>
           <img
@@ -89,6 +90,11 @@
           <button class="rpg-menu-btn" data-action="settings" id="btn-settings">
             <span class="cursor-heart" aria-hidden="true">◆</span>
             <span class="btn-text">SETTINGS</span>
+          </button>
+          <button class="rpg-menu-btn owner-menu-btn" data-action="owner" id="btn-menu-owner">
+            <span class="cursor-heart" aria-hidden="true">★</span>
+            <span class="btn-text">OWNER ACCOUNT</span>
+            <span class="btn-sub">PASSCODE</span>
           </button>
         </nav>
       </div>
@@ -350,6 +356,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=20261231b"></script>
 </body>
 </html>
