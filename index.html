@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#000000" />
+  <meta
+    name="description"
+    content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
+  />
+  <title>WOODLANDS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="game-shell" aria-label="Woodlands RPG">
+    <!-- Primary Full-Screen HiDPI Canvas (Boot Intro, Title Fireflies, World, Battle Arena) -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- TAP TO BEGIN (iOS / iPadOS Web Audio Unlock Gate) -->
+    <section id="unlock-overlay" class="overlay active" role="button" tabindex="0" aria-label="Tap to begin">
+      <div class="unlock-pulse">
+        <span class="unlock-ring"></span>
+        <p class="unlock-label">TAP TO BEGIN</p>
+      </div>
+    </section>
+
+    <!-- TITLE SCREEN & MAIN MENU OVERLAY -->
+    <section id="title-overlay" class="overlay hidden" aria-label="Title Screen">
+      <div class="title-stage">
+        <div class="title-logo-wrap" id="title-logo-wrap">
+          <div class="title-lantern-aura"></div>
+          <img
+            id="title-logo-img"
+            src="./assets/logo.png"
+            alt="Woodlands Logo"
+            draggable="false"
+          />
+          <h1 class="title-wordmark" id="title-wordmark">WOODLANDS</h1>
+          <p class="title-chapter-tag" id="title-chapter-tag">CHAPTER I — THE BLACK THICKET</p>
+        </div>
+
+        <nav class="title-menu hidden-menu" id="title-menu" aria-label="Main Menu">
+          <button class="rpg-menu-btn selected" data-action="new-game" id="btn-new-game">
+            <span class="cursor-heart" aria-hidden="true">◆</span>
+            <span class="btn-text">START / NEW GAME</span>
+          </button>
+          <button class="rpg-menu-btn" data-action="load-game" id="btn-load-game">
+            <span class="cursor-heart" aria-hidden="true">◆</span>
+            <span class="btn-text" id="btn-load-label">LOAD GAME</span>
+            <span class="btn-sub" id="btn-load-sub"></span>
+          </button>
+          <button class="rpg-menu-btn" data-action="settings" id="btn-settings">
+            <span class="cursor-heart" aria-hidden="true">◆</span>
+            <span class="btn-text">SETTINGS</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- SAVE / LOAD SLOTS MODAL -->
+    <section id="saves-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Save Slots">
+      <div class="rpg-panel saves-panel">
+        <header class="panel-header">
+          <h2 id="saves-modal-title">LOAD GAME</h2>
+          <button class="icon-close-btn" id="btn-close-saves" aria-label="Close">✕</button>
+        </header>
+        <div class="saves-list" id="saves-list"></div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn" id="btn-saves-back">BACK</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL -->
+    <section id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="rpg-panel settings-panel">
+        <header class="panel-header">
+          <h2>SETTINGS</h2>
+          <button class="icon-close-btn" id="btn-close-settings" aria-label="Close">✕</button>
+        </header>
+        <div class="settings-scroll">
+          <div class="setting-row">
+            <label for="set-music">Music Volume <span id="val-music">80%</span></label>
+            <input type="range" id="set-music" min="0" max="100" value="80" />
+          </div>
+          <div class="setting-row">
+            <label for="set-sfx">SFX Volume <span id="val-sfx">85%</span></label>
+            <input type="range" id="set-sfx" min="0" max="100" value="85" />
+          </div>
+          <div class="setting-row">
+            <label>Text Speed</label>
+            <div class="segmented" id="set-text-speed">
+              <button data-val="slow">Slow</button>
+              <button data-val="normal" class="active">Normal</button>
+              <button data-val="fast">Fast</button>
+              <button data-val="instant">Instant</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label>Touch Controls</label>
+            <div class="segmented" id="set-touch-mode">
+              <button data-val="auto" class="active">Auto</button>
+              <button data-val="always">Always On</button>
+              <button data-val="off">Hidden</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label for="set-touch-size">Touch Control Size <span id="val-touch-size">100%</span></label>
+            <input type="range" id="set-touch-size" min="75" max="135" value="100" />
+          </div>
+          <div class="setting-row">
+            <label for="set-touch-opacity">Touch Control Opacity <span id="val-touch-opacity">72%</span></label>
+            <input type="range" id="set-touch-opacity" min="25" max="100" value="72" />
+          </div>
+          <div class="setting-row row-inline">
+            <label>Fullscreen Mode</label>
+            <button class="rpg-pill-btn" id="btn-fullscreen">TOGGLE FULLSCREEN</button>
+          </div>
+          <div class="controls-guide">
+            <h3>CONTROLS</h3>
+            <p><strong>iPad / Touch:</strong> Drag left joystick to move &amp; dodge. Tap <strong>A</strong> to interact/confirm, <strong>B</strong> to cancel/sprint, <strong>MENU</strong> for party &amp; items. Tap dialogue boxes &amp; battle buttons directly.</p>
+            <p><strong>Keyboard:</strong> Arrow Keys / WASD to move · <strong>Z / Enter / Space</strong> Interact · <strong>X / Shift</strong> Run / Cancel · <strong>C / Esc</strong> Menu.</p>
+          </div>
+        </div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn primary" id="btn-settings-done">DONE</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- IN-GAME HUD (Zone Banner + Mini Status) -->
+    <div id="world-hud" class="hidden">
+      <div class="hud-top-left" id="hud-zone-badge">
+        <span class="zone-dot"></span>
+        <span id="hud-zone-name">THE PITCH-BLACK THICKET</span>
+      </div>
+      <div class="hud-top-right">
+        <div class="hud-hp-pill" id="hud-hp-pill">
+          <span class="hud-name">ROWAN</span>
+          <div class="hud-hp-bar"><div class="hud-hp-fill" id="hud-hp-fill"></div></div>
+          <span class="hud-hp-text" id="hud-hp-text">30/30</span>
+        </div>
+        <button class="hud-menu-chip" id="btn-hud-menu" aria-label="Open Menu">MENU</button>
+      </div>
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <span class="prompt-key">A</span>
+        <span id="interact-prompt-label">INSPECT</span>
+      </div>
+    </div>
+
+    <!-- IN-GAME PAUSE / PARTY / ITEMS MENU -->
+    <section id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Menu">
+      <div class="rpg-panel pause-panel">
+        <header class="panel-header">
+          <h2>WOODLANDS — MENU</h2>
+          <button class="icon-close-btn" id="btn-close-pause" aria-label="Close">✕</button>
+        </header>
+        <div class="pause-tabs">
+          <button class="pause-tab active" data-tab="party">PARTY</button>
+          <button class="pause-tab" data-tab="items">ITEMS</button>
+          <button class="pause-tab" data-tab="journal">NOTES</button>
+          <button class="pause-tab" data-tab="system">SYSTEM</button>
+        </div>
+        <div class="pause-body" id="pause-body"></div>
+      </div>
+    </section>
+
+    <!-- CLASSIC RPG DIALOGUE BOX (iPad-Scaled & Tappable) -->
+    <section id="dialogue-layer" class="hidden" aria-live="polite">
+      <div class="dialogue-box" id="dialogue-box">
+        <div class="dialogue-portrait-wrap" id="dialogue-portrait-wrap">
+          <canvas id="dialogue-portrait" width="128" height="128"></canvas>
+        </div>
+        <div class="dialogue-content">
+          <div class="dialogue-speaker" id="dialogue-speaker"></div>
+          <div class="dialogue-text" id="dialogue-text"></div>
+          <div class="dialogue-choices hidden" id="dialogue-choices"></div>
+        </div>
+        <div class="dialogue-advance" id="dialogue-advance" aria-hidden="true">▼</div>
+      </div>
+    </section>
+
+    <!-- BATTLE UI OVERLAY (Turn Controls + Enemy/Player Bars + Submenus) -->
+    <section id="battle-ui" class="hidden" aria-label="Battle Interface">
+      <div class="battle-top-bar">
+        <div class="battle-enemy-card">
+          <div class="battle-enemy-name" id="battle-enemy-name">THE HOLLOW WARDEN</div>
+          <div class="battle-enemy-hp-track">
+            <div class="battle-enemy-hp-fill" id="battle-enemy-hp-fill"></div>
+          </div>
+          <div class="battle-enemy-mercy-track" title="Mercy Progress">
+            <div class="battle-enemy-mercy-fill" id="battle-enemy-mercy-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-bottom-dock">
+        <div class="battle-status-strip">
+          <span class="b-stat-name" id="b-player-name">ROWAN</span>
+          <span class="b-stat-lv" id="b-player-lv">LV 1</span>
+          <div class="b-hp-wrap">
+            <span class="b-hp-label">HP</span>
+            <div class="b-hp-track"><div class="b-hp-fill" id="b-player-hp-fill"></div></div>
+            <span class="b-hp-nums" id="b-player-hp-nums">30 / 30</span>
+          </div>
+          <span class="b-companion-status" id="b-companion-status"></span>
+        </div>
+
+        <div class="battle-narrator-box" id="battle-narrator-box">
+          <div class="battle-narrator-text" id="battle-narrator-text"></div>
+          <div class="battle-submenu hidden" id="battle-submenu"></div>
+        </div>
+
+        <div class="battle-actions" id="battle-actions">
+          <button class="battle-btn btn-fight" data-cmd="fight" id="b-cmd-fight">
+            <span class="b-icon">⚔</span> FIGHT
+          </button>
+          <button class="battle-btn btn-act" data-cmd="act" id="b-cmd-act">
+            <span class="b-icon">✦</span> ACT
+          </button>
+          <button class="battle-btn btn-item" data-cmd="item" id="b-cmd-item">
+            <span class="b-icon">◈</span> ITEM
+          </button>
+          <button class="battle-btn btn-mercy" data-cmd="mercy" id="b-cmd-mercy">
+            <span class="b-icon">✖</span> MERCY
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIRTUAL TOUCH CONTROLS (Auto-Shown on iPad / Touch Devices) -->
+    <div id="touch-controls" class="hidden" aria-hidden="true">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-ring"></div>
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+
+      <div id="touch-buttons">
+        <button id="touch-btn-menu" class="touch-btn touch-btn-menu" aria-label="Menu">MENU</button>
+        <div class="touch-ab-cluster">
+          <button id="touch-btn-b" class="touch-btn touch-btn-b" aria-label="Cancel or Run">
+            <span>B</span>
+            <small>RUN</small>
+          </button>
+          <button id="touch-btn-a" class="touch-btn touch-btn-a" aria-label="Interact or Confirm">
+            <span>A</span>
+            <small>ACT</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAPTER COMPLETE / GAME OVER OVERLAY -->
+    <section id="end-overlay" class="overlay hidden">
+      <div class="end-card">
+        <p class="end-kicker" id="end-kicker">CHAPTER I COMPLETE</p>
+        <h2 class="end-title" id="end-title">THE ROOTS REMEMBER</h2>
+        <p class="end-body" id="end-body"></p>
+        <div class="end-actions" id="end-actions"></div>
+      </div>
+    </section>
+
+    <!-- Global Transition Curtain -->
+    <div id="fade-curtain"></div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

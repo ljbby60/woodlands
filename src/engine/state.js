@@ -1,0 +1,205 @@
+// ============================================================================
+// WOODLANDS — Global State, Settings & LocalStorage Save Slot Manager
+// ============================================================================
+
+const SETTINGS_KEY = 'woodlands_settings_v1';
+const SAVES_KEY = 'woodlands_saves_v1';
+
+export const DEFAULT_SETTINGS = {
+  musicVolume: 0.8,
+  sfxVolume: 0.85,
+  textSpeed: 'normal', // slow | normal | fast | instant
+  touchMode: 'auto',   // auto | always | off
+  touchSize: 1.0,      // 0.75 - 1.35
+  touchOpacity: 0.72,  // 0.25 - 1.0
+};
+
+export const TEXT_SPEED_CPS = {
+  slow: 26,
+  normal: 48,
+  fast: 86,
+  instant: 9999,
+};
+
+export function createFreshGameState() {
+  return {
+    chapter: 1,
+    roomId: 'thicket_awakening',
+    player: {
+      name: 'ROWAN',
+      x: 340,
+      y: 440,
+      facing: 'down',
+      hp: 30,
+      maxHp: 30,
+      atk: 8,
+      def: 2,
+      lv: 1,
+      xp: 0,
+      gold: 0,
+    },
+    companion: {
+      joined: false,
+      name: 'MARLOWE',
+      hp: 26,
+      maxHp: 26,
+    },
+    inventory: [
+      { id: 'crushed_glowcap', qty: 2 },
+      { id: 'stained_bandage', qty: 1 },
+    ],
+    flags: {
+      introCutsceneSeen: false,
+      marloweJoined: false,
+      metVex: false,
+      foundHiddenDen: false,
+      metListener: false,
+      snareMawCleared: false,
+      snareMawOutcome: null, // 'spared' | 'killed'
+      clearingCutsceneSeen: false,
+      wardenDefeated: false,
+      wardenOutcome: null,   // 'spared' | 'killed'
+      chapter1Complete: false,
+      profanityResponseChoice: null,
+    },
+    journal: [
+      'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',
+    ],
+    playTimeSeconds: 0,
+    lastSavedAt: null,
+  };
+}
+
+class StateStore {
+  constructor() {
+    this.settings = this.loadSettings();
+    this.game = createFreshGameState();
+    this.applySettingsToCSS();
+  }
+
+  loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return { ...DEFAULT_SETTINGS };
+      return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    } catch {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+    } catch {
+      // Ignore storage quota / private mode failures gracefully
+    }
+    this.applySettingsToCSS();
+  }
+
+  applySettingsToCSS() {
+    const root = document.documentElement;
+    root.style.setProperty('--touch-scale', String(this.settings.touchSize));
+    root.style.setProperty('--touch-opacity', String(this.settings.touchOpacity));
+  }
+
+  resetForNewGame() {
+    this.game = createFreshGameState();
+  }
+
+  addItem(itemId, qty = 1) {
+    const existing = this.game.inventory.find((i) => i.id === itemId);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      this.game.inventory.push({ id: itemId, qty });
+    }
+  }
+
+  consumeItem(itemId) {
+    const idx = this.game.inventory.findIndex((i) => i.id === itemId);
+    if (idx === -1) return false;
+    this.game.inventory[idx].qty -= 1;
+    if (this.game.inventory[idx].qty <= 0) {
+      this.game.inventory.splice(idx, 1);
+    }
+    return true;
+  }
+
+  addJournal(entry) {
+    if (!this.game.journal.includes(entry)) {
+      this.game.journal.push(entry);
+    }
+  }
+
+  getAllSaves() {
+    try {
+      const raw = localStorage.getItem(SAVES_KEY);
+      if (!raw) return [null, null, null];
+      const parsed = JSON.parse(raw);
+      return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
+    } catch {
+      return [null, null, null];
+    }
+  }
+
+  hasAnySave() {
+    return this.getAllSaves().some(Boolean);
+  }
+
+  saveToSlot(slotIndex, zoneName = 'THE WOODLANDS') {
+    const saves = this.getAllSaves();
+    const snapshot = JSON.parse(JSON.stringify(this.game));
+    snapshot.lastSavedAt = new Date().toISOString();
+    saves[slotIndex] = {
+      slot: slotIndex,
+      zoneName,
+      chapter: snapshot.chapter,
+      lv: snapshot.player.lv,
+      hp: snapshot.player.hp,
+      maxHp: snapshot.player.maxHp,
+      playTimeSeconds: Math.floor(snapshot.playTimeSeconds),
+      savedAt: snapshot.lastSavedAt,
+      data: snapshot,
+    };
+    try {
+      localStorage.setItem(SAVES_KEY, JSON.stringify(saves));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  loadFromSlot(slotIndex) {
+    const saves = this.getAllSaves();
+    const entry = saves[slotIndex];
+    if (!entry || !entry.data) return false;
+    const fresh = createFreshGameState();
+    this.game = {
+      ...fresh,
+      ...entry.data,
+      player: { ...fresh.player, ...(entry.data.player || {}) },
+      companion: { ...fresh.companion, ...(entry.data.companion || {}) },
+      flags: { ...fresh.flags, ...(entry.data.flags || {}) },
+    };
+    return true;
+  }
+
+  deleteSlot(slotIndex) {
+    const saves = this.getAllSaves();
+    saves[slotIndex] = null;
+    try {
+      localStorage.setItem(SAVES_KEY, JSON.stringify(saves));
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+export const store = new StateStore();
+
+export function formatPlayTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}

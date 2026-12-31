@@ -1,0 +1,210 @@
+// ============================================================================
+// WOODLANDS — Title Screen, Logo Reveal & Floating Neon Fireflies
+// ============================================================================
+
+import { audio } from '../engine/audio.js';
+import { input } from '../engine/input.js';
+import { store } from '../engine/state.js';
+import { modals } from '../engine/ui_modals.js';
+
+export class TitleScene {
+  constructor({ onNewGame, onLoadGame }) {
+    this.onNewGame = onNewGame;
+    this.onLoadGame = onLoadGame;
+
+    this.overlay = document.getElementById('title-overlay');
+    this.logoWrap = document.getElementById('title-logo-wrap');
+    this.menuEl = document.getElementById('title-menu');
+    this.btnLoad = document.getElementById('btn-load-game');
+    this.btnLoadSub = document.getElementById('btn-load-sub');
+    this.buttons = Array.from(this.menuEl.querySelectorAll('.rpg-menu-btn'));
+
+    this.selectedIndex = 0;
+    this.elapsed = 0;
+    this.menuReady = false;
+    this.active = false;
+
+    this.fireflies = [];
+    for (let i = 0; i < 65; i++) {
+      this.fireflies.push({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.018,
+        vy: -0.008 - Math.random() * 0.022,
+        r: 1.4 + Math.random() * 2.8,
+        color:
+          i % 4 === 0
+            ? '#ffcf56'
+            : i % 4 === 1
+            ? '#2cf4ff'
+            : i % 4 === 2
+            ? '#ff2ebd'
+            : '#a56eff',
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    this._bindMenuEvents();
+  }
+
+  _bindMenuEvents() {
+    this.buttons.forEach((btn, idx) => {
+      btn.addEventListener('pointerenter', () => {
+        if (!this.active || !this.menuReady || modals.isOpen()) return;
+        if (this.selectedIndex !== idx) {
+          this.selectedIndex = idx;
+          this._syncSelection();
+          audio.playUiMove();
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        if (!this.active || !this.menuReady || modals.isOpen()) return;
+        this.selectedIndex = idx;
+        this._syncSelection();
+        this._activateSelected();
+      });
+    });
+  }
+
+  enter() {
+    this.active = true;
+    this.elapsed = 0;
+    this.menuReady = false;
+    this.selectedIndex = 0;
+
+    input.setGameplayContext(false);
+    this._refreshLoadButton();
+    this._syncSelection();
+
+    this.logoWrap.classList.remove('revealed');
+    this.menuEl.classList.add('hidden-menu');
+    this.overlay.classList.remove('hidden');
+
+    // Start eerie whimsical music-box + synth title soundtrack immediately
+    audio.playTitleTheme();
+
+    // Smoothly fade & scale in the game logo
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.logoWrap.classList.add('revealed');
+      });
+    });
+  }
+
+  exit() {
+    this.active = false;
+    this.overlay.classList.add('hidden');
+  }
+
+  _refreshLoadButton() {
+    const hasSave = store.hasAnySave();
+    this.btnLoad.classList.toggle('muted-slot', !hasSave);
+    this.btnLoadSub.textContent = hasSave ? 'SAVES READY' : 'NO SAVE DATA';
+  }
+
+  _syncSelection() {
+    this.buttons.forEach((btn, idx) => {
+      btn.classList.toggle('selected', idx === this.selectedIndex);
+    });
+  }
+
+  _activateSelected() {
+    const action = this.buttons[this.selectedIndex]?.dataset.action;
+    if (action === 'new-game') {
+      audio.playUiConfirm();
+      this.exit();
+      this.onNewGame();
+    } else if (action === 'load-game') {
+      if (!store.hasAnySave()) {
+        audio.playUiCancel();
+        // Still allow opening the slots screen so user sees "Empty" slots clearly
+      } else {
+        audio.playUiConfirm();
+      }
+      modals.openSaveSlots({
+        mode: 'load',
+        onSelect: (slotIdx) => {
+          if (store.loadFromSlot(slotIdx)) {
+            this.exit();
+            this.onLoadGame();
+          }
+        },
+        onClose: () => {
+          this._refreshLoadButton();
+        },
+      });
+    } else if (action === 'settings') {
+      audio.playUiConfirm();
+      modals.openSettings();
+    }
+  }
+
+  update(dt) {
+    if (!this.active) return;
+    this.elapsed += dt;
+
+    // Reveal main menu after logo settles (~1.9s)
+    if (!this.menuReady && this.elapsed >= 1.9) {
+      this.menuReady = true;
+      this.menuEl.classList.remove('hidden-menu');
+    }
+
+    // Drift neon fireflies across pitch-black canvas
+    for (const f of this.fireflies) {
+      f.x += f.vx * dt + Math.sin(this.elapsed * 1.1 + f.phase) * 0.008 * dt;
+      f.y += f.vy * dt;
+      if (f.y < -0.05) {
+        f.y = 1.05;
+        f.x = Math.random();
+      }
+      if (f.x < -0.05) f.x = 1.05;
+      if (f.x > 1.05) f.x = -0.05;
+    }
+
+    // Keyboard / Touch A/B menu navigation
+    if (this.menuReady && !modals.isOpen()) {
+      if (input.consumeUp()) {
+        this.selectedIndex = (this.selectedIndex + this.buttons.length - 1) % this.buttons.length;
+        this._syncSelection();
+        audio.playUiMove();
+      } else if (input.consumeDown()) {
+        this.selectedIndex = (this.selectedIndex + 1) % this.buttons.length;
+        this._syncSelection();
+        audio.playUiMove();
+      } else if (input.consumeConfirm()) {
+        this._activateSelected();
+      }
+    }
+  }
+
+  render(ctx, w, h) {
+    // Pure pitch-black void background
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle glowing radial forest floor mist at the bottom edge
+    const mist = ctx.createRadialGradient(w * 0.5, h * 1.05, 10, w * 0.5, h * 1.05, Math.max(w, h) * 0.55);
+    mist.addColorStop(0, 'rgba(20, 48, 62, 0.24)');
+    mist.addColorStop(0.5, 'rgba(30, 12, 42, 0.12)');
+    mist.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 0, w, h);
+
+    // Floating neon fireflies & bioluminescent spores
+    const fadeIn = Math.min(1, this.elapsed / 2.2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const f of this.fireflies) {
+      const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.elapsed * 2.4 + f.phase));
+      ctx.globalAlpha = fadeIn * pulse * 0.85;
+      ctx.fillStyle = f.color;
+      ctx.shadowColor = f.color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}

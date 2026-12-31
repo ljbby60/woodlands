@@ -1,0 +1,264 @@
+// ============================================================================
+// WOODLANDS — Main Application Bootstrap, HiDPI Retina Loop & Scene Router
+// ============================================================================
+
+import { audio } from './engine/audio.js';
+import { input } from './engine/input.js';
+import { store } from './engine/state.js';
+import { dialogue } from './engine/dialogue.js';
+import { CutsceneRunner } from './engine/cutscene.js';
+import { WorldEngine } from './engine/world.js';
+import { BattleEngine } from './engine/battle.js';
+import { BootScene } from './scenes/boot.js';
+import { TitleScene } from './scenes/title.js';
+import { ROOMS } from './content/chapter1/rooms.js';
+import { ENEMIES } from './content/chapter1/enemies.js';
+import { CUTSCENES } from './content/chapter1/cutscenes.js';
+
+class WoodlandsGame {
+  constructor() {
+    this.canvas = document.getElementById('game-canvas');
+    this.ctx = this.canvas.getContext('2d', { alpha: false });
+    this.unlockOverlay = document.getElementById('unlock-overlay');
+    this.endOverlay = document.getElementById('end-overlay');
+    this.fadeCurtain = document.getElementById('fade-curtain');
+
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // State machine: 'unlock' -> 'boot' -> 'title' -> 'world' <-> 'battle'
+    this.mode = 'unlock';
+
+    // Core subsystems
+    this.battle = new BattleEngine(ENEMIES);
+
+    this.world = new WorldEngine({
+      rooms: ROOMS,
+      cutscenes: CUTSCENES,
+      onLaunchBattle: (enemyId) => this.launchBattle(enemyId),
+      onReturnToTitle: () => this.transitionToTitle(),
+      onChapterEnd: (info) => this.showChapterEnd(info),
+    });
+
+    this.cutscenes = new CutsceneRunner(this.world, (enemyId) => this.launchBattle(enemyId));
+    this.world.setCutsceneRunner(this.cutscenes);
+
+    this.boot = new BootScene(() => {
+      this.mode = 'title';
+      this.title.enter();
+    });
+
+    this.title = new TitleScene({
+      onNewGame: () => this.startNewGame(),
+      onLoadGame: () => this.startLoadedGame(),
+    });
+
+    this._bindResize();
+    this._bindUnlockGate();
+    this._startLoop();
+  }
+
+  _bindResize() {
+    const resize = () => {
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+  }
+
+  _bindUnlockGate() {
+    const triggerUnlock = () => {
+      if (this.mode !== 'unlock') return;
+      audio.unlock();
+      this.unlockOverlay.classList.add('fading');
+      setTimeout(() => {
+        this.unlockOverlay.classList.add('hidden');
+      }, 600);
+
+      // Immediately launch Mandatory Startup Sequence (Part A Warning -> Part B AAA Intro)
+      this.mode = 'boot';
+      this.boot.start();
+    };
+
+    this.unlockOverlay.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      triggerUnlock();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (this.mode === 'unlock' && ['Enter', 'Space', 'KeyZ'].includes(e.code)) {
+        e.preventDefault();
+        triggerUnlock();
+      }
+    });
+  }
+
+  async _fadeTransition(fn) {
+    this.fadeCurtain.classList.add('opaque');
+    await new Promise((r) => setTimeout(r, 460));
+    fn();
+    await new Promise((r) => setTimeout(r, 90));
+    this.fadeCurtain.classList.remove('opaque');
+  }
+
+  startNewGame() {
+    this._fadeTransition(() => {
+      store.resetForNewGame();
+      this.endOverlay.classList.add('hidden');
+      this.mode = 'world';
+      this.world.enterWorld('thicket_awakening', 340, 440);
+    });
+  }
+
+  startLoadedGame() {
+    this._fadeTransition(() => {
+      this.endOverlay.classList.add('hidden');
+      this.mode = 'world';
+      this.world.enterWorld(store.game.roomId, store.game.player.x, store.game.player.y);
+    });
+  }
+
+  transitionToTitle() {
+    this._fadeTransition(() => {
+      this.endOverlay.classList.add('hidden');
+      this.world.hideWorldUI();
+      this.mode = 'title';
+      this.title.enter();
+    });
+  }
+
+  async launchBattle(enemyId) {
+    const prevRoomMood = this.world.currentRoom?.musicMood || 'thicket';
+    this.world.hideWorldUI();
+    this.mode = 'battle';
+
+    const result = await this.battle.start(enemyId);
+
+    if (result.outcome === 'defeated') {
+      this.showGameOver(enemyId);
+      return result;
+    }
+
+    this.mode = 'world';
+    this.world.hudEl.classList.remove('hidden');
+    this.world.updateHUD();
+    audio.playExplorationTheme(prevRoomMood);
+    return result;
+  }
+
+  showGameOver(enemyId) {
+    audio.stopMusic(0.5);
+    input.setGameplayContext(false);
+    document.getElementById('end-kicker').textContent = 'YOUR LIGHT WENT OUT';
+    document.getElementById('end-title').textContent = 'SWALLOWED BY THE DARK';
+    document.getElementById('end-body').textContent =
+      'The roots drink the last warmth from your fingers. Somewhere above the pitch-black canopy, something chuckles.';
+    const actions = document.getElementById('end-actions');
+    actions.innerHTML = '';
+
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'rpg-pill-btn primary';
+    retryBtn.textContent = 'RISE AGAIN (RETRY BATTLE)';
+    retryBtn.addEventListener('click', () => {
+      audio.playUiConfirm();
+      store.game.player.hp = store.game.player.maxHp;
+      this.endOverlay.classList.add('hidden');
+      this.launchBattle(enemyId);
+    });
+
+    const titleBtn = document.createElement('button');
+    titleBtn.className = 'rpg-pill-btn';
+    titleBtn.textContent = 'TITLE SCREEN';
+    titleBtn.addEventListener('click', () => {
+      audio.playUiCancel();
+      this.transitionToTitle();
+    });
+
+    actions.append(retryBtn, titleBtn);
+    this.endOverlay.classList.remove('hidden');
+  }
+
+  showChapterEnd({ title, body }) {
+    input.setGameplayContext(false);
+    document.getElementById('end-kicker').textContent = 'CHAPTER I COMPLETE';
+    document.getElementById('end-title').textContent = title || 'THE ROOTS REMEMBER';
+    document.getElementById('end-body').textContent = body || '';
+
+    const actions = document.getElementById('end-actions');
+    actions.innerHTML = '';
+
+    const keepBtn = document.createElement('button');
+    keepBtn.className = 'rpg-pill-btn primary';
+    keepBtn.textContent = 'CONTINUE EXPLORING';
+    keepBtn.addEventListener('click', () => {
+      audio.playUiConfirm();
+      this.endOverlay.classList.add('hidden');
+      input.setGameplayContext(true);
+    });
+
+    const titleBtn = document.createElement('button');
+    titleBtn.className = 'rpg-pill-btn';
+    titleBtn.textContent = 'RETURN TO TITLE';
+    titleBtn.addEventListener('click', () => {
+      audio.playUiConfirm();
+      this.transitionToTitle();
+    });
+
+    actions.append(keepBtn, titleBtn);
+    this.endOverlay.classList.remove('hidden');
+  }
+
+  _startLoop() {
+    let lastTime = performance.now();
+
+    const frame = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Update active scene
+      if (this.mode === 'boot') {
+        this.boot.update(dt);
+      } else if (this.mode === 'title') {
+        this.title.update(dt);
+      } else if (this.mode === 'world') {
+        dialogue.update(dt);
+        this.world.update(dt, this.width, this.height);
+      } else if (this.mode === 'battle') {
+        this.battle.update(dt);
+      }
+
+      // Render HiDPI scaled frame
+      this.ctx.save();
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+      if (this.mode === 'unlock') {
+        this.ctx.fillStyle = '#000000';
+        this.ctx.fillRect(0, 0, this.width, this.height);
+      } else if (this.mode === 'boot') {
+        this.boot.render(this.ctx, this.width, this.height);
+      } else if (this.mode === 'title') {
+        this.title.render(this.ctx, this.width, this.height);
+      } else if (this.mode === 'world') {
+        this.world.render(this.ctx, this.width, this.height);
+      } else if (this.mode === 'battle') {
+        this.battle.render(this.ctx, this.width, this.height);
+      }
+
+      this.ctx.restore();
+
+      input.clearFrame();
+      requestAnimationFrame(frame);
+    };
+
+    requestAnimationFrame(frame);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  window.__WOODLANDS__ = new WoodlandsGame();
+});

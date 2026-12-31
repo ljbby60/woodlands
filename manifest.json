@@ -1,0 +1,17 @@
+{
+  "name": "WOODLANDS",
+  "short_name": "WOODLANDS",
+  "description": "A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
