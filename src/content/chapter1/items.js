@@ -127,9 +127,53 @@ export const ITEMS = {
     defBonus: 6,
     desc: 'A cracked brass locket humming with warm city light. Bullets curve away from your chest (+6 DEF).',
   },
+  // --- OVERWORLD GUNS (SHOOT & EXPLODE ANYONE INSTANTLY!) ---
+  flintlock_pistol: {
+    id: 'flintlock_pistol',
+    name: 'Woodland Pistol',
+    price: 35,
+    shop: true,
+    category: 'GUN',
+    isGun: true,
+    atkBonus: 7,
+    desc: 'Unlocks the [🔫 SHOOT] button! Walk up and blast anyone in the overworld—their whole body explodes instantly!',
+  },
+  double_shotgun: {
+    id: 'double_shotgun',
+    name: 'Double-Barrel Boomstick',
+    price: 75,
+    shop: true,
+    category: 'GUN',
+    isGun: true,
+    atkBonus: 14,
+    desc: 'Heavy twin-barrel street cannon. Fires wide blasts that vaporize targets on contact (+14 ATK)!',
+  },
+  // --- DRIVEABLE CARS (SOLD AT FIREFLY MOTOR CAR SHOP!) ---
+  woodland_jalopy: {
+    id: 'woodland_jalopy',
+    name: 'Old-Timey Woodland Jalopy',
+    price: 40,
+    category: 'CAR',
+    isCar: true,
+    speedMult: 2.15,
+    carColor: '#e63946',
+    desc: 'Chugging antique roadster! Press [🚗 DRIVE] to zip around Firefly City over 2x faster!',
+  },
+  firefly_roadster: {
+    id: 'firefly_roadster',
+    name: 'Golden Firefly Turbo Coupe',
+    price: 90,
+    category: 'CAR',
+    isCar: true,
+    speedMult: 2.75,
+    carColor: '#ffcf56',
+    desc: 'Sleek lantern-powered turbo roadster with neon cyan headlights! Blazing 2.75x city cruise speed!',
+  },
 };
 
 export const SHOP_STOCK = [
+  'flintlock_pistol',
+  'double_shotgun',
   'crimson_potion',
   'glow_potion',
   'lantern_elixir',

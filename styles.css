@@ -1909,4 +1909,63 @@ body {
   cursor: not-allowed;
 }
 
+.hud-squad-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  background: rgba(8, 28, 18, 0.85);
+  border: 1.5px solid #63e6a8;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #63e6a8;
+  box-shadow: 0 0 12px rgba(99, 230, 168, 0.25);
+}
+
+.hud-quick-actions {
+  position: absolute;
+  bottom: calc(82px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-action-pill {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: transform 0.12s ease;
+}
+
+.hud-action-pill:active {
+  transform: scale(0.94);
+}
+
+.hud-action-pill.shoot-pill {
+  background: rgba(45, 6, 14, 0.9);
+  border: 2px solid #ff2442;
+  color: #ff6b81;
+  box-shadow: 0 0 18px rgba(255, 36, 66, 0.45);
+}
+
+.hud-action-pill.car-pill {
+  background: rgba(14, 28, 20, 0.9);
+  border: 2px solid #ffcf56;
+  color: #ffcf56;
+  box-shadow: 0 0 18px rgba(255, 207, 86, 0.35);
+}
+
+
 

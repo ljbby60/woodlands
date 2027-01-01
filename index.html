@@ -15,7 +15,7 @@
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json?v=20261231ch2" />
+  <link rel="manifest" href="./manifest.json?v=20261231ch3" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20261231ch2" />
+  <link rel="stylesheet" href="./styles.css?v=20261231ch3" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
@@ -176,7 +176,7 @@
       </div>
     </section>
 
-    <!-- IN-GAME HUD (Zone Banner + Gold + Wanted Stars + Mini Status) -->
+    <!-- IN-GAME HUD (Zone Banner + Gold + Wanted Stars + Squad + Gun/Car Actions) -->
     <div id="world-hud" class="hidden">
       <div class="hud-top-left-wrap">
         <div class="hud-top-left" id="hud-zone-badge">
@@ -187,6 +187,10 @@
           <span class="wanted-siren">●</span>
           <span id="hud-wanted-stars">★</span>
           <span class="wanted-label">POLICE</span>
+        </div>
+        <div class="hud-squad-pill hidden" id="hud-squad-pill" aria-label="Recruited Squad">
+          <span class="squad-star">★</span>
+          <span id="hud-squad-text">SQUAD: 0</span>
         </div>
       </div>
       <div class="hud-top-right">
@@ -202,6 +206,10 @@
         <button class="hud-owner-chip hidden" id="btn-hud-owner" aria-label="Owner Panel">OWNER</button>
         <button class="hud-save-chip" id="btn-hud-save" aria-label="Save Game">SAVE</button>
         <button class="hud-menu-chip" id="btn-hud-menu" aria-label="Open Menu">MENU</button>
+      </div>
+      <div class="hud-quick-actions" id="hud-quick-actions">
+        <button class="hud-action-pill shoot-pill hidden" id="btn-hud-shoot" aria-label="Shoot Gun">🔫 SHOOT [F]</button>
+        <button class="hud-action-pill car-pill hidden" id="btn-hud-car" aria-label="Drive or Exit Car">🚗 DRIVE [E]</button>
       </div>
       <div id="interact-prompt" class="interact-prompt hidden">
         <span class="prompt-key">A</span>
@@ -402,6 +410,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js?v=20261231ch2"></script>
+  <script type="module" src="./src/main.js?v=20261231ch3"></script>
 </body>
 </html>

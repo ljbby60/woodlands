@@ -9,7 +9,7 @@ import { audio } from './audio.js';
 import { input } from './input.js';
 import { store } from './state.js';
 import { ParticleSystem } from './particles.js';
-import { renderPixelBattleBoss } from './characters.js';
+import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
 export class BattleEngine {
@@ -18,6 +18,7 @@ export class BattleEngine {
     this.particles = new ParticleSystem();
 
     this.active = false;
+    this.allyLunge = 0;
     this.enemy = null;
     this.enemyHp = 0;
     this.enemyMaxHp = 0;
@@ -318,22 +319,58 @@ export class BattleEngine {
     const baseAtk = store.game.player.atk + (this.enemy._defBroken ? 7 : 0);
     const dmg = Math.max(5, Math.round(baseAtk * (0.7 + accuracy * 1.45) + (isCrit ? 10 : 0)));
 
-    this.enemyHp = Math.max(0, this.enemyHp - dmg);
-    this.enemyShake = isCrit ? 0.55 : 0.35;
-    this.enemyFlash = 0.25;
-    this.screenShake = isCrit ? 12 : 6;
-    audio.playSlashHit(isCrit);
+    // Super Mario RPG-style simultaneous squad attacks from ALL recruited friends (+ Marlowe in Ch2+)!
+    const squadAttackers = [];
+    const friends = store.game.partyFriends || [];
+    if (store.game.chapter >= 2 && store.game.companion.joined) {
+      squadAttackers.push({ name: 'Marlowe', atk: 8, moveName: 'Brass Lantern Bash', color: '#ffcf56' });
+    }
+    friends.forEach((f) => squadAttackers.push(f));
+
+    let squadBonusDmg = 0;
+    const allyCallouts = [];
+    squadAttackers.forEach((ally, idx) => {
+      const aDmg = Math.max(4, Math.round((ally.atk || 8) * (0.8 + accuracy * 0.6)));
+      squadBonusDmg += aDmg;
+      allyCallouts.push(`${ally.name} (-${aDmg})`);
+      // Staggered rapid-fire visual slashes from each friend!
+      setTimeout(() => {
+        if (!this.active) return;
+        const ex = window.innerWidth * 0.5 + (idx - squadAttackers.length * 0.5) * 24;
+        const ey = window.innerHeight * 0.34;
+        this.particles.spawnSlashArc(ex, ey, -0.4 + idx * 0.28, ally.color || '#2cf4ff');
+        this.particles.spawnSparkBurst(ex, ey, ally.color || '#ffcf56', 14);
+        audio.playSlashHit(false);
+      }, 110 * (idx + 1));
+    });
+
+    const totalDmg = dmg + squadBonusDmg;
+    this.enemyHp = Math.max(0, this.enemyHp - totalDmg);
+    this.enemyShake = isCrit || squadAttackers.length > 0 ? 0.6 : 0.35;
+    this.enemyFlash = 0.28;
+    this.allyLunge = 0.48;
+    this.screenShake = isCrit || squadAttackers.length > 0 ? 13 : 6;
+    if (store.game.hasGun && store.game.chapter >= 2) {
+      audio.playGunshot(Boolean(store.game.gunName && store.game.gunName.includes('Boomstick')));
+    } else {
+      audio.playSlashHit(isCrit);
+    }
 
     const ex = window.innerWidth * 0.5;
-    const ey = window.innerHeight * 0.29;
+    const ey = window.innerHeight * 0.32;
     this.particles.spawnSlashArc(ex, ey, -0.55 + (Math.random() - 0.5) * 0.4, '#ff2442');
     this.particles.spawnBloodBurst(ex, ey, isCrit ? 48 : 26, isCrit ? 300 : 210, true);
     this.damagePopup = {
-      text: isCrit ? `-${dmg} CRITICAL!` : `-${dmg}`,
+      text:
+        squadAttackers.length > 0
+          ? `-${totalDmg} SQUAD COMBO!`
+          : isCrit
+          ? `-${dmg} CRITICAL!`
+          : `-${dmg}`,
       x: ex,
       y: ey - 45,
-      color: isCrit ? '#ff2442' : '#ffcf56',
-      timer: 1.15,
+      color: squadAttackers.length > 0 ? '#63e6a8' : isCrit ? '#ff2442' : '#ffcf56',
+      timer: 1.25,
     };
 
     this._syncBars();
@@ -341,9 +378,12 @@ export class BattleEngine {
     if (this.enemyHp <= 0) {
       setTimeout(() => this._finishBattle('killed'), 950);
     } else {
-      const msg = isCrit
-        ? `A brutal strike tears through the dark — bright crimson sprays across the void! (${dmg} DMG)`
-        : `You slash ${this.enemy.name} for ${dmg} damage! Bright blood splatters the dark.`;
+      const msg =
+        squadAttackers.length > 0
+          ? `SQUAD STRIKE! Rowan (-${dmg}) + ${allyCallouts.join(' + ')} = ${totalDmg} TOTAL DMG!`
+          : isCrit
+          ? `A brutal strike tears through the dark — bright crimson sprays across the void! (${dmg} DMG)`
+          : `You slash ${this.enemy.name} for ${dmg} damage! Bright blood splatters the dark.`;
       this._showPlayerResult(msg);
     }
   }
@@ -844,13 +884,33 @@ export class BattleEngine {
   }
 
   // ==========================================================================
-  // RENDERING (PURE PITCH-BLACK VOID + HIGH-DETAIL MULTI-BOSS ART + CARDS)
+  // RENDERING (CHAPTER 1 VOID / CHAPTER 2+ FOREST-GREEN MARIO RPG SQUAD STAGE!)
   // ==========================================================================
   render(ctx, w, h) {
     if (!this.active) return;
+    if (this.allyLunge > 0) this.allyLunge = Math.max(0, this.allyLunge - 0.024);
 
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, w, h);
+    const isSquadBattle = store.game.chapter >= 2 || (store.game.partyFriends || []).length > 0;
+    if (isSquadBattle) {
+      // Lush Forest-Green Super Mario RPG Stage!
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0a2416');
+      bg.addColorStop(0.55, '#154227');
+      bg.addColorStop(1, '#0c2617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      // Isometric emerald meadow battle platform
+      ctx.fillStyle = 'rgba(32, 92, 52, 0.55)';
+      ctx.strokeStyle = 'rgba(99, 230, 168, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.48, Math.min(w * 0.44, 380), Math.min(h * 0.24, 150), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+    }
 
     ctx.save();
     if (this.screenShake > 0.2) {
@@ -862,8 +922,8 @@ export class BattleEngine {
 
     this.particles.renderDecals(ctx);
 
-    const ex = w * 0.5;
     const isShort = h < 500;
+    const ex = isSquadBattle && this.phase !== 'enemy_dodge' ? w * 0.64 : w * 0.5;
     const ey =
       this.phase === 'enemy_dodge'
         ? (isShort ? h * 0.29 : Math.max(162, h * 0.29))
@@ -882,6 +942,40 @@ export class BattleEngine {
     aura.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, w, h);
+
+    // SUPER MARIO RPG PARTY FORMATION (Rowan + Marlowe + Livy + ALL Recruited Friends!)
+    if (isSquadBattle && this.phase !== 'enemy_dodge') {
+      const party = [{ name: 'ROWAN', sprite: 'rowan', color: '#2cf4ff' }];
+      if (store.game.companion.joined) {
+        party.push({ name: 'MARLOWE', sprite: 'marlowe', color: '#ffcf56' });
+      }
+      (store.game.partyFriends || []).forEach((f) => {
+        party.push({ name: f.name.toUpperCase(), sprite: f.sprite || 'firefly_folk', color: f.color || '#63e6a8' });
+      });
+
+      const lungeX = this.allyLunge > 0 ? Math.sin(this.allyLunge * Math.PI * 2) * 58 : 0;
+      const baseX = Math.max(76, w * 0.26) + lungeX;
+      const baseY = ey + 28;
+      party.forEach((member, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const mx = baseX - col * 58 + row * 18;
+        const my = baseY - 38 + row * 54 + col * 18;
+        renderDetailedOverworldSprite(
+          ctx,
+          { x: mx, y: my, facing: 'right' },
+          member.sprite,
+          this.time + idx * 0.4,
+          this.allyLunge > 0
+        );
+        ctx.save();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = member.color;
+        ctx.fillText(member.name, mx, my + 22);
+        ctx.restore();
+      });
+    }
 
     this._renderEnemy(ctx, ex, ey, w, h);
 

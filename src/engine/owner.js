@@ -146,15 +146,34 @@ export class OwnerAccountController {
         },
       },
       {
-        label: 'MAX HEAL + FULL ITEMS + 500 G',
+        label: 'MAX HEAL + GUN + TURBO CAR + 500 G',
         onClick: () => {
           store.game.player.hp = store.game.player.maxHp;
           store.game.companion.joined = true;
+          store.game.hasGun = true;
+          store.game.gunName = 'Double-Barrel Boomstick';
+          store.game.ownedCar = {
+            id: 'firefly_roadster',
+            name: 'Golden Firefly Turbo Coupe',
+            speedMult: 2.75,
+            color: '#ffcf56',
+          };
           store.addGold(500);
-          store.addItem('liquid_gold', 3);
-          store.addItem('black_tea', 2);
-          store.addItem('crushed_glowcap', 3);
-          modals.showSaveToast('✦ MAX HP, FULL PACK & +500 G');
+          store.addItem('lantern_elixir', 3);
+          store.addItem('crimson_potion', 3);
+          modals.showSaveToast('🔫 GUN + 🚗 TURBO CAR + 500 G UNLOCKED!');
+        },
+      },
+      {
+        label: 'RECRUIT FULL SQUAD (+ LIVY!)',
+        onClick: () => {
+          store.game.companion.joined = true;
+          store.game.flags.livyRecommended = true;
+          store.game.flags.livyJoined = true;
+          store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 14, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
+          store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 8, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
+          store.addFriend({ id: 'ff_barnaby', name: 'Barnaby', sprite: 'firefly_crazy', portrait: 'firefly_crazy', voice: 'crazy', atk: 11, moveName: 'Tin-Funnel Tornado', color: '#ff2ebd' });
+          modals.showSaveToast('★ FULL SQUAD + LIVY JOINED!');
         },
       },
       {
@@ -189,8 +208,8 @@ export class OwnerAccountController {
       },
     ]);
 
-    // 2. CHAPTER II — FIREFLY CITY (Cinematic Intro, Guide, Shop, Houses, Police!)
-    addSection('CHAPTER II — FIREFLY CITY', [
+    // 2. CHAPTER II & III — FIREFLY CITY + LIVY'S MANSION
+    addSection('CHAPTER II & III — FIREFLY CITY & LIVY', [
       {
         label: '★ PLAY CH II CINEMATIC INTRO (WALK-IN + TOUR + GUIDE)',
         extraClass: 'active-toggle',
@@ -199,11 +218,20 @@ export class OwnerAccountController {
           if (this.cb.startChapter2) this.cb.startChapter2();
         },
       },
-      { label: 'WARP: Firefly City (Huge Plaza)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
-      { label: 'WARP: Glimmer’s Potions & Swords', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
+      { label: 'WARP: Firefly City (Green Forest Plaza)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
+      { label: 'WARP: Glimmer’s Potions, Guns & Swords', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
       { label: 'WARP: Rickety Bridge (Bridge Troll)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
       { label: 'WARP: Firefly Police Precinct', onClick: () => { this.closePanel(); this.cb.warpToRoom('house_precinct', 410, 380); } },
-      { label: 'Play Flick’s Guided Tour Cutscene', onClick: () => { this.closePanel(); this.cb.playCutscene('firefly_city', 'ch2_guide_welcome'); } },
+      {
+        label: 'CH III: Unlock & Warp to Livy’s Mansion!',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          store.game.chapter = 3;
+          store.game.flags.livyRecommended = true;
+          this.closePanel();
+          this.cb.warpToRoom('livy_mansion_grounds', 460, 560);
+        },
+      },
     ]);
 
     // 3. WARP TO CHAPTER I ZONES

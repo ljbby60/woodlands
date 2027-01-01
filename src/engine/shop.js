@@ -152,12 +152,15 @@ class ShopController {
         if (!item) return;
         const ownedEquip =
           (item.equipSlot === 'weapon' && p.weapon === item.name) ||
-          (item.equipSlot === 'armor' && p.armor === item.name);
+          (item.equipSlot === 'armor' && p.armor === item.name) ||
+          (item.isGun && store.game.gunName === item.name);
         const invSlot = store.game.inventory.find((i) => i.id === itemId);
         const ownedQty = invSlot ? invSlot.qty : 0;
 
         const statTag = item.heal
           ? `+${item.heal} HP`
+          : item.isGun
+          ? `OVERWORLD SHOOT +${item.atkBonus} ATK`
           : item.atkBonus
           ? `+${item.atkBonus} ATK`
           : item.defBonus
@@ -170,7 +173,7 @@ class ShopController {
           <div class="shop-item-info">
             <div class="shop-item-head">
               <strong>${item.name}</strong>
-              <span class="shop-badge">${item.category || 'ITEM'} ${statTag}</span>
+              <span class="shop-badge${item.isGun ? ' crime' : ''}">${item.category || 'ITEM'} ${statTag}</span>
               ${ownedQty > 0 ? `<span class="shop-owned">OWNED x${ownedQty}</span>` : ''}
             </div>
             <p>${item.desc}</p>
@@ -240,8 +243,16 @@ class ShopController {
     store.addGold(-item.price);
     audio.playCoin();
 
-    if (item.equipSlot === 'weapon') {
-      // Base ATK = 8 + (lv-1)*3 + weapon bonus
+    if (item.isGun) {
+      store.game.hasGun = true;
+      store.game.gunName = item.name;
+      const baseAtk = 8 + Math.max(0, (p.lv || 1) - 1) * 3;
+      p.atk = Math.max(p.atk, baseAtk + (item.atkBonus || 7));
+      p.weapon = item.name;
+      audio.playGunshot(item.id === 'double_shotgun');
+      this._setKeeperLine(`"WHOA! Loaded and hot! Press [🔫 SHOOT] or [F] outside—one shot blows someone clean to pieces!"`);
+      modals.showSaveToast(`🔫 UNLOCKED ${item.name.toUpperCase()}!`);
+    } else if (item.equipSlot === 'weapon') {
       const baseAtk = 8 + Math.max(0, (p.lv || 1) - 1) * 3;
       p.atk = Math.max(p.atk, baseAtk + item.atkBonus);
       p.weapon = item.name;

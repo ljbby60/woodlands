@@ -430,12 +430,12 @@ export class Chapter2IntroScene {
   }
 
   // ==========================================================================
-  // SHOT 2A: THE RICKETY TOLL BRIDGE & BRIDGE TROLL
+  // SHOT 2A: THE RICKETY TOLL BRIDGE & BRIDGE TROLL (Lush Green Forest Chasm!)
   // ==========================================================================
   _renderShot2ABridge(ctx, w, h, lt) {
     const panX = -lt * 44;
     ctx.save();
-    ctx.fillStyle = '#040812';
+    ctx.fillStyle = '#123622';
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5 + panX;
@@ -443,30 +443,30 @@ export class Chapter2IntroScene {
 
     // Glowing neon chasm river beneath the bridge
     const rv = ctx.createLinearGradient(cx - 190, 0, cx + 190, 0);
-    rv.addColorStop(0, '#021826');
-    rv.addColorStop(0.5, '#0c7c99');
-    rv.addColorStop(1, '#021826');
+    rv.addColorStop(0, '#073842');
+    rv.addColorStop(0.5, '#19a3b8');
+    rv.addColorStop(1, '#073842');
     ctx.fillStyle = rv;
     ctx.shadowColor = '#2cf4ff';
-    ctx.shadowBlur = 32;
+    ctx.shadowBlur = 24;
     ctx.fillRect(cx - 170, 0, 340, h);
     ctx.shadowBlur = 0;
 
     // Rickety timber bridge planks across the chasm
-    ctx.fillStyle = '#241812';
+    ctx.fillStyle = '#3d281a';
     ctx.strokeStyle = '#ffcf56';
     ctx.lineWidth = 3;
     ctx.fillRect(cx - 260, cy - 66, 520, 132);
     ctx.strokeRect(cx - 260, cy - 66, 520, 132);
-    ctx.strokeStyle = 'rgba(255, 224, 150, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 224, 150, 0.28)';
     for (let x = cx - 245; x < cx + 250; x += 22) {
       ctx.beginPath();
       ctx.moveTo(x, cy - 64); ctx.lineTo(x, cy + 64);
       ctx.stroke();
     }
 
-    renderPixelTree(ctx, cx - 320, cy - 110, 1.3, 'rgba(44,244,255,0.4)');
-    renderPixelTree(ctx, cx + 340, cy - 105, 1.35, 'rgba(255,207,86,0.4)');
+    renderPixelTree(ctx, cx - 320, cy - 110, 1.3, 'rgba(99,230,168,0.45)');
+    renderPixelTree(ctx, cx + 340, cy - 105, 1.35, 'rgba(255,207,86,0.45)');
     renderStreetLamp(ctx, cx - 210, cy - 62, this.time);
     renderStreetLamp(ctx, cx + 210, cy - 62, this.time);
     renderPixelMushrooms(ctx, cx - 290, cy + 95, 1.3, '#ffcf56', this.time);
@@ -478,39 +478,39 @@ export class Chapter2IntroScene {
   }
 
   // ==========================================================================
-  // SHOT 2B: GLIMMER'S POTIONS & SWORDS SHOP ROW!
+  // SHOT 2B: GLIMMER'S POTIONS, GUNS & SWORDS SHOP ROW (Forest-Green City!)
   // ==========================================================================
   _renderShot2BShopRow(ctx, w, h, lt) {
     const panX = 50 - lt * 42;
     ctx.save();
-    ctx.fillStyle = '#09080c';
+    ctx.fillStyle = '#174228';
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5 + panX;
     const cy = h * 0.62;
 
-    // Cobblestone market boulevard
-    ctx.fillStyle = '#1b1920';
-    ctx.fillRect(0, cy - 30, w, h);
-    ctx.strokeStyle = 'rgba(255, 214, 120, 0.12)';
+    // Cobblestone market boulevard winding through lush green forest grass
+    ctx.fillStyle = '#2d2b30';
+    ctx.fillRect(0, cy - 10, w, h * 0.36);
+    ctx.strokeStyle = 'rgba(255, 214, 120, 0.16)';
     ctx.lineWidth = 1.5;
     for (let x = -40; x < w + 60; x += 42) {
-      for (let y = cy - 20; y < h; y += 26) {
+      for (let y = cy - 4; y < cy + h * 0.32; y += 26) {
         ctx.strokeRect(x + ((Math.floor(y / 26) % 2) * 18), y, 34, 18);
       }
     }
 
-    // Old-timey shopfront: GLIMMER'S POTIONS & SWORDS + neighboring clock parlor
+    renderPixelTree(ctx, cx - 320, cy - 20, 1.3, 'rgba(99,230,168,0.4)');
     renderOldTimeyHouse(ctx, {
       x: cx,
       y: cy + 12,
       w: 310,
       h: 205,
       roofColor: '#1f2d45',
-      wallColor: '#33261e',
-      trimColor: '#69462d',
+      wallColor: '#3d2e24',
+      trimColor: '#754e32',
       accentColor: '#2cf4ff',
-      sign: '◈ GLIMMER’S POTIONS & SWORDS',
+      sign: '◈ GLIMMER’S POTIONS, GUNS & SWORDS',
     }, this.time);
 
     renderOldTimeyHouse(ctx, {
@@ -519,22 +519,19 @@ export class Chapter2IntroScene {
       w: 250,
       h: 170,
       roofColor: '#2c1c3b',
-      wallColor: '#302520',
-      trimColor: '#5c3c28',
+      wallColor: '#382c25',
+      trimColor: '#66432e',
       accentColor: '#ffcf56',
-      sign: 'HOLLIS CLOCKS',
+      sign: '🚗 MOTOR CAR SHOP',
     }, this.time);
 
     renderStreetLamp(ctx, cx - 200, cy + 28, this.time);
     renderStreetLamp(ctx, cx + 195, cy + 28, this.time);
 
-    // Glimmer waving outside + floating preview icons of glowing POTIONS & SWORDS!
     renderDetailedOverworldSprite(ctx, { x: cx - 75, y: cy + 48, facing: 'right' }, 'firefly_shop', this.time, false);
     renderDetailedOverworldSprite(ctx, { x: cx + 95, y: cy + 56, facing: 'left' }, 'firefly_folk', this.time, false);
 
-    // Glowing holographic pixel Potion & Sword signboards floating above shop eaves
     const bob = Math.sin(this.time * 4) * 5;
-    // Pixel Potion Flask (left of shop)
     ctx.save();
     ctx.translate(cx - 115, cy - 190 + bob);
     ctx.fillStyle = '#ff2442';
@@ -547,7 +544,6 @@ export class Chapter2IntroScene {
     ctx.fillRect(-6, -15, 12, 4);
     ctx.restore();
 
-    // Pixel Sword (right of shop)
     ctx.save();
     ctx.translate(cx + 115, cy - 190 - bob);
     ctx.rotate(-0.55);
@@ -570,14 +566,14 @@ export class Chapter2IntroScene {
   _renderShot2CCottagesAlley(ctx, w, h, lt) {
     const panX = -40 + lt * 40;
     ctx.save();
-    ctx.fillStyle = '#08060a';
+    ctx.fillStyle = '#143b24';
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5 + panX;
     const cy = h * 0.62;
 
-    ctx.fillStyle = '#18151a';
-    ctx.fillRect(0, cy - 30, w, h);
+    ctx.fillStyle = '#272429';
+    ctx.fillRect(0, cy - 12, w, h * 0.36);
 
     renderOldTimeyHouse(ctx, {
       x: cx - 185,
@@ -585,8 +581,8 @@ export class Chapter2IntroScene {
       w: 255,
       h: 175,
       roofColor: '#3d1b2c',
-      wallColor: '#362822',
-      trimColor: '#66432e',
+      wallColor: '#3c2e26',
+      trimColor: '#704b33',
       accentColor: '#ffcf56',
       sign: 'WICK COTTAGE',
     }, this.time);
@@ -597,13 +593,12 @@ export class Chapter2IntroScene {
       w: 265,
       h: 180,
       roofColor: '#211c26',
-      wallColor: '#2a221f',
-      trimColor: '#4f3526',
+      wallColor: '#332824',
+      trimColor: '#5c3e2c',
       accentColor: '#ff7b47',
       sign: 'CROOKED INN',
     }, this.time);
 
-    // Flickering homeless burn barrel + Old Cinder warming hands + Crazy Tin-Hat Barnaby!
     renderBurnBarrel(ctx, cx - 22, cy + 56, this.time);
     renderDetailedOverworldSprite(ctx, { x: cx - 68, y: cy + 62, facing: 'right' }, 'firefly_homeless', this.time, false);
     renderDetailedOverworldSprite(ctx, { x: cx + 65, y: cy + 54, facing: 'left' }, 'firefly_crazy', this.time, false);
@@ -618,31 +613,29 @@ export class Chapter2IntroScene {
   _renderShot2DPlazaPolice(ctx, w, h, lt) {
     const panX = 30 - lt * 35;
     ctx.save();
-    ctx.fillStyle = '#070810';
+    ctx.fillStyle = '#153d26';
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5 + panX;
     const cy = h * 0.62;
 
-    ctx.fillStyle = '#1b1a24';
-    ctx.fillRect(0, cy - 40, w, h);
+    ctx.fillStyle = '#2a2832';
+    ctx.fillRect(0, cy - 22, w, h * 0.42);
 
-    // Glowing Firefly Plaza ring
-    ctx.strokeStyle = 'rgba(255, 207, 86, 0.55)';
+    ctx.strokeStyle = 'rgba(255, 207, 86, 0.6)';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.ellipse(cx, cy + 45, 220, 75, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Police Precinct with flashing red/blue beacon!
     renderOldTimeyHouse(ctx, {
       x: cx,
       y: cy - 8,
       w: 300,
       h: 195,
       roofColor: '#182442',
-      wallColor: '#252936',
-      trimColor: '#3e4a66',
+      wallColor: '#2d3242',
+      trimColor: '#4a5878',
       accentColor: '#3884ff',
       sign: '★ FIREFLY POLICE',
       isPolice: true,
@@ -651,7 +644,6 @@ export class Chapter2IntroScene {
     renderStreetLamp(ctx, cx - 220, cy + 16, this.time);
     renderStreetLamp(ctx, cx + 220, cy + 16, this.time);
 
-    // Bustling Firefly-folk + 2 patrolling Police Constables!
     renderDetailedOverworldSprite(ctx, { x: cx - 125, y: cy + 52, facing: 'right' }, 'firefly_folk', this.time, false);
     renderDetailedOverworldSprite(ctx, { x: cx + 135, y: cy + 48, facing: 'left' }, 'firefly_folk', this.time, false);
     renderDetailedOverworldSprite(ctx, { x: cx - 45, y: cy + 32, facing: 'down' }, 'firefly_cop', this.time, true);
@@ -664,25 +656,23 @@ export class Chapter2IntroScene {
   // ==========================================================================
   _renderShot3MeetGuide(ctx, w, h, lt) {
     ctx.save();
-    ctx.fillStyle = '#08070d';
+    ctx.fillStyle = '#143c24';
     ctx.fillRect(0, 0, w, h);
 
-    // Warm golden welcome spotlight zooming in on Flick!
     const zoom = 1.0 + smoothstep(0, 3.6, lt) * 0.65;
     ctx.translate(w * 0.5, h * 0.54);
     ctx.scale(zoom, zoom);
 
     const halo = ctx.createRadialGradient(0, -10, 14, 0, -10, 210);
-    halo.addColorStop(0, 'rgba(255, 207, 86, 0.42)');
-    halo.addColorStop(0.55, 'rgba(44, 244, 255, 0.14)');
+    halo.addColorStop(0, 'rgba(255, 207, 86, 0.45)');
+    halo.addColorStop(0.55, 'rgba(99, 230, 168, 0.22)');
     halo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
     ctx.arc(0, -10, 210, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cobblestone gate pad + streetlamps
-    ctx.fillStyle = '#201c22';
+    ctx.fillStyle = '#2d282e';
     ctx.beginPath();
     ctx.ellipse(0, 44, 175, 48, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -690,11 +680,9 @@ export class Chapter2IntroScene {
     renderStreetLamp(ctx, -115, 28, this.time);
     renderStreetLamp(ctx, 115, 28, this.time);
 
-    // Friendly waving CITY GUIDE FLICK in center (larger heroic framing!)
     ctx.save();
     ctx.scale(1.85, 1.85);
     renderDetailedOverworldSprite(ctx, { x: 0, y: 18, facing: 'down' }, 'firefly_folk', this.time, false);
-    // Little waving golden tour-flag / map next to Flick!
     const wave = Math.sin(this.time * 10) * 0.25;
     ctx.save();
     ctx.translate(18, -14);
@@ -708,7 +696,6 @@ export class Chapter2IntroScene {
     ctx.restore();
     ctx.restore();
 
-    // Rowan & Marlowe approaching from left foreground
     renderDetailedOverworldSprite(ctx, { x: -125 + lt * 12, y: 62, facing: 'right' }, 'rowan', this.time, true);
     renderDetailedOverworldSprite(ctx, { x: -175 + lt * 12, y: 58, facing: 'right' }, 'marlowe', this.time, true);
 

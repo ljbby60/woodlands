@@ -50,6 +50,11 @@ export function createFreshGameState() {
       { id: 'crushed_glowcap', qty: 2 },
       { id: 'stained_bandage', qty: 1 },
     ],
+    hasGun: false,
+    gunName: null,
+    ownedCar: null,      // { id, name, speedMult, color }
+    inCar: false,
+    partyFriends: [],    // Up to 4 recruited friends who follow & fight alongside Rowan!
     wantedLevel: 0,      // 0..5 Police wanted stars in Firefly City
     killedNpcs: {},      // { [npcId]: { roomId, x, y, name } }
     flags: {
@@ -77,6 +82,8 @@ export function createFreshGameState() {
       robbedShop: false,
       ch2IntroSeen: false,
       ch2GuideIntroSeen: false,
+      livyRecommended: false,
+      livyJoined: false,
     },
     journal: [
       'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',
@@ -232,6 +239,18 @@ class StateStore {
     return this.game.wantedLevel;
   }
 
+  addFriend(friend) {
+    if (!Array.isArray(this.game.partyFriends)) this.game.partyFriends = [];
+    if (this.game.partyFriends.some((f) => f.id === friend.id)) return false;
+    if (this.game.partyFriends.length >= 4) return false;
+    this.game.partyFriends.push(friend);
+    return true;
+  }
+
+  hasFriend(friendId) {
+    return Array.isArray(this.game.partyFriends) && this.game.partyFriends.some((f) => f.id === friendId);
+  }
+
   _applyLoadedSnapshot(data) {
     const fresh = createFreshGameState();
     this.game = {
@@ -241,7 +260,12 @@ class StateStore {
       companion: { ...fresh.companion, ...(data.companion || {}) },
       flags: { ...fresh.flags, ...(data.flags || {}) },
       killedNpcs: { ...(data.killedNpcs || {}) },
+      partyFriends: Array.isArray(data.partyFriends) ? [...data.partyFriends] : [],
       wantedLevel: typeof data.wantedLevel === 'number' ? data.wantedLevel : 0,
+      hasGun: Boolean(data.hasGun),
+      gunName: data.gunName || null,
+      ownedCar: data.ownedCar || null,
+      inCar: false,
     };
   }
 

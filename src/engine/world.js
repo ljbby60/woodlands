@@ -16,11 +16,22 @@ import {
   renderOldTimeyHouse,
   renderStreetLamp,
   renderBurnBarrel,
+  renderPixelCar,
 } from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
 const shrineArchImg = new Image();
 shrineArchImg.src = './assets/logo.png';
+
+// Exact separate freakout reactions when you shoot & explode someone in front of your friends!
+export const FRIEND_MURDER_LINES = [
+  'WHAT THE FUCK! Are you OuTta your FUCKING MIND!!!',
+  'YOU ASSHOLE!!!',
+  'SON OF A FUCKING BITCH!!!',
+  'What the hell dickhead!??',
+  'OH FUCK OH FUCK OH FUCK OH FUUUUUUUCK!!!!',
+  'We gotta get the shit outta here!',
+];
 
 function createForestFloorTile() {
   const c = document.createElement('canvas');
@@ -57,6 +68,47 @@ function createForestFloorTile() {
   return c;
 }
 
+function createForestGreenGrassTile() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext('2d');
+  // Rich, vibrant emerald forest-city grass turf (NOT black!)
+  g.fillStyle = '#194d2c';
+  g.fillRect(0, 0, 256, 256);
+
+  // Soft mossy patches
+  for (let i = 0; i < 40; i++) {
+    const x = (i * 67 + 11) % 256;
+    const y = (i * 113 + 23) % 256;
+    const r = 18 + (i % 5) * 10;
+    const grad = g.createRadialGradient(x, y, 2, x, y, r);
+    grad.addColorStop(0, i % 2 === 0 ? 'rgba(42, 118, 64, 0.45)' : 'rgba(16, 56, 32, 0.45)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // Crisp pixel grass blades & tiny glowing forest flowers
+  for (let i = 0; i < 190; i++) {
+    const x = ((i * 89 + 13) % 256) & ~1;
+    const y = ((i * 59 + 37) % 256) & ~1;
+    if (i % 23 === 0) {
+      g.fillStyle = '#ffcf56'; // Tiny golden woodland buttercup
+      g.fillRect(x, y, 3, 3);
+    } else if (i % 31 === 0) {
+      g.fillStyle = '#63e6a8'; // Luminous clover speckle
+      g.fillRect(x, y, 3, 2);
+    } else {
+      g.fillStyle = i % 2 === 0 ? '#26693d' : '#123a21';
+      g.fillRect(x, y, 2, 4);
+    }
+  }
+  return c;
+}
+
 export class WorldEngine {
   constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd, onStartChapter2 }) {
     this.rooms = rooms;
@@ -68,7 +120,9 @@ export class WorldEngine {
 
     this.particles = new ParticleSystem();
     this.floorTile = createForestFloorTile();
+    this.greenGrassTile = createForestGreenGrassTile();
     this.floorPattern = null;
+    this.greenGrassPattern = null;
     this.currentRoom = null;
     this.time = 0;
 
@@ -83,11 +137,18 @@ export class WorldEngine {
     this.flashTimer = 0;
     this.flashDuration = 0.35;
 
-    // Player & Companion trail (Deltarune-style smooth following)
+    // Player, Companion & Kirby-style Recruited Friend Squad trail
     this.playerRadius = 15;
     this.footstepAccum = 0;
     this.trail = [];
     this.companionPos = { x: 340, y: 400, facing: 'down' };
+    this.friendPositions = [];
+
+    // Overworld Gun Bullets, Body Explosions & Floating Friend Reaction Bubble
+    this.overworldBullets = [];
+    this.explosions = [];
+    this.gunCooldown = 0;
+    this.friendBubble = null; // { x, y, speaker, text, timer }
 
     // Dynamic cutscene actors & move tasks
     this.cutsceneActors = [];
@@ -114,6 +175,10 @@ export class WorldEngine {
     this.goldTextEl = document.getElementById('hud-gold-text');
     this.wantedPillEl = document.getElementById('hud-wanted-pill');
     this.wantedStarsEl = document.getElementById('hud-wanted-stars');
+    this.squadPillEl = document.getElementById('hud-squad-pill');
+    this.squadTextEl = document.getElementById('hud-squad-text');
+    this.shootBtnEl = document.getElementById('btn-hud-shoot');
+    this.carBtnEl = document.getElementById('btn-hud-car');
     this.promptEl = document.getElementById('interact-prompt');
     this.promptLabelEl = document.getElementById('interact-prompt-label');
     this.pauseModal = document.getElementById('pause-modal');
@@ -143,6 +208,30 @@ export class WorldEngine {
     });
     document.getElementById('btn-close-pause').addEventListener('click', () => {
       this.closePauseMenu();
+    });
+
+    if (this.shootBtnEl) {
+      this.shootBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!this.isBusy()) this.fireOverworldGun();
+      });
+    }
+    if (this.carBtnEl) {
+      this.carBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!this.isBusy()) this.toggleCar();
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!this.currentRoom || this.hudEl.classList.contains('hidden') || this.isBusy()) return;
+      if (e.code === 'KeyF' && store.game.hasGun) {
+        e.preventDefault();
+        this.fireOverworldGun();
+      } else if (e.code === 'KeyE' && store.game.ownedCar) {
+        e.preventDefault();
+        this.toggleCar();
+      }
     });
 
     // Tapping the floating "INSPECT / TALK" pill on iPad interacts directly
@@ -214,22 +303,34 @@ export class WorldEngine {
     this.currentRoom = room;
     store.game.roomId = roomId;
 
+    // Auto-exit car when walking into indoor wooden houses!
+    if (room.floorStyle === 'wood' && store.game.inCar) {
+      store.game.inCar = false;
+    }
+
     if (spawnX !== null && spawnY !== null) {
       store.game.player.x = spawnX;
       store.game.player.y = spawnY;
     }
 
     this.trail = [];
-    for (let i = 0; i < 24; i++) {
-      this.trail.push({ x: store.game.player.x, y: store.game.player.y - 2 });
+    for (let i = 0; i < 84; i++) {
+      this.trail.push({ x: store.game.player.x, y: store.game.player.y - 2, facing: store.game.player.facing });
     }
     this.companionPos = {
       x: store.game.player.x - 32,
       y: store.game.player.y - 12,
       facing: store.game.player.facing,
     };
+    this.friendPositions = (store.game.partyFriends || []).map((_, idx) => ({
+      x: store.game.player.x - 42 - idx * 24,
+      y: store.game.player.y - 8,
+      facing: store.game.player.facing,
+    }));
 
     this.particles.clear();
+    this.overworldBullets = [];
+    this.explosions = [];
     this.cutsceneActors = [];
     this.policeUnits = [];
     this.policeGraceTimer = 2.0;
@@ -257,6 +358,7 @@ export class WorldEngine {
 
     this.zoneNameEl.textContent = room.name;
     audio.playExplorationTheme(room.musicMood || 'thicket');
+    this.updateHUD();
 
     // Auto-save progress on room entry (once opening cutscene has played)
     if (store.game.flags.introCutsceneSeen) {
@@ -292,6 +394,23 @@ export class WorldEngine {
       this.wantedPillEl.classList.toggle('hidden', stars <= 0);
       if (stars > 0) {
         this.wantedStarsEl.textContent = '★'.repeat(stars);
+      }
+    }
+    if (this.squadPillEl && this.squadTextEl) {
+      const friends = store.game.partyFriends || [];
+      this.squadPillEl.classList.toggle('hidden', friends.length === 0);
+      if (friends.length > 0) {
+        this.squadTextEl.textContent = `SQUAD (${friends.length}): ${friends.map((f) => f.name.split(' ')[0]).join(', ')}`;
+      }
+    }
+    if (this.shootBtnEl) {
+      this.shootBtnEl.classList.toggle('hidden', !store.game.hasGun);
+    }
+    if (this.carBtnEl) {
+      const canCar = Boolean(store.game.ownedCar) && this.currentRoom?.floorStyle !== 'wood';
+      this.carBtnEl.classList.toggle('hidden', !canCar);
+      if (canCar) {
+        this.carBtnEl.textContent = store.game.inCar ? '🚶 EXIT CAR [E]' : '🚗 DRIVE [E]';
       }
     }
   }
@@ -577,6 +696,12 @@ export class WorldEngine {
     }
     this.particles.update(dt);
     shop.update(dt);
+    if (this.gunCooldown > 0) this.gunCooldown = Math.max(0, this.gunCooldown - dt);
+    if (this.friendBubble) {
+      this.friendBubble.timer -= dt;
+      if (this.friendBubble.timer <= 0) this.friendBubble = null;
+    }
+    this._updateOverworldBullets(dt);
 
     // Menu button check
     if (input.consumeMenu()) {
@@ -606,6 +731,182 @@ export class WorldEngine {
     this.camY += (targetCamY - this.camY) * camFollow;
 
     this._updateCameraBounds(canvasW, canvasH);
+  }
+
+  // ==========================================================================
+  // DRIVEABLE CAR TOGGLE & OVERWORLD GUN SHOOTING + BODY EXPLOSIONS!
+  // ==========================================================================
+  toggleCar() {
+    if (!store.game.ownedCar) return;
+    if (this.currentRoom?.floorStyle === 'wood') {
+      audio.playUiCancel();
+      modals.showSaveToast('CAN’T DRIVE INDOORS!');
+      return;
+    }
+    store.game.inCar = !store.game.inCar;
+    audio.playCarHorn();
+    this.updateHUD();
+    modals.showSaveToast(store.game.inCar ? `🚗 DRIVING ${store.game.ownedCar.name.toUpperCase()}` : '🚶 EXITED CAR');
+  }
+
+  fireOverworldGun() {
+    if (!store.game.hasGun || this.gunCooldown > 0) return;
+    const isShotgun = store.game.gunName && store.game.gunName.includes('Boomstick');
+    this.gunCooldown = isShotgun ? 0.38 : 0.22;
+
+    const p = store.game.player;
+    let dx = 0;
+    let dy = 0;
+    if (p.facing === 'right') dx = 1;
+    else if (p.facing === 'left') dx = -1;
+    else if (p.facing === 'up') dy = -1;
+    else dy = 1;
+
+    const baseAng = Math.atan2(dy, dx);
+    const spreads = isShotgun ? [-0.22, 0, 0.22] : [0];
+    const spd = 620;
+
+    spreads.forEach((off) => {
+      const ang = baseAng + off;
+      this.overworldBullets.push({
+        x: p.x + Math.cos(ang) * 20,
+        y: p.y - 12 + Math.sin(ang) * 16,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.72,
+      });
+    });
+
+    audio.playGunshot(isShotgun);
+    this.triggerShake(isShotgun ? 8 : 4.5, 0.14);
+    this.particles.spawnSparkBurst(p.x + dx * 22, p.y - 12 + dy * 14, '#ffcf56', isShotgun ? 16 : 9);
+  }
+
+  _updateOverworldBullets(dt) {
+    // Update explosion shockwave rings
+    for (let i = this.explosions.length - 1; i >= 0; i--) {
+      const ex = this.explosions[i];
+      ex.age += dt;
+      if (ex.age >= ex.maxAge) this.explosions.splice(i, 1);
+    }
+
+    if (!this.currentRoom) return;
+
+    for (let i = this.overworldBullets.length - 1; i >= 0; i--) {
+      const b = this.overworldBullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+
+      if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > this.currentRoom.width || b.y > this.currentRoom.height) {
+        this.overworldBullets.splice(i, 1);
+        continue;
+      }
+
+      // Check hit against any living NPC in the current room!
+      let hit = false;
+      for (const npc of this.currentRoom.npcs || []) {
+        if (npc.condition && !npc.condition(store)) continue;
+        if (store.isNpcKilled(npc.id)) continue;
+        if (Math.hypot(b.x - npc.x, b.y - (npc.y - 14)) < 32) {
+          this.overworldBullets.splice(i, 1);
+          this.explodeTarget({
+            npcId: npc.id,
+            name: npc.prompt ? npc.prompt.replace(/^(TALK TO|SHOP —|FACE)\s*/i, '') : npc.id,
+            x: npc.x,
+            y: npc.y,
+            roomId: this.currentRoom.id,
+            goldDrop: 25,
+            wantedDelta: npc.sprite === 'firefly_cop' ? 2 : 1,
+          });
+          hit = true;
+          break;
+        }
+      }
+      if (hit) continue;
+
+      // Check hit against chasing Firefly Police officers!
+      for (let cIdx = this.policeUnits.length - 1; cIdx >= 0; cIdx--) {
+        const cop = this.policeUnits[cIdx];
+        if (Math.hypot(b.x - cop.x, b.y - (cop.y - 14)) < 32) {
+          this.overworldBullets.splice(i, 1);
+          this.policeUnits.splice(cIdx, 1);
+          this.explodeTarget({
+            npcId: cop.id,
+            name: 'Firefly Police Officer',
+            x: cop.x,
+            y: cop.y,
+            roomId: this.currentRoom.id,
+            goldDrop: 38,
+            wantedDelta: 1,
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  /**
+   * LITERALLY BLOWS UP THE TARGET'S ENTIRE BODY in a crimson pixel explosion!
+   * Triggers Police Wanted Stars AND makes one of your friends yell one of the exact freakout lines!
+   */
+  explodeTarget({ npcId, name, x, y, roomId, goldDrop = 25, wantedDelta = 1 }) {
+    store.markNpcKilled(npcId, { roomId, x, y, name });
+    if (npcId === 'bridge_troll') {
+      store.game.flags.bridgeTrollCleared = true;
+      store.game.flags.bridgeTrollOutcome = 'killed';
+    }
+    store.addGold(goldDrop);
+    const stars = store.addWanted(wantedDelta);
+
+    // Massive body explosion FX!
+    audio.playBodyExplosion();
+    this.triggerShake(16, 0.45);
+    this.triggerFlash('#ff2442', 0.34);
+    this.particles.spawnBloodBurst(x, y - 10, 68, 340, true);
+    this.particles.spawnSparkBurst(x, y - 10, '#ff7b24', 32);
+    this.explosions.push({ x, y: y - 12, age: 0, maxAge: 0.55 });
+
+    if (this.currentRoom?.isCity) {
+      audio.playPoliceSiren();
+      this.triggerPoliceAlert(false);
+    }
+    this.updateHUD();
+    modals.showSaveToast(`💥 ${name.toUpperCase()} EXPLODED! +${goldDrop} G · ${'★'.repeat(stars)}`);
+
+    // If any recruited friends OR Marlowe are with you, one of them IMMEDIATELY yells one of the exact lines!
+    const witnesses = [];
+    if (store.game.partyFriends && store.game.partyFriends.length > 0) {
+      witnesses.push(...store.game.partyFriends);
+    }
+    if (store.game.companion.joined) {
+      witnesses.push({ name: 'MARLOWE', portrait: 'marlowe', voice: 'marlowe' });
+    }
+    if (witnesses.length > 0) {
+      const speaker = witnesses[Math.floor(Math.random() * witnesses.length)];
+      const line = FRIEND_MURDER_LINES[Math.floor(Math.random() * FRIEND_MURDER_LINES.length)];
+      const fx = this.friendPositions[0]?.x ?? this.companionPos.x;
+      const fy = this.friendPositions[0]?.y ?? this.companionPos.y;
+      this.friendBubble = {
+        x: fx,
+        y: fy - 54,
+        speaker: speaker.name.toUpperCase(),
+        text: line,
+        timer: 3.8,
+      };
+      // Also fire a quick crisp dialogue line if dialogue isn't already open
+      if (!dialogue.isActive()) {
+        dialogue.say([
+          {
+            speaker: speaker.name.toUpperCase(),
+            portrait: speaker.portrait || 'marlowe',
+            mood: 'shocked',
+            voice: speaker.voice || 'marlowe',
+            text: `{red}{shake}${line}{/}`,
+          },
+        ]);
+      }
+    }
   }
 
   // ==========================================================================
@@ -702,14 +1003,12 @@ export class WorldEngine {
 
     if (res.outcome === 'killed') {
       store.addWanted(1);
-      // Push surviving police back slightly so player can sprint or duck into a house
       this.policeUnits = this.policeUnits.filter((u) => u !== cop);
       this.particles.spawnBloodBurst(cop.x, cop.y, 28, 210, true);
       modals.showSaveToast(`★ WANTED ${'★'.repeat(store.game.wantedLevel)} — MORE POLICE INBOUND!`);
     } else if (store.game.wantedLevel <= 0) {
       this.policeUnits = [];
     } else {
-      // Spared / escaped — knock cop back so player can run
       cop.x = Math.max(120, Math.min(this.currentRoom.width - 120, cop.x + 260));
     }
     this.updateHUD();
@@ -717,7 +1016,8 @@ export class WorldEngine {
 
   _updatePlayerMovement(dt) {
     const vec = input.getMoveVector();
-    const speed = input.isRunning() ? 255 : 165;
+    const carMult = store.game.inCar && store.game.ownedCar ? store.game.ownedCar.speedMult || 2.15 : 1.0;
+    const speed = (input.isRunning() ? 255 : 165) * carMult;
     const p = store.game.player;
 
     if (Math.hypot(vec.x, vec.y) > 0.08) {
@@ -737,18 +1037,20 @@ export class WorldEngine {
         p.facing = vec.y > 0 ? 'down' : 'up';
       }
 
-      // Breadcrumb trail for Marlowe companion
+      // Breadcrumb trail for Marlowe + Kirby-style Recruited Friend Squad!
       const head = this.trail[0];
       if (!head || Math.hypot(p.x - head.x, p.y - head.y) > 4.5) {
         this.trail.unshift({ x: p.x, y: p.y, facing: p.facing });
-        if (this.trail.length > 26) this.trail.pop();
+        if (this.trail.length > 96) this.trail.pop();
       }
 
-      // Subtle footsteps
-      this.footstepAccum += Math.hypot(vec.x, vec.y) * speed * dt;
-      if (this.footstepAccum > 58) {
-        this.footstepAccum = 0;
-        audio.playFootstep();
+      // Subtle footsteps (only when not in car)
+      if (!store.game.inCar) {
+        this.footstepAccum += Math.hypot(vec.x, vec.y) * speed * dt;
+        if (this.footstepAccum > 58) {
+          this.footstepAccum = 0;
+          audio.playFootstep();
+        }
       }
     }
 
@@ -758,6 +1060,23 @@ export class WorldEngine {
       this.companionPos.x += (target.x - this.companionPos.x) * Math.min(1, dt * 10);
       this.companionPos.y += (target.y - this.companionPos.y) * Math.min(1, dt * 10);
       this.companionPos.facing = target.facing || p.facing;
+    }
+
+    // Kirby-style recruited friends smoothly follow in a conga line behind Marlowe!
+    const friends = store.game.partyFriends || [];
+    while (this.friendPositions.length < friends.length) {
+      this.friendPositions.push({ x: p.x - 36, y: p.y, facing: p.facing });
+    }
+    if (this.friendPositions.length > friends.length) {
+      this.friendPositions.length = friends.length;
+    }
+    for (let i = 0; i < friends.length; i++) {
+      const trailIdx = Math.min(22 + i * 12, Math.max(0, this.trail.length - 1));
+      const target = this.trail[trailIdx] || p;
+      const fp = this.friendPositions[i];
+      fp.x += (target.x - fp.x) * Math.min(1, dt * 9.5);
+      fp.y += (target.y - fp.y) * Math.min(1, dt * 9.5);
+      fp.facing = target.facing || p.facing;
     }
   }
 
@@ -884,8 +1203,9 @@ export class WorldEngine {
     const room = this.currentRoom;
     const zoom = this.getCameraZoom(w, h);
 
-    // Pure pitch-black void base
-    ctx.fillStyle = '#000000';
+    // Base background: rich forest-green for Firefly City / Mansion, pitch-black for Chapter 1 void
+    const isGreenForest = room.floorStyle === 'forest_city';
+    ctx.fillStyle = isGreenForest ? '#123820' : '#000000';
     ctx.fillRect(0, 0, w, h);
 
     // Camera transform + shake + zoomed-out view
@@ -901,7 +1221,7 @@ export class WorldEngine {
     ctx.scale(zoom, zoom);
     ctx.translate(Math.round(-this.camX), Math.round(-this.camY));
 
-    // 1. Subtle ground texture / forest path silhouettes against pitch-black void
+    // 1. Ground texture (Forest-Green Grass for Firefly City, Wood for Interiors, Dark Void for Ch1)
     this._renderGround(ctx, room);
 
     // 2. Neon Rivers (if present in room)
@@ -909,11 +1229,10 @@ export class WorldEngine {
       this._renderNeonRiver(ctx, rv);
     }
 
-    // 3. Crimson blood trails & splatters (high-contrast pop against pure black!)
+    // 3. Crimson blood trails & splatters (high-contrast pop!)
     for (const b of room.bloodTrails || []) {
       this._renderBloodTrail(ctx, b);
     }
-    // Permanent crimson bloodstains where any Firefly City citizen was killed!
     const killedMap = store.game.killedNpcs || {};
     for (const kId of Object.keys(killedMap)) {
       const dead = killedMap[kId];
@@ -921,32 +1240,38 @@ export class WorldEngine {
         this._renderBloodTrail(ctx, {
           x: dead.x,
           y: dead.y + 4,
-          rx: 22,
-          ry: 9,
+          rx: 26,
+          ry: 11,
           rot: 0.12,
           bright: true,
-          drops: [[18, -5, 3.5], [-16, 7, 3], [8, 10, 2.5]],
+          drops: [[22, -6, 4], [-20, 8, 3.5], [10, 12, 3], [-12, -10, 3]],
         });
       }
     }
     this.particles.renderDecals(ctx);
 
-    // 4. Zone Portals (soft glowing bioluminescent exit indicators)
+    // 4. Zone Portals (soft glowing exit indicators)
     for (const portal of room.portals || []) {
       if (portal.condition && !portal.condition(store)) continue;
       this._renderPortalGlow(ctx, portal);
     }
 
-    // 5. Hidden Glowing Eyes in the Roots (blink and subtly track Rowan!)
+    // 5. Hidden Glowing Eyes in the Roots
     for (const eye of room.rootEyes || []) {
       this._renderRootEyes(ctx, eye);
     }
 
-    // 6. Y-sorted entities (Houses, Streetlamps, Barrels, Trees, Mushrooms, Lanterns, Props, NPCs, Police, Companion, Rowan)
+    // 6. Y-sorted entities (Houses, Parked Cars, Streetlamps, Barrels, Trees, Mushrooms, Props, NPCs, Police, Squad Friends, Marlowe, Rowan/Car)
     const drawList = [];
 
     for (const house of room.houses || []) {
       drawList.push({ y: house.y, fn: () => renderOldTimeyHouse(ctx, house, this.time) });
+    }
+    for (const pc of room.parkedCars || []) {
+      drawList.push({
+        y: pc.y,
+        fn: () => renderPixelCar(ctx, pc.x, pc.y, pc.facing || 'right', pc.car, this.time, false),
+      });
     }
     for (const lamp of room.streetLamps || []) {
       drawList.push({ y: lamp.y, fn: () => renderStreetLamp(ctx, lamp.x, lamp.y, this.time) });
@@ -968,6 +1293,7 @@ export class WorldEngine {
     }
     for (const npc of room.npcs || []) {
       if (npc.condition && !npc.condition(store)) continue;
+      if (store.isNpcKilled(npc.id)) continue;
       drawList.push({ y: npc.y, fn: () => this._renderCharacter(ctx, npc, npc.sprite) });
     }
     for (const cop of this.policeUnits) {
@@ -979,24 +1305,106 @@ export class WorldEngine {
     for (const actor of this.cutsceneActors) {
       drawList.push({ y: actor.y, fn: () => this._renderCharacter(ctx, actor, actor.sprite) });
     }
+
+    const moveVec = input.getMoveVector();
+    const playerMoving = !this.isBusy() && Math.hypot(moveVec.x, moveVec.y) > 0.1;
+
+    // Kirby-style recruited squad friends following Rowan!
+    const friends = store.game.partyFriends || [];
+    for (let i = 0; i < friends.length; i++) {
+      const fr = friends[i];
+      const fp = this.friendPositions[i];
+      if (!fp) continue;
+      drawList.push({
+        y: fp.y,
+        fn: () => renderDetailedOverworldSprite(ctx, fp, fr.sprite || 'firefly_folk', this.time, playerMoving),
+      });
+    }
+
     if (store.game.companion.joined) {
       drawList.push({
         y: this.companionPos.y,
         fn: () => this._renderCharacter(ctx, this.companionPos, 'marlowe'),
       });
     }
-    drawList.push({
-      y: store.game.player.y,
-      fn: () => this._renderCharacter(ctx, store.game.player, 'rowan'),
-    });
+
+    // Player (on foot OR driving their pixel car!)
+    if (store.game.inCar && store.game.ownedCar && room.floorStyle !== 'wood') {
+      drawList.push({
+        y: store.game.player.y,
+        fn: () =>
+          renderPixelCar(
+            ctx,
+            store.game.player.x,
+            store.game.player.y,
+            store.game.player.facing,
+            store.game.ownedCar,
+            this.time,
+            playerMoving
+          ),
+      });
+    } else {
+      drawList.push({
+        y: store.game.player.y,
+        fn: () => this._renderCharacter(ctx, store.game.player, 'rowan'),
+      });
+    }
 
     drawList.sort((a, b) => a.y - b.y);
     for (const item of drawList) item.fn();
 
-    // 7. Particles (spores, blood bursts, slashes, sparks)
+    // 7. Overworld Gun Bullets & Fiery Body Explosion Shockwaves!
+    for (const b of this.overworldBullets) {
+      ctx.save();
+      ctx.fillStyle = '#fff4b5';
+      ctx.shadowColor = '#ffcf56';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const ex of this.explosions) {
+      const p = ex.age / ex.maxAge;
+      const rad = 14 + p * 76;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.fillStyle = p < 0.35 ? '#fff4b5' : '#ff3b24';
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, rad * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ff2442';
+      ctx.lineWidth = 6 * (1 - p);
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8. Particles (spores, blood chunks, explosions, sparks)
     this.particles.render(ctx);
 
-    // 8. Highlight ring on nearest interactable
+    // 9. Dramatic floating Friend Freakout Speech Bubble!
+    if (this.friendBubble) {
+      const fb = this.friendBubble;
+      ctx.save();
+      ctx.font = '800 13px "JetBrains Mono", monospace';
+      const label = `${fb.speaker}: "${fb.text}"`;
+      const tw = Math.min(440, ctx.measureText(label).width + 24);
+      const bx = fb.x - tw * 0.5;
+      const by = fb.y - 22;
+      ctx.fillStyle = 'rgba(10, 4, 8, 0.94)';
+      ctx.strokeStyle = '#ff2442';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(bx, by, tw, 32);
+      ctx.strokeRect(bx, by, tw, 32);
+      ctx.fillStyle = '#ffcf56';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, fb.x, by + 20, tw - 14);
+      ctx.restore();
+    }
+
+    // 10. Highlight ring on nearest interactable
     if (this.nearestInteractable && !this.isBusy()) {
       const it = this.nearestInteractable;
       const pulse = 0.55 + 0.45 * Math.sin(this.time * 5);
@@ -1011,10 +1419,10 @@ export class WorldEngine {
 
     ctx.restore();
 
-    // 9. Dynamic Void & Lantern Lighting Vignette (Screen Space)
+    // 11. Dynamic Lighting Vignette (Screen Space — lush & open in Forest-Green City!)
     this._renderLightingOverlay(ctx, w, h, zoom, sx, sy);
 
-    // 10. Screen Flash (Cutscene impacts / blood crimson flash)
+    // 12. Screen Flash (Cutscene impacts / body explosions)
     if (this.flashTimer > 0 && this.flashColor) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, this.flashTimer / this.flashDuration) * 0.85;
@@ -1027,19 +1435,17 @@ export class WorldEngine {
   _renderGround(ctx, room) {
     if (room.floorStyle === 'wood') {
       // Warm old-timey wooden floorboards & dark timber interior walls!
-      ctx.fillStyle = '#070506';
+      ctx.fillStyle = '#0c1c12';
       ctx.fillRect(0, 0, room.width, room.height);
 
-      // Interior room footprint
       const rx = 70;
       const ry = 128;
       const rw = room.width - 140;
       const rh = room.height - 178;
-      ctx.fillStyle = '#241812';
+      ctx.fillStyle = '#291c15';
       ctx.fillRect(rx, ry, rw, rh);
 
-      // Plank seams
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
       ctx.lineWidth = 2;
       for (let py = ry + 26; py < ry + rh; py += 26) {
         ctx.beginPath();
@@ -1048,22 +1454,20 @@ export class WorldEngine {
         ctx.stroke();
       }
 
-      // Back wainscoting timber wall
-      ctx.fillStyle = '#1b1412';
+      ctx.fillStyle = '#1f1614';
       ctx.fillRect(rx, 42, rw, ry - 42);
-      ctx.fillStyle = '#473021';
+      ctx.fillStyle = '#4f3524';
       ctx.fillRect(rx, 42, rw, 8);
       ctx.fillRect(rx, ry - 8, rw, 8);
       for (let wx = rx; wx <= rx + rw; wx += 95) {
         ctx.fillRect(wx, 42, 7, ry - 42);
       }
 
-      // Woven old-timey center rug
       const rugW = Math.min(280, rw * 0.5);
       const rugH = 120;
       const rugX = Math.round(room.width * 0.5 - rugW * 0.5);
       const rugY = Math.round(ry + rh * 0.54 - rugH * 0.5);
-      ctx.fillStyle = '#3d1726';
+      ctx.fillStyle = '#45192b';
       ctx.strokeStyle = '#c49845';
       ctx.lineWidth = 3;
       ctx.fillRect(rugX, rugY, rugW, rugH);
@@ -1071,32 +1475,39 @@ export class WorldEngine {
       return;
     }
 
-    // Organic textured dark forest floor (replaces flat black box)
-    if (!this.floorPattern) {
-      this.floorPattern = ctx.createPattern(this.floorTile, 'repeat');
+    // Lush emerald FOREST-GREEN GRASS for Firefly City, Toll Bridge, and Livy's Mansion!
+    if (room.floorStyle === 'forest_city') {
+      if (!this.greenGrassPattern) {
+        this.greenGrassPattern = ctx.createPattern(this.greenGrassTile, 'repeat');
+      }
+      ctx.fillStyle = this.greenGrassPattern || '#194d2c';
+      ctx.fillRect(0, 0, room.width, room.height);
+    } else {
+      if (!this.floorPattern) {
+        this.floorPattern = ctx.createPattern(this.floorTile, 'repeat');
+      }
+      ctx.fillStyle = this.floorPattern || '#03050a';
+      ctx.fillRect(0, 0, room.width, room.height);
+
+      ctx.fillStyle = `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`;
+      ctx.fillRect(0, 0, room.width, room.height);
     }
-    ctx.fillStyle = this.floorPattern || '#03050a';
-    ctx.fillRect(0, 0, room.width, room.height);
 
-    // Subtle biome soil wash
-    ctx.fillStyle = `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`;
-    ctx.fillRect(0, 0, room.width, room.height);
-
-    // Feathered organic woodland trails + stepping stones (or old-timey cobblestones in Firefly City!)
+    // Woodland trails / old-timey cobblestone streets!
     for (const path of room.paths || []) {
       ctx.save();
       const cx = path.x + path.w * 0.5;
       const cy = path.y + path.h * 0.5;
       ctx.fillStyle = path.color || 'rgba(18, 25, 36, 0.55)';
       ctx.shadowColor = path.color || 'rgba(18, 25, 36, 0.65)';
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 18;
       ctx.beginPath();
       ctx.roundRect(path.x + 6, path.y + 6, Math.max(20, path.w - 12), Math.max(20, path.h - 12), path.r || 36);
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      if (room.floorStyle === 'cobble') {
-        ctx.strokeStyle = 'rgba(255, 224, 150, 0.09)';
+      if (room.floorStyle === 'cobble' || room.floorStyle === 'forest_city') {
+        ctx.strokeStyle = 'rgba(255, 224, 150, 0.14)';
         ctx.lineWidth = 1.5;
         for (let bx = path.x + 20; bx < path.x + path.w - 20; bx += 38) {
           for (let by = path.y + 18; by < path.y + path.h - 18; by += 26) {
@@ -1567,17 +1978,20 @@ export class WorldEngine {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Lantern glow radius expands once Marlowe joins with the brass lantern (or inside warm city/houses!)
-    const isBrightZone = this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
-    const lightR = isBrightZone
+    // Keep Forest-Green City bright and emerald-lit instead of pitch black!
+    const isGreenCity = this.currentRoom?.floorStyle === 'forest_city';
+    const isBrightZone = isGreenCity || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
+    const lightR = isGreenCity
+      ? Math.max(w, h) * 0.95
+      : isBrightZone
       ? Math.min(w, h) * 0.85
       : store.game.companion.joined
       ? Math.min(w, h) * 0.68
       : Math.min(w, h) * 0.5;
-    const darkness = ctx.createRadialGradient(px, py, lightR * 0.26, px, py, lightR * 1.48);
+    const darkness = ctx.createRadialGradient(px, py, lightR * 0.35, px, py, lightR * 1.48);
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    darkness.addColorStop(0.58, `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`);
-    darkness.addColorStop(1, isBrightZone ? 'rgba(0, 0, 0, 0.55)' : 'rgba(0, 0, 0, 0.78)');
+    darkness.addColorStop(0.62, isGreenCity ? 'rgba(12, 42, 22, 0.08)' : `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`);
+    darkness.addColorStop(1, isGreenCity ? 'rgba(8, 28, 16, 0.34)' : isBrightZone ? 'rgba(0, 0, 0, 0.52)' : 'rgba(0, 0, 0, 0.78)');
     ctx.fillStyle = darkness;
     ctx.fillRect(0, 0, w, h);
 

@@ -573,6 +573,64 @@ const BRIDGE_TROLL_SPRITE = [
   '....kkkk..kkkk....',
 ];
 
+// LIVY (Chapter 3 Mandatory Crew Member — Edgy Mansion Fighter w/ Crimson Bandana, Gold-Tipped Hair & Emerald Jacket!)
+const LIVY_IDLE = [
+  '.....kkkkkk.......',
+  '...kkRRRRRRkk.....',
+  '..kRRhhhhhhGGk....',
+  '..khhhhiiihhGk....',
+  '..khhiiMiMiihk....',
+  '..khiiiiiiiihk....',
+  '...kkRRRRRRkk.....',
+  '..kEEkRRRRkEEk....',
+  '.kEELkddddkLEEk...',
+  '.kEEkddGGddkEEk...',
+  '.kinkddddddknik...',
+  '..kkddddddddkk....',
+  '...kddddddddk.....',
+  '...kddk..kddk.....',
+  '...kbbk..kbbk.....',
+  '...kkkk..kkkk.....',
+];
+
+const LIVY_STEP1 = [
+  '.....kkkkkk.......',
+  '...kkRRRRRRkk.....',
+  '..kRRhhhhhhGGk....',
+  '..khhhhiiihhGk....',
+  '..khhiiMiMiihk....',
+  '..khiiiiiiiihk....',
+  '...kkRRRRRRkk.....',
+  '..kEEkRRRRkEEk....',
+  '.kEELkddddkLEEk...',
+  '.kEEkddGGddkEEk...',
+  '.kinkddddddknik...',
+  '..kkddddddddkk....',
+  '..kdddk..kddk.....',
+  '..kbbk....kbbk....',
+  '..kkkk....kkkk....',
+  '..................',
+];
+
+const LIVY_STEP2 = [
+  '.....kkkkkk.......',
+  '...kkRRRRRRkk.....',
+  '..kRRhhhhhhGGk....',
+  '..khhhhiiihhGk....',
+  '..khhiiMiMiihk....',
+  '..khiiiiiiiihk....',
+  '...kkRRRRRRkk.....',
+  '..kEEkRRRRkEEk....',
+  '.kEELkddddkLEEk...',
+  '.kEEkddGGddkEEk...',
+  '.kinkddddddknik...',
+  '..kkddddddddkk....',
+  '....kddkkdddk.....',
+  '...kbbk..kbbk.....',
+  '...kkkk..kkkk.....',
+  '..................',
+];
+
 // ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
@@ -894,6 +952,28 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(19, 16, 3, 5, '#f5f4ee');
     put(5, 24, 22, 8, '#3b2b22');
     put(13, 25, 6, 4, '#ffcf56');
+  } else if (who === 'livy') {
+    // LIVY — Chapter 3 Mandatory Crew Member (Crimson bandana, dark-and-gold hair, magenta eyes, emerald jacket!)
+    put(7, 4, 18, 5, '#ff2442'); // Crimson bandana
+    put(23, 6, 4, 3, '#b80f2a'); // Bandana knot
+    put(6, 8, 20, 14, '#131622'); // Styled dark hair
+    put(21, 9, 4, 10, '#ffcf56'); // Gold hair streak
+    put(9, 10, 14, 12, '#e4ddd1'); // Face
+    put(9, 9, 14, 3, '#131622'); // Bangs
+    // Expressive magenta eyes
+    if (blink) {
+      put(11, 14, 3, 3, '#121521'); put(12, 14, 2, 2, '#ff2ebd'); put(12, 14, 1, 1, '#ffffff');
+      put(18, 14, 3, 3, '#121521'); put(18, 14, 2, 2, '#ff2ebd'); put(18, 14, 1, 1, '#ffffff');
+    } else {
+      put(11, 15, 3, 1, '#121521'); put(18, 15, 3, 1, '#121521');
+    }
+    // Confident smirk / mouth
+    put(13, 19, 6, talkOpen ? 2 : 1, '#b80f2a');
+    // Emerald & dark jacket + crimson scarf collar
+    put(5, 22, 22, 10, '#203d31');
+    put(8, 22, 16, 4, '#ff2442');
+    put(11, 25, 10, 7, '#1d2336');
+    put(14, 26, 4, 3, '#ffcf56');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -1031,6 +1111,10 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     const bob = Math.round(Math.sin(time * 2.2) * 2);
     const c = bakePixelGrid('bridge_troll', BRIDGE_TROLL_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 12 + bob, 3.6, flipX);
+  } else if (sprite === 'livy') {
+    const grid = walkFrame === 1 ? LIVY_STEP1 : walkFrame === 3 ? LIVY_STEP2 : LIVY_IDLE;
+    const c = bakePixelGrid(`livy_${walkFrame}`, grid, P);
+    drawPixelCanvas(ctx, c, 0, 8, 2.8, flipX);
   } else {
     // The Listener — floating blinking pixel eyes
     ctx.translate(0, Math.round(Math.sin(time * 2.2) * 4 - 28));
@@ -1427,4 +1511,120 @@ export function renderBurnBarrel(ctx, x, y, time = 0) {
   ctx.fillRect(-2, -33, 4, 5);
   ctx.restore();
 }
+
+/**
+ * Renders a crisp pixel-art antique woodland car or golden roadster for driving around Firefly City!
+ */
+export function renderPixelCar(ctx, x, y, facing, car, time = 0, isMoving = false) {
+  const color = (car && car.color) || '#e63946';
+  const isTurbo = car && car.id === 'firefly_roadster';
+  const bounce = isMoving ? Math.round(Math.sin(time * 24) * 1.5) : 0;
+  const horizontal = facing === 'left' || facing === 'right';
+  const dir = facing === 'left' ? -1 : 1;
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(x), Math.round(y + bounce));
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+  ctx.beginPath();
+  ctx.ellipse(0, 12, horizontal ? 38 : 24, horizontal ? 12 : 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (horizontal) {
+    ctx.scale(dir, 1);
+
+    // Glowing headlight cone ahead!
+    const beam = ctx.createRadialGradient(34, -4, 4, 88, -4, 72);
+    beam.addColorStop(0, isTurbo ? 'rgba(44, 244, 255, 0.55)' : 'rgba(255, 224, 120, 0.45)');
+    beam.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(32, -12);
+    ctx.lineTo(118, -32);
+    ctx.lineTo(118, 22);
+    ctx.lineTo(32, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Exhaust smoke puffs while moving
+    if (isMoving) {
+      for (let i = 0; i < 2; i++) {
+        const p = (time * 3 + i * 0.5) % 1;
+        ctx.fillStyle = `rgba(210, 225, 240, ${(1 - p) * 0.4})`;
+        ctx.fillRect(Math.round(-40 - p * 26), Math.round(2 - p * 10), 8, 8);
+      }
+    }
+
+    // Chassis outline & painted old-timey body
+    ctx.fillStyle = '#07090e';
+    ctx.fillRect(-36, -16, 72, 24);
+    ctx.fillStyle = color;
+    ctx.fillRect(-33, -13, 66, 18);
+    // Hood & brass trim stripe
+    ctx.fillStyle = isTurbo ? '#2cf4ff' : '#ffcf56';
+    ctx.fillRect(-33, -5, 66, 4);
+    // Windshield & Rowan's hooded head inside!
+    ctx.fillStyle = '#121a2a';
+    ctx.fillRect(-16, -28, 28, 15);
+    ctx.fillStyle = '#7ce8ff';
+    ctx.fillRect(6, -26, 5, 11);
+    // Rowan peeking out the open convertible top
+    ctx.fillStyle = '#1d2336';
+    ctx.fillRect(-10, -29, 12, 11);
+    ctx.fillStyle = '#2cf4ff';
+    ctx.fillRect(-10, -19, 12, 3);
+    // Headlight bulb
+    ctx.fillStyle = isTurbo ? '#2cf4ff' : '#fff4b5';
+    ctx.fillRect(30, -11, 5, 7);
+    // Tires
+    const tread = isMoving && Math.floor(time * 16) % 2 === 0 ? '#555c6e' : '#2a2f3d';
+    [-20, 20].forEach((wx) => {
+      ctx.fillStyle = '#07090e';
+      ctx.fillRect(wx - 9, 2, 18, 14);
+      ctx.fillStyle = tread;
+      ctx.fillRect(wx - 5, 5, 10, 8);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(wx - 2, 7, 4, 4);
+    });
+  } else {
+    // Front / Rear view (facing down or up)
+    const isUp = facing === 'up';
+    // Headlight beam
+    const by = isUp ? -26 : 14;
+    const bdir = isUp ? -1 : 1;
+    const beam = ctx.createRadialGradient(0, by + bdir * 38, 6, 0, by + bdir * 52, 62);
+    beam.addColorStop(0, isTurbo ? 'rgba(44, 244, 255, 0.48)' : 'rgba(255, 224, 120, 0.42)');
+    beam.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.arc(0, by + bdir * 40, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tires
+    ctx.fillStyle = '#07090e';
+    ctx.fillRect(-26, -16, 8, 28);
+    ctx.fillRect(18, -16, 8, 28);
+    // Car body
+    ctx.fillStyle = '#07090e';
+    ctx.fillRect(-22, -26, 44, 40);
+    ctx.fillStyle = color;
+    ctx.fillRect(-19, -23, 38, 34);
+    // Windshield & Rowan inside
+    ctx.fillStyle = '#121a2a';
+    ctx.fillRect(-14, -18, 28, 14);
+    ctx.fillStyle = '#1d2336';
+    ctx.fillRect(-6, -17, 12, 10);
+    ctx.fillStyle = '#2cf4ff';
+    ctx.fillRect(-6, -8, 12, 3);
+    // Headlights / Taillights
+    ctx.fillStyle = isUp ? '#ff2442' : (isTurbo ? '#2cf4ff' : '#fff4b5');
+    ctx.fillRect(-17, isUp ? 5 : 4, 7, 5);
+    ctx.fillRect(10, isUp ? 5 : 4, 7, 5);
+  }
+
+  ctx.restore();
+}
+
 
