@@ -129,7 +129,11 @@ export class Chapter3IntroScene {
     thunderBeats.forEach((beat, idx) => {
       if (this.time >= beat && this.lastFlashIdx < idx) {
         this.lastFlashIdx = idx;
-        audio.playHeavyImpact();
+        if (typeof audio.playBodyExplosion === 'function') {
+          audio.playBodyExplosion();
+        } else {
+          audio.playSlashHit(true);
+        }
       }
     });
 
