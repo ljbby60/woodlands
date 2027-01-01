@@ -271,6 +271,16 @@ export const FROG_KINGDOM_ROOMS = {
     ruinCircles: [
       { x: 1200, y: 1050, rx: 175, ry: 110, color: 'rgba(255, 207, 86, 0.88)' },
     ],
+    props: [
+      // GATED ROYAL CASTLE PERIMETER FENCE ENCLOSING KING RIBBERT'S MEGA-CASTLE COURTYARD!
+      { kind: 'royal_fence_v', x: 788, y: 916, h: 292 },
+      { kind: 'royal_fence_v', x: 1612, y: 916, h: 292 },
+      { kind: 'royal_fence_h', x: 952, y: 916, w: 332 },
+      { kind: 'royal_fence_h', x: 1448, y: 916, w: 332 },
+      // GRAND OUTER CASTLE PASSWORD GATE (Closed until "Livy" password is entered!)
+      { kind: 'royal_outer_gate', x: 1200, y: 916, isOpen: false, condition: (st) => !st.game.flags.ch4CastleGateUnlocked },
+      { kind: 'royal_outer_gate', x: 1200, y: 916, isOpen: true, condition: (st) => Boolean(st.game.flags.ch4CastleGateUnlocked) },
+    ],
     houses: [
       {
         // UNREALISTICALLY HUGE 3-TIER IMPERIAL MEGA-CASTLE FOR KING RIBBERT IV!
@@ -388,6 +398,44 @@ export const FROG_KINGDOM_ROOMS = {
     ],
     interactables: [
       {
+        x: 1200,
+        y: 924,
+        prompt: 'LOCKED OUTER CASTLE GATE (ENTER PASSWORD)',
+        condition: (st) => !st.game.flags.ch4CastleGateUnlocked,
+        onInteract: async ({ store, dialogue, world }) => {
+          await dialogue.say([
+            {
+              speaker: 'ROYAL OUTER CASTLE GATE',
+              mood: 'neutral',
+              voice: 'narrator',
+              text: 'The massive golden castle gate is locked! A gleaming plaque reads: {gold}"SPEAK THE 4-LETTER NAME OF THE TWIN-BLADE WARRIOR FROM THE HIDDEN FOREST MANSION TO ENTER."{/}',
+            },
+          ]);
+          const ok = await modals.promptPassword({
+            title: '🏰 ROYAL OUTER CASTLE GATE',
+            hint: 'HINT: 4-letter name of the twin-blade warrior who joined your crew in Chapter III (starts with L, ends with Y!).',
+            expected: 'LIVY',
+            errorText: 'WRONG PASSWORD! Ask the Travelers outside the gate for a hint!',
+          });
+          if (ok) {
+            store.game.flags.ch4CastleGateUnlocked = true;
+            audio.playSaveChime();
+            world.triggerFlash('#ffcf56', 0.4);
+            world.autoSave(false);
+            modals.showSaveToast('🏰 PASSWORD "LIVY" ACCEPTED — OUTER CASTLE GATE OPEN!');
+            await dialogue.say([
+              {
+                speaker: 'BARNABY (GATEKEEPER TRAVELER)',
+                portrait: 'vex',
+                mood: 'neutral',
+                voice: 'vex',
+                text: 'WHOA—you actually knew it! {gold}"LIVY"!{/} The golden outer gates are swinging wide open! Head straight inside to the {cyan}Royal Frog Guards{/} for your palace security search!',
+              },
+            ]);
+          }
+        },
+      },
+      {
         x: 2245,
         y: 1050,
         prompt: 'ROYAL EAST GATE (LOCKED)',
@@ -406,6 +454,153 @@ export const FROG_KINGDOM_ROOMS = {
       },
     ],
     npcs: [
+      // ======================================================================
+      // TRAVELERS GUARDING & TRYING TO GET INTO THE LOCKED OUTER CASTLE GATE!
+      // (BEFORE YOU REACH THE ROYAL FROG GUARDS — PASSWORD IS "LIVY"!)
+      // ======================================================================
+      {
+        id: 'frog_gate_traveler_keeper',
+        sprite: 'vex',
+        x: 1200,
+        y: 952,
+        prompt: 'TALK TO TRAVELER GATEKEEPER (ENTER PASSWORD)',
+        condition: (st) => !st.game.flags.ch4CastleGateUnlocked,
+        onInteract: async ({ store, dialogue, world }) => {
+          await dialogue.say([
+            {
+              speaker: 'BARNABY (TRAVELER GATEKEEPER)',
+              portrait: 'vex',
+              mood: 'neutral',
+              voice: 'vex',
+              text: 'Hold it, fellow travelers! Us Woodland Travelers guard this outer golden castle gate too—and half our crew is ALSO trying to get inside to see King Ribbert’s giant palace!',
+            },
+            {
+              speaker: 'BARNABY (TRAVELER GATEKEEPER)',
+              portrait: 'vex',
+              mood: 'neutral',
+              voice: 'vex',
+              text: 'Nobody gets past this gate to the Royal Frog Guards without the secret password! {gold}HINT:{/} It’s a 4-letter name—the badass twin-blade warrior who joined your squad from the hidden mansion behind the trees in Chapter III!',
+            },
+          ]);
+          const ok = await modals.promptPassword({
+            title: '🏰 ROYAL OUTER CASTLE GATE',
+            hint: 'HINT: 4-letter name of your twin-blade Chapter III teammate (starts with L, ends with Y!).',
+            expected: 'LIVY',
+            errorText: 'NOPE! Ask the other Travelers by the gate if you need another hint!',
+          });
+          if (ok) {
+            store.game.flags.ch4CastleGateUnlocked = true;
+            audio.playSaveChime();
+            world.triggerFlash('#ffcf56', 0.4);
+            world.autoSave(false);
+            modals.showSaveToast('🏰 PASSWORD "LIVY" ACCEPTED — OUTER CASTLE GATE OPEN!');
+            await dialogue.say([
+              {
+                speaker: 'BARNABY (TRAVELER GATEKEEPER)',
+                portrait: 'vex',
+                mood: 'neutral',
+                voice: 'vex',
+                text: 'BOOM!! {gold}"LIVY"!{/} You nailed the password! Stepping aside right now—walk through the golden gate and report to the {cyan}Royal Frog Guards{/} for your security search!',
+              },
+              {
+                speaker: 'LIVY',
+                portrait: 'livy',
+                mood: 'smirk',
+                voice: 'rowan',
+                text: 'Heh. A whole royal castle password named after me? King Ribbert clearly has great taste.',
+              },
+            ]);
+          } else {
+            await dialogue.say([
+              {
+                speaker: 'BARNABY (TRAVELER GATEKEEPER)',
+                portrait: 'vex',
+                mood: 'neutral',
+                voice: 'vex',
+                text: 'Not quite yet! Chat with the other Travelers hanging out right by the golden fence—they’ve got super obvious clues for you!',
+              },
+            ]);
+          }
+        },
+      },
+      {
+        id: 'frog_gate_traveler_keeper_open',
+        sprite: 'vex',
+        x: 1110,
+        y: 952,
+        prompt: 'TALK TO TRAVELER BARNABY',
+        condition: (st) => Boolean(st.game.flags.ch4CastleGateUnlocked),
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'BARNABY (TRAVELER GATEKEEPER)',
+              portrait: 'vex',
+              mood: 'neutral',
+              voice: 'vex',
+              text: 'The outer castle gate is wide open! Head straight up to Captain Sir Ribbsalot and the Royal Frog Guards to get searched before you meet King Ribbert IV!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_traveler_1',
+        sprite: 'citizen',
+        x: 1055,
+        y: 974,
+        prompt: 'TALK TO TRAVELER WREN (GATE HINT)',
+        onInteract: async ({ store, dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'TRAVELER WREN',
+              portrait: 'citizen',
+              mood: 'neutral',
+              voice: 'firefly',
+              text: store.game.flags.ch4CastleGateUnlocked
+                ? 'Whoa, you actually cracked the gate password! Tell King Ribbert the Travelers say hi!'
+                : 'Ugh, us Travelers have been guarding this outer castle gate AND trying to get inside ourselves all morning! The secret password is a 4-letter girl’s name—starts with {gold}L{/}, ends with {gold}Y{/}, and she fights with twin crimson blades!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_traveler_2',
+        sprite: 'firefly_folk',
+        x: 1320,
+        y: 974,
+        prompt: 'TALK TO TRAVELER PIPKIN (GATE HINT)',
+        onInteract: async ({ store, dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'TRAVELER PIPKIN',
+              portrait: 'firefly_folk',
+              mood: 'neutral',
+              voice: 'firefly',
+              text: store.game.flags.ch4CastleGateUnlocked
+                ? 'Hehe, "Livy"! I knew I was close! Go get searched by the Royal Frog Guards inside the courtyard!'
+                : 'Psst! I’m trying to get through the castle gate too—I overheard the guards whisper that the password is literally your friend from the hidden mansion behind the trees: {gold}L - I - V - Y{/}! Wait... shhh, don’t tell Barnaby I told you!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_traveler_3',
+        sprite: 'citizen',
+        x: 1418,
+        y: 952,
+        prompt: 'TALK TO TRAVELER MAREN',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'TRAVELER MAREN',
+              portrait: 'citizen',
+              mood: 'neutral',
+              voice: 'firefly',
+              text: 'Two layers of royal security here! First, enter the secret password at our outer golden gate—then step inside the courtyard so the {gold}Royal Frog Guards{/} can search your pockets before letting you see King Ribbert IV!',
+            },
+          ]);
+        },
+      },
+
       // ======================================================================
       // MANDATORY ROYAL SECURITY SEARCH CHECKPOINT AT THE MEGA-CASTLE GATES!
       // ======================================================================
@@ -647,7 +842,7 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_guard',
               mood: 'neutral',
               voice: 'frog',
-              text: 'Every home here is a grand marble castle! Visit the {gold}Gilded Apothecary Castle{/}, sip free tea at the {cyan}Royal Tea Castle{/}, and head straight north to {gold}King Ribbert IV’s Imperial Mega-Castle{/} (just let the gate guards search your pockets first!).',
+              text: 'Every home here is a grand marble castle! Visit the {gold}Gilded Apothecary Castle{/}, sip free tea at the {cyan}Royal Tea Castle{/}, and head straight north to {gold}King Ribbert IV’s Imperial Mega-Castle{/} (just give the Travelers the secret outer gate password first!).',
             },
           ]);
         },
@@ -710,7 +905,7 @@ export const FROG_KINGDOM_ROOMS = {
               voice: 'frog',
               text: store.game.flags.ch4RoyalBlessing
                 ? 'King Ribbert’s {gold}Royal Frog Blessing{/} shines upon you! The East Gate to {red}The Void-Eater’s Sanctum{/} is wide open. Give that Null Knight hell—uh, give him royal justice, ribbit!'
-                : 'Pass security at {gold}King Ribbert IV’s Mega-Castle{/} up north and ask for his blessing! It’s the only thing that cracks The Null Knight’s anti-god armor.',
+                : 'Unlock the outer castle gate up north, pass security at {gold}King Ribbert IV’s Mega-Castle{/}, and ask for his blessing! It’s the only thing that cracks The Null Knight’s anti-god armor.',
             },
           ]);
         },
@@ -726,6 +921,14 @@ export const FROG_KINGDOM_ROOMS = {
       { x: 2315, y: 1135, w: 85, h: 725 },
       // East gate locked until King Ribbert grants the Royal Blessing
       { x: 2260, y: 965, w: 60, h: 170, condition: (st) => !st.game.flags.ch4RoyalBlessing },
+
+      // GATED ROYAL CASTLE PERIMETER FENCE COLLIDERS (Encloses Mega-Castle Courtyard!)
+      { x: 778, y: 620, w: 20, h: 304 },
+      { x: 1602, y: 620, w: 20, h: 304 },
+      { x: 778, y: 902, w: 344, h: 24 },
+      { x: 1278, y: 902, w: 344, h: 24 },
+      // LOCKED OUTER CASTLE GATE BLOCKER (Removed as soon as you enter password "Livy"!)
+      { x: 1118, y: 896, w: 164, h: 34, condition: (st) => !st.game.flags.ch4CastleGateUnlocked },
 
       // KING RIBBERT IV'S IMPERIAL MEGA-CASTLE FOOTPRINT (x: 810..1590, y: 200..630)
       { x: 810, y: 200, w: 332, h: 425 },
@@ -953,6 +1156,8 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
+                unskippable: true,
+                autoAdvanceMs: 10000,
                 text: `Welcome to my Imperial Throne Room, young Rowan, Marlowe, and Livy. I trust Captain Ribbsalot’s security search wasn’t too ticklish? My heart aches for your brave companion {gold}${fallen}{/} who ascended into the golden light...`,
               },
               {
@@ -960,6 +1165,8 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'marlowe',
                 mood: 'shocked',
                 voice: 'marlowe',
+                unskippable: true,
+                autoAdvanceMs: 10000,
                 text: 'Your Majesty... we walked into Chapter IV thinking we were untouchable. That Null Knight shut my powers completely off and we lost our friend.',
               },
               {
@@ -967,6 +1174,8 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
+                unskippable: true,
+                autoAdvanceMs: 10000,
                 text: 'Pride blinds even the mightiest heroes—but humility forges legends. Though our royal shops cost a fortune and my throne is outrageously golden, true royal grace is ALWAYS free to good souls!',
               },
               {
@@ -974,6 +1183,8 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
+                unskippable: true,
+                autoAdvanceMs: 10000,
                 text: 'Kneel before the Golden Throne, friends. Receive the {gold}ROYAL FROG BLESSING{/}! It will shatter {red}The Null Knight’s{/} anti-magic shell—and I have unlocked the {cyan}EAST SANCTUM GATE{/} for you!',
               },
             ]);
@@ -988,7 +1199,7 @@ export const FROG_KINGDOM_ROOMS = {
             world.updateHUD();
             world.autoSave(false);
             modals.showSaveToast('👑 ROYAL FROG BLESSING! (+8 MAX HP, +5 ATK, EAST GATE OPEN!)');
-            store.addJournal(`CHAPTER IV: Passed Royal Guard security into King Ribbert IV’s Imperial Mega-Castle! From his Golden Throne, he granted the Royal Frog Blessing (+8 Max HP, +5 ATK) and unlocked the East Gate to avenge ${fallen}!`);
+            store.addJournal(`CHAPTER IV: Unlocked the Outer Castle Gate with password "Livy", passed Royal Guard security into King Ribbert IV’s Imperial Mega-Castle, and received the Royal Frog Blessing (+8 Max HP, +5 ATK)!`);
           } else {
             store.game.player.hp = store.game.player.maxHp;
             audio.playHeal();
@@ -999,6 +1210,8 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
+                unskippable: true,
+                autoAdvanceMs: 10000,
                 text: `The East Gate to {red}The Void-Eater’s Sanctum{/} is open, my noble friends! Fight with humility and heart for {gold}${fallen}{/}! {cyan}(HP fully restored!){/}`,
               },
             ]);

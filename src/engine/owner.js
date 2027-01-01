@@ -322,7 +322,7 @@ export class OwnerAccountController {
         },
       },
       {
-        label: '👑 WARP: ROYAL FROG KINGDOM (MEGA-CASTLE & GUARDS)',
+        label: '👑 WARP: ROYAL FROG KINGDOM (OUTER GATE & CASTLES)',
         extraClass: 'active-toggle',
         onClick: () => {
           store.game.chapter = 4;
@@ -333,7 +333,7 @@ export class OwnerAccountController {
             store.game.flags.ch4FallenAlly = 'pip';
           }
           this.closePanel();
-          this.cb.warpToRoom('ch4_frog_kingdom', 1200, 745);
+          this.cb.warpToRoom('ch4_frog_kingdom', 1200, 1005);
         },
       },
       {
@@ -350,6 +350,7 @@ export class OwnerAccountController {
         onClick: () => {
           store.game.chapter = 4;
           store.markPreviousChapterBossesCleared(4);
+          store.game.flags.ch4CastleGateUnlocked = true;
           store.game.flags.ch4PalaceSearched = true;
           this.closePanel();
           this.cb.warpToRoom('frog_palace_hall', 560, 565);

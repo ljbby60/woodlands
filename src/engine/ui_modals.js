@@ -36,12 +36,94 @@ export class UIModals {
   isOpen() {
     const ownerPass = document.getElementById('owner-pass-modal');
     const ownerPanel = document.getElementById('owner-panel-modal');
+    const gatePass = document.getElementById('gate-pass-modal');
     return (
       !this.settingsModal.classList.contains('hidden') ||
       !this.savesModal.classList.contains('hidden') ||
       (ownerPass && !ownerPass.classList.contains('hidden')) ||
-      (ownerPanel && !ownerPanel.classList.contains('hidden'))
+      (ownerPanel && !ownerPanel.classList.contains('hidden')) ||
+      (gatePass && !gatePass.classList.contains('hidden'))
     );
+  }
+
+  /**
+   * Opens the sleek Royal Castle Gate Password prompt and resolves to true if matched, false if cancelled.
+   */
+  promptPassword({
+    title = '🏰 ROYAL CASTLE GATE',
+    hint = 'Enter the secret password.',
+    expected = 'LIVY',
+    errorText = 'WRONG PASSWORD — ASK THE TRAVELERS FOR A HINT!',
+  } = {}) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('gate-pass-modal');
+      const titleEl = document.getElementById('gate-pass-title');
+      const hintEl = document.getElementById('gate-pass-hint');
+      const inputEl = document.getElementById('gate-pass-input');
+      const errEl = document.getElementById('gate-pass-error');
+      const btnSubmit = document.getElementById('btn-gate-pass-submit');
+      const btnCancel = document.getElementById('btn-gate-pass-cancel');
+      const btnClose = document.getElementById('btn-close-gate-pass');
+      if (!modal || !inputEl) {
+        resolve(false);
+        return;
+      }
+
+      titleEl.textContent = title;
+      hintEl.textContent = hint;
+      errEl.textContent = errorText;
+      errEl.classList.add('hidden');
+      inputEl.value = '';
+      modal.classList.remove('hidden');
+
+      const cleanup = () => {
+        btnSubmit.removeEventListener('click', onSubmit);
+        btnCancel.removeEventListener('click', onCancel);
+        btnClose.removeEventListener('click', onCancel);
+        inputEl.removeEventListener('keydown', onKey);
+        inputEl.blur();
+        input.keys.clear();
+        input.justPressed.clear();
+        modal.classList.add('hidden');
+      };
+
+      const onCancel = () => {
+        audio.playUiCancel();
+        cleanup();
+        resolve(false);
+      };
+
+      const onSubmit = () => {
+        const val = (inputEl.value || '').trim().toUpperCase();
+        if (val === expected.trim().toUpperCase()) {
+          audio.playSaveChime();
+          cleanup();
+          resolve(true);
+        } else {
+          audio.playUiCancel();
+          errEl.classList.remove('hidden');
+          inputEl.select();
+        }
+      };
+
+      const onKey = (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onSubmit();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          onCancel();
+        }
+      };
+
+      btnSubmit.addEventListener('click', onSubmit);
+      btnCancel.addEventListener('click', onCancel);
+      btnClose.addEventListener('click', onCancel);
+      inputEl.addEventListener('keydown', onKey);
+
+      setTimeout(() => inputEl.focus(), 60);
+    });
   }
 
   _bindSettings() {

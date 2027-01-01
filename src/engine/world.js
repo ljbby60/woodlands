@@ -20,8 +20,8 @@ import {
   renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v9';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v9';
+} from './characters.js?v=20270101v10';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v10';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
@@ -172,6 +172,7 @@ export class WorldEngine {
     this.policeUnits = [];
     this.policeGraceTimer = 0;
     this.policeAmbushPending = false;
+    this.interactionPending = false;
 
     // HUD & Pause DOM
     this.hudEl = document.getElementById('world-hud');
@@ -262,6 +263,7 @@ export class WorldEngine {
   isBusy() {
     return (
       this.paused ||
+      this.interactionPending ||
       modals.isOpen() ||
       shop.isOpen() ||
       chapterGate.isOpen() ||
@@ -1149,35 +1151,45 @@ export class WorldEngine {
   }
 
   async _interactWith(obj) {
-    audio.playUiConfirm();
-    if (obj.isSave) {
-      store.game.player.hp = store.game.player.maxHp;
-      this.updateHUD();
-      audio.playSaveChime();
-      this.particles.spawnSparkBurst(obj.x, obj.y - 12, '#ffcf56', 24);
-      await dialogue.say([
-        {
-          text: obj.flavor || 'The brass lantern burns warm against the pitch-black roots. Your wounds feel lighter. {gold}(HP fully restored.){/}',
-        },
-      ]);
-      modals.openSaveSlots({
-        mode: 'save',
-        zoneName: this.currentRoom.name,
-      });
-      return;
+    if (this.interactionPending) return;
+    this.interactionPending = true;
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+      document.activeElement.blur();
     }
+    try {
+      audio.playUiConfirm();
+      if (obj.isSave) {
+        store.game.player.hp = store.game.player.maxHp;
+        this.updateHUD();
+        audio.playSaveChime();
+        this.particles.spawnSparkBurst(obj.x, obj.y - 12, '#ffcf56', 24);
+        await dialogue.say([
+          {
+            text: obj.flavor || 'The brass lantern burns warm against the pitch-black roots. Your wounds feel lighter. {gold}(HP fully restored.){/}',
+          },
+        ]);
+        modals.openSaveSlots({
+          mode: 'save',
+          zoneName: this.currentRoom.name,
+        });
+        return;
+      }
 
-    if (obj.onInteract) {
-      await obj.onInteract({
-        store,
-        dialogue,
-        world: this,
-        runCutscene: (name) => this.cutsceneRunner.run(this.cutscenes[name]),
-        startBattle: (enemyId, overrides) => this.onLaunchBattle(enemyId, overrides),
-        endChapter: (info) => this.onChapterEnd(info),
-        playCinematic: (cinematicId) => (this.onPlayCinematic ? this.onPlayCinematic(cinematicId) : Promise.resolve()),
-      });
-      this.updateHUD();
+      if (obj.onInteract) {
+        await obj.onInteract({
+          store,
+          dialogue,
+          world: this,
+          runCutscene: (name) => this.cutsceneRunner.run(this.cutscenes[name]),
+          startBattle: (enemyId, overrides) => this.onLaunchBattle(enemyId, overrides),
+          endChapter: (info) => this.onChapterEnd(info),
+          playCinematic: (cinematicId) => (this.onPlayCinematic ? this.onPlayCinematic(cinematicId) : Promise.resolve()),
+        });
+        this.updateHUD();
+      }
+    } finally {
+      this.interactionPending = false;
+      input.justPressed.clear();
     }
   }
 
@@ -1297,6 +1309,7 @@ export class WorldEngine {
       drawList.push({ y: m.y, fn: () => this._renderMushroomCluster(ctx, m) });
     }
     for (const prop of room.props || []) {
+      if (prop.condition && !prop.condition(store)) continue;
       drawList.push({ y: prop.y, fn: () => this._renderProp(ctx, prop) });
     }
     for (const sl of room.saveLanterns || []) {
@@ -2026,6 +2039,115 @@ export class WorldEngine {
       renderRoyalThrone(ctx, 0, 0, this.time);
     } else if (prop.kind === 'royal_pillar') {
       renderRoyalPillar(ctx, 0, 0, this.time);
+    } else if (prop.kind === 'royal_fence_h') {
+      // Ornate wrought-iron & solid-gold spiked castle perimeter fence (horizontal)
+      const w = prop.w || 340;
+      const half = Math.round(w * 0.5);
+      // Stone curb base
+      ctx.fillStyle = '#c8c0b2';
+      ctx.fillRect(-half, -10, w, 14);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(-half, -12, w, 4);
+      // Wrought-iron horizontal rails
+      ctx.fillStyle = '#181c2b';
+      ctx.fillRect(-half, -48, w, 6);
+      ctx.fillRect(-half, -24, w, 5);
+      // Vertical golden-tipped spear bars
+      for (let bx = -half + 10; bx <= half - 10; bx += 16) {
+        ctx.fillStyle = '#20263b';
+        ctx.fillRect(bx - 2, -56, 4, 46);
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(bx - 3, -62, 6, 7);
+      }
+      // Corner stone-and-gold fence posts
+      [-half, half - 16].forEach((px) => {
+        ctx.fillStyle = '#ded6c7';
+        ctx.fillRect(px, -64, 16, 68);
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(px - 2, -70, 20, 8);
+      });
+    } else if (prop.kind === 'royal_fence_v') {
+      // Ornate wrought-iron & solid-gold spiked castle perimeter fence (vertical side flank)
+      const h = prop.h || 290;
+      const top = -h;
+      ctx.fillStyle = '#c8c0b2';
+      ctx.fillRect(-8, top, 16, h + 6);
+      ctx.fillStyle = '#1c2236';
+      ctx.fillRect(-5, top - 16, 10, h + 14);
+      for (let py = top; py <= 0; py += 26) {
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(-7, py - 18, 14, 6);
+      }
+    } else if (prop.kind === 'royal_outer_gate') {
+      // GRAND ROYAL CASTLE OUTER PASSWORD GATE (Closed with glowing golden padlock OR swung open!)
+      const isOpen = Boolean(prop.isOpen);
+      const flick = 0.88 + 0.12 * Math.sin(this.time * 4.2);
+      // Twin massive stone-and-gold gatehouse pillars
+      [-82, 54].forEach((px) => {
+        ctx.fillStyle = '#dcd4c5';
+        ctx.fillRect(px, -96, 28, 102);
+        ctx.strokeStyle = '#121521';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px, -96, 28, 102);
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(px - 4, -104, 36, 10);
+        // Glowing golden gate lantern orb atop each pillar
+        ctx.shadowColor = '#ffcf56';
+        ctx.shadowBlur = 16 * flick;
+        ctx.beginPath();
+        ctx.arc(px + 14, -112, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+      // Overhead royal golden arch spanning the outer gate
+      ctx.strokeStyle = '#ffcf56';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(0, -88, 68, Math.PI, 0);
+      ctx.stroke();
+      ctx.strokeStyle = '#181c2b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -88, 73, Math.PI, 0);
+      ctx.stroke();
+
+      if (!isOpen) {
+        // CLOSED & LOCKED IRON-AND-GOLD DOUBLE GATE BARS!
+        ctx.fillStyle = '#171c2c';
+        ctx.fillRect(-54, -76, 108, 76);
+        for (let bx = -46; bx <= 46; bx += 14) {
+          ctx.fillStyle = '#2d354f';
+          ctx.fillRect(bx - 2, -82, 5, 82);
+          ctx.fillStyle = '#ffcf56';
+          ctx.fillRect(bx - 3, -88, 7, 7);
+        }
+        // Horizontal gold crossbars
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(-54, -56, 108, 6);
+        ctx.fillRect(-54, -22, 108, 6);
+        // Giant glowing golden padlock emblem in center!
+        ctx.save();
+        ctx.fillStyle = '#ffcf56';
+        ctx.shadowColor = '#ffcf56';
+        ctx.shadowBlur = 18 * flick;
+        ctx.fillRect(-14, -48, 28, 24);
+        ctx.strokeStyle = '#ffcf56';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, -48, 10, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#121521';
+        ctx.fillRect(-3, -40, 6, 9);
+        ctx.restore();
+      } else {
+        // SWUNG WIDE OPEN — golden gate leaves folded neatly against pillars!
+        ctx.fillStyle = '#232a40';
+        ctx.fillRect(-56, -78, 14, 78);
+        ctx.fillRect(42, -78, 14, 78);
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(-56, -54, 14, 5);
+        ctx.fillRect(42, -54, 14, 5);
+      }
     } else if (prop.kind === 'grandfather_clock') {
       ctx.fillStyle = '#3b2416';
       ctx.strokeStyle = '#0a0706';

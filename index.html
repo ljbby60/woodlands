@@ -15,7 +15,7 @@
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json?v=20270101v9" />
+  <link rel="manifest" href="./manifest.json?v=20270101v10" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270101v9" />
+  <link rel="stylesheet" href="./styles.css?v=20270101v10" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
@@ -302,6 +302,32 @@
       </div>
     </section>
 
+    <!-- ROYAL CASTLE GATE PASSWORD MODAL -->
+    <section id="gate-pass-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Castle Gate Password">
+      <div class="rpg-panel owner-pass-panel">
+        <header class="panel-header">
+          <h2 id="gate-pass-title">🏰 ROYAL CASTLE GATE</h2>
+          <button class="icon-close-btn" id="btn-close-gate-pass" aria-label="Close">✕</button>
+        </header>
+        <div class="owner-pass-body">
+          <p class="owner-pass-hint" id="gate-pass-hint">Speak the secret password to open the Royal Castle Outer Gate.</p>
+          <input
+            type="text"
+            id="gate-pass-input"
+            class="owner-pass-input"
+            placeholder="TYPE PASSWORD..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p id="gate-pass-error" class="owner-pass-error hidden">WRONG PASSWORD — ASK THE TRAVELERS FOR A HINT!</p>
+        </div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn" id="btn-gate-pass-cancel">CANCEL</button>
+          <button class="rpg-pill-btn primary" id="btn-gate-pass-submit">OPEN GATE</button>
+        </footer>
+      </div>
+    </section>
+
     <!-- OWNER ACCOUNT / QA CONTROL PANEL MODAL -->
     <section id="owner-panel-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Owner Account Panel">
       <div class="rpg-panel owner-console-panel">
@@ -438,6 +464,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js?v=20270101v9"></script>
+  <script type="module" src="./src/main.js?v=20270101v10"></script>
 </body>
 </html>

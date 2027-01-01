@@ -100,6 +100,7 @@ export function createFreshGameState() {
       ch4TragedySeen: false,
       ch4SavedAlly: null,       // 'troll' | 'pip'
       ch4FallenAlly: null,      // 'pip' | 'troll'
+      ch4CastleGateUnlocked: false, // Outer Castle Gate password ("Livy") before the Royal Guards
       ch4PalaceSearched: false, // Mandatory Royal Guard security search outside Frog King's Mega-Castle
       ch4RoyalBlessing: false,
       ch4NullKnightDefeated: false,

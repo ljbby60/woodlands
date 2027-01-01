@@ -5,7 +5,7 @@
 import { audio } from './audio.js';
 import { input } from './input.js';
 import { store, TEXT_SPEED_CPS } from './state.js';
-import { renderDetailedPortrait } from './characters.js?v=20270101v9';
+import { renderDetailedPortrait } from './characters.js?v=20270101v10';
 import { filterText } from './content_filter.js';
 
 // Parses markup like: "What the {red}{shake}fuck{/} is that {cyan}lantern{/}?"
@@ -63,17 +63,19 @@ class DialogueManager {
     this.charAccumulator = 0;
     this.pauseTimer = 0;
     this.finishedTyping = false;
+    this.autoAdvanceRemainingMs = 0;
     this.talkingPulse = 0;
     this.animTime = 0;
     this.selectedChoice = 0;
     this.resolveCurrent = null;
     this.choiceResult = null;
 
-    // Direct tap anywhere on dialogue overlay speeds up or advances
+    // Direct tap anywhere on dialogue overlay speeds up or advances (blocked if unskippable!)
     this.layerEl.addEventListener('pointerdown', (e) => {
       if (!this.active) return;
       if (e.target.closest('.dialogue-choice-btn')) return;
       e.preventDefault();
+      if (this.currentLine?.unskippable) return;
       this.handleAdvanceInput();
     });
   }
@@ -84,7 +86,7 @@ class DialogueManager {
 
   /**
    * Plays an array of dialogue lines sequentially.
-   * Each line: { speaker, portrait, mood, voice, text, choices?: [{label, value, onSelect?}] }
+   * Each line: { speaker, portrait, mood, voice, text, unskippable?, autoAdvanceMs?, choices?: [{label, value, onSelect?}] }
    * Returns the selected choice value of the last line that had choices (if any).
    */
   say(lines) {
@@ -103,6 +105,10 @@ class DialogueManager {
     if (this.queue.length === 0) {
       this.active = false;
       this.currentLine = null;
+      this.autoAdvanceRemainingMs = 0;
+      this.advanceEl.classList.remove('unskippable-badge');
+      this.advanceEl.textContent = '▼';
+      this.advanceEl.style.fontSize = '';
       this.layerEl.classList.add('hidden');
       const res = this.resolveCurrent;
       this.resolveCurrent = null;
@@ -116,6 +122,7 @@ class DialogueManager {
     this.charAccumulator = 0;
     this.pauseTimer = 0;
     this.finishedTyping = false;
+    this.autoAdvanceRemainingMs = 0;
     this.selectedChoice = 0;
 
     // Speaker & Portrait setup
@@ -131,11 +138,20 @@ class DialogueManager {
     this.portraitWrap.classList.toggle('no-portrait', !hasPortrait);
     this.choicesEl.classList.add('hidden');
     this.choicesEl.innerHTML = '';
-    this.advanceEl.style.display = 'none';
     this.textEl.innerHTML = '';
 
-    if (store.settings.textSpeed === 'instant') {
-      this._revealAll();
+    if (this.currentLine.unskippable) {
+      this.advanceEl.classList.add('unskippable-badge');
+      this.advanceEl.style.display = 'block';
+      this.advanceEl.textContent = '👑 ROYAL DECREE — UNSKIPPABLE';
+    } else {
+      this.advanceEl.classList.remove('unskippable-badge');
+      this.advanceEl.style.display = 'none';
+      this.advanceEl.style.fontSize = '';
+      this.advanceEl.textContent = '▼';
+      if (store.settings.textSpeed === 'instant') {
+        this._revealAll();
+      }
     }
   }
 
@@ -149,6 +165,7 @@ class DialogueManager {
   _showPostTypingControls() {
     const choices = this.currentLine?.choices;
     if (choices && choices.length > 0) {
+      this.advanceEl.classList.remove('unskippable-badge');
       this.advanceEl.style.display = 'none';
       this.choicesEl.innerHTML = '';
       choices.forEach((ch, idx) => {
@@ -165,7 +182,16 @@ class DialogueManager {
         this.choicesEl.appendChild(btn);
       });
       this.choicesEl.classList.remove('hidden');
+    } else if (this.currentLine?.unskippable) {
+      this.autoAdvanceRemainingMs = this.currentLine.autoAdvanceMs || 10000;
+      const secs = Math.max(1, Math.ceil(this.autoAdvanceRemainingMs / 1000));
+      this.advanceEl.classList.add('unskippable-badge');
+      this.advanceEl.style.display = 'block';
+      this.advanceEl.textContent = `👑 AUTO-NEXT IN ${secs}s`;
     } else {
+      this.advanceEl.classList.remove('unskippable-badge');
+      this.advanceEl.style.fontSize = '';
+      this.advanceEl.textContent = '▼';
       this.advanceEl.style.display = 'block';
     }
   }
@@ -186,6 +212,8 @@ class DialogueManager {
 
   handleAdvanceInput() {
     if (!this.active || !this.currentLine) return;
+    // Unskippable dialogue (such as King Ribbert IV's throne speech) ignores manual skipping!
+    if (this.currentLine.unskippable) return;
     if (!this.finishedTyping) {
       this._revealAll();
       return;
@@ -204,7 +232,11 @@ class DialogueManager {
     this.talkingPulse = Math.max(0, this.talkingPulse - dt * 8);
 
     // Keyboard & Touch A/B handling
-    if (this.finishedTyping && this.currentLine.choices?.length) {
+    if (this.currentLine.unskippable) {
+      // Drain confirm/cancel inputs so mashing keys or tapping A/B does NOT skip or queue inputs!
+      input.consumeConfirm();
+      input.consumeCancel();
+    } else if (this.finishedTyping && this.currentLine.choices?.length) {
       const len = this.currentLine.choices.length;
       if (input.consumeLeft() || input.consumeUp()) {
         this.selectedChoice = (this.selectedChoice + len - 1) % len;
@@ -230,7 +262,10 @@ class DialogueManager {
       if (this.pauseTimer > 0) {
         this.pauseTimer -= dt * 1000;
       } else {
-        const cps = TEXT_SPEED_CPS[store.settings.textSpeed] || 48;
+        // Keep unskippable royal speech at a steady readable pace even if text speed is "instant"
+        const cps = this.currentLine.unskippable
+          ? 42
+          : (TEXT_SPEED_CPS[store.settings.textSpeed] || 48);
         this.charAccumulator += dt * cps;
         let advanced = false;
 
@@ -263,6 +298,18 @@ class DialogueManager {
           this.finishedTyping = true;
           this._showPostTypingControls();
         }
+      }
+    } else if (this.currentLine.unskippable && this.autoAdvanceRemainingMs > 0) {
+      // Auto-advance countdown (e.g., 10 seconds per line for King Ribbert IV!)
+      this.autoAdvanceRemainingMs -= dt * 1000;
+      if (this.autoAdvanceRemainingMs <= 0) {
+        this.autoAdvanceRemainingMs = 0;
+        audio.playUiMove();
+        this._nextLine();
+        return;
+      } else {
+        const secs = Math.max(1, Math.ceil(this.autoAdvanceRemainingMs / 1000));
+        this.advanceEl.textContent = `👑 AUTO-NEXT IN ${secs}s`;
       }
     }
 
