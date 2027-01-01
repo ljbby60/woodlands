@@ -5,7 +5,8 @@
 import { audio } from './audio.js';
 import { input } from './input.js';
 import { store, TEXT_SPEED_CPS } from './state.js';
-import { renderDetailedPortrait } from './characters.js?v=20270101v7';
+import { renderDetailedPortrait } from './characters.js?v=20270101v8';
+import { filterText } from './content_filter.js';
 
 // Parses markup like: "What the {red}{shake}fuck{/} is that {cyan}lantern{/}?"
 function parseRichTokens(text) {
@@ -110,7 +111,7 @@ class DialogueManager {
     }
 
     this.currentLine = this.queue.shift();
-    this.tokens = parseRichTokens(this.currentLine.text || '');
+    this.tokens = parseRichTokens(filterText(this.currentLine.text || ''));
     this.visibleCount = 0;
     this.charAccumulator = 0;
     this.pauseTimer = 0;
@@ -119,7 +120,7 @@ class DialogueManager {
 
     // Speaker & Portrait setup
     if (this.currentLine.speaker) {
-      this.speakerEl.textContent = this.currentLine.speaker;
+      this.speakerEl.textContent = filterText(this.currentLine.speaker);
       this.speakerEl.style.display = 'block';
     } else {
       this.speakerEl.textContent = '';
@@ -153,7 +154,7 @@ class DialogueManager {
       choices.forEach((ch, idx) => {
         const btn = document.createElement('button');
         btn.className = `dialogue-choice-btn${idx === 0 ? ' selected' : ''}`;
-        btn.innerHTML = `<span>◆</span><span>${ch.label}</span>`;
+        btn.innerHTML = `<span>◆</span><span>${filterText(ch.label)}</span>`;
         btn.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
         });

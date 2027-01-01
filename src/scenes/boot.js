@@ -7,6 +7,7 @@
 
 import { audio } from '../engine/audio.js';
 import { input } from '../engine/input.js';
+import { isKidsMode } from '../engine/content_filter.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -225,13 +226,14 @@ export class BootScene {
     ctx.fillStyle = 'rgba(230, 25, 56, 0.85)';
     ctx.fillRect(w * 0.5 - barW * 0.5, topY - 22, barW, 2);
 
+    const kids = isKidsMode();
     // Primary warning line
     ctx.font = `700 ${headlineSize}px "Cinzel", Georgia, serif`;
     ctx.fillStyle = '#f5f6fa';
-    ctx.shadowColor = 'rgba(230, 25, 56, 0.35)';
+    ctx.shadowColor = kids ? 'rgba(99, 230, 168, 0.4)' : 'rgba(230, 25, 56, 0.35)';
     ctx.shadowBlur = 18;
     let nextY = drawWrapped(
-      'THE FOLLOWING IS NOT SUITABLE FOR CHILDREN.',
+      kids ? 'KIDS VERSION (CLEAN DIALOGUE) ACTIVE.' : 'THE FOLLOWING IS NOT SUITABLE FOR CHILDREN.',
       topY + headlineSize * 0.55,
       maxTextW,
       headlineSize * 1.25
@@ -242,7 +244,9 @@ export class BootScene {
     ctx.font = `500 ${subSize}px "Space Grotesk", sans-serif`;
     ctx.fillStyle = 'rgba(205, 212, 226, 0.86)';
     nextY = drawWrapped(
-      'Contains blood, mature themes, substance humor, and strong language.',
+      kids
+        ? 'Clean family-friendly dialogue enabled. Switch versions anytime on the Title Screen or Settings without losing save progress.'
+        : 'Contains blood, mature themes, substance humor, and strong language.',
       nextY + Math.max(12, subSize * 0.7),
       maxTextW,
       subSize * 1.4

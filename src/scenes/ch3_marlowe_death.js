@@ -9,11 +9,12 @@
 // ============================================================================
 
 import { audio } from '../engine/audio.js';
+import { filterText } from '../engine/content_filter.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
   renderStreetLamp,
-} from '../engine/characters.js?v=20270101v7';
+} from '../engine/characters.js?v=20270101v8';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -538,7 +539,7 @@ export class Chapter3MarloweDeathScene {
       ctx.fillStyle = capColor;
       ctx.shadowColor = 'rgba(0,0,0,0.9)';
       ctx.shadowBlur = 10;
-      ctx.fillText(caption, w * 0.5, h - barH * 0.5);
+      ctx.fillText(filterText(caption), w * 0.5, h - barH * 0.5);
       ctx.shadowBlur = 0;
     }
 

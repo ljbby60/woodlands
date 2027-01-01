@@ -17,8 +17,9 @@ import {
   renderOldTimeyHouse,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v7';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v7';
+} from './characters.js?v=20270101v8';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v8';
+import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
 shrineArchImg.src = './assets/logo.png';
@@ -899,7 +900,7 @@ export class WorldEngine {
         x: fx,
         y: fy - 54,
         speaker: speaker.name.toUpperCase(),
-        text: line,
+        text: filterText(line),
         timer: 3.8,
       };
       // Also fire a quick crisp dialogue line if dialogue isn't already open

@@ -287,6 +287,83 @@ export class OwnerAccountController {
       },
     ]);
 
+    // 2B. CHAPTER IV — THE FALLEN & THE ROYAL FROG KINGDOM
+    addSection('CHAPTER IV — THE FALLEN & ROYAL FROG KINGDOM', [
+      {
+        label: '★ START CHAPTER IV (ASHEN THRESHOLD TRAGEDY)',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.startChapter4) this.cb.startChapter4();
+        },
+      },
+      {
+        label: '★ PLAY: CH IV TRAGEDY (POWERS FAIL + GOD’S LIGHT)',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch4_tragedy');
+        },
+      },
+      {
+        label: '★ PLAY: PIP ASCENDS TO HEAVEN',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch4_ascension_pip');
+        },
+      },
+      {
+        label: '★ PLAY: GRUMBLEGUT ASCENDS TO HEAVEN',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch4_ascension_troll');
+        },
+      },
+      {
+        label: '👑 WARP: ROYAL FROG KINGDOM (MAIN PLAZA)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          store.game.chapter = 4;
+          store.markPreviousChapterBossesCleared(4);
+          store.game.flags.ch4TragedySeen = true;
+          if (!store.game.flags.ch4SavedAlly) {
+            store.game.flags.ch4SavedAlly = 'troll';
+            store.game.flags.ch4FallenAlly = 'pip';
+          }
+          this.closePanel();
+          this.cb.warpToRoom('ch4_frog_kingdom', 1050, 1280);
+        },
+      },
+      {
+        label: '🧪 WARP: GILDED APOTHECARY (9,999 G POTION)',
+        onClick: () => {
+          store.game.chapter = 4;
+          store.markPreviousChapterBossesCleared(4);
+          this.closePanel();
+          this.cb.warpToRoom('frog_royal_apothecary', 380, 380);
+        },
+      },
+      {
+        label: '👑 WARP: KING RIBBERT’S PALACE (BLESSING)',
+        onClick: () => {
+          store.game.chapter = 4;
+          store.markPreviousChapterBossesCleared(4);
+          this.closePanel();
+          this.cb.warpToRoom('frog_palace_hall', 460, 420);
+        },
+      },
+      {
+        label: '⚔ FIGHT: THE NULL KNIGHT (CH IV BOSS)',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          this.closePanel();
+          this.cb.launchBoss('null_knight');
+        },
+      },
+    ]);
+
     // 3. WARP TO CHAPTER I ZONES
     addSection('WARP TO CHAPTER I ZONES', [
       { label: '1. Pitch-Black Thicket', onClick: () => { this.closePanel(); this.cb.warpToRoom('thicket_awakening', 440, 420); } },

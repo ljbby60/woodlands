@@ -7,18 +7,20 @@ import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v7';
-import { BattleEngine } from './engine/battle.js?v=20270101v7';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v7';
-import { BootScene } from './scenes/boot.js?v=20270101v7';
-import { TitleScene } from './scenes/title.js?v=20270101v7';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v7';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v7';
-import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v7';
-import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v7';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v7';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v7';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v7';
+import { WorldEngine } from './engine/world.js?v=20270101v8';
+import { BattleEngine } from './engine/battle.js?v=20270101v8';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v8';
+import { BootScene } from './scenes/boot.js?v=20270101v8';
+import { TitleScene } from './scenes/title.js?v=20270101v8';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v8';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v8';
+import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v8';
+import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v8';
+import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v8';
+import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v8';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v8';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v8';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v8';
 
 class WoodlandsGame {
   constructor() {
@@ -70,6 +72,7 @@ class WoodlandsGame {
       onLoadGame: () => this.startLoadedGame(),
       onStartChapter2: () => this.startChapter2(),
       onStartChapter3: () => this.startChapter3(),
+      onStartChapter4: () => this.startChapter4(),
       onOpenOwner: () => {
         if (store.owner.unlocked) this.owner.openPanel();
         else this.owner.openPasscodeModal();
@@ -84,6 +87,7 @@ class WoodlandsGame {
       replayIntro: () => this.ownerReplayIntro(),
       startChapter2: () => this.startChapter2(),
       startChapter3: () => this.startChapter3(),
+      startChapter4: () => this.startChapter4(),
       playCinematic: (cinematicId) => this.ownerPlayCinematic(cinematicId),
       onOwnerUnlocked: () => {
         if (this.title) this.title._refreshLoadButton();
@@ -279,6 +283,10 @@ class WoodlandsGame {
     } else if (enemyId === 'root_queen') {
       f.rootQueenDefeated = true;
       f.chapter3Complete = true;
+      store.unlockChapter(4);
+    } else if (enemyId === 'null_knight') {
+      f.ch4NullKnightDefeated = true;
+      f.chapter4Complete = true;
     }
   }
 
@@ -318,13 +326,19 @@ class WoodlandsGame {
         this.showChapterEnd({
           chapter: 2,
           title: 'END OF CHAPTER II — FIREFLY CITY',
-          body: 'You defeated The Gilded Mayor at the Lantern Spire! Chapter III (Livy & The Rift) is now UNLOCKED!',
+          body: 'You defeated The Gilded Mayor at the Lantern Spire! Chapter III (Livy & The Citadel) is now UNLOCKED!',
         });
       } else if (enemyId === 'root_queen') {
         this.showChapterEnd({
           chapter: 3,
           title: 'END OF CHAPTER III — THE EMERALD RIFT',
-          body: 'You defeated The Root Queen and saved Firefly City from the Emerald Rift!',
+          body: 'You defeated The Root Queen and saved Firefly City! Chapter IV (The Fallen & The Royal Frog Kingdom) is now UNLOCKED!',
+        });
+      } else if (enemyId === 'null_knight') {
+        this.showChapterEnd({
+          chapter: 4,
+          title: 'END OF CHAPTER IV — FOR THE FALLEN',
+          body: 'Humbled by loss and blessed by King Ribbert IV, you defeated The Null Knight and honored your fallen friend!',
         });
       }
     }
@@ -390,6 +404,12 @@ class WoodlandsGame {
         this.activeCinematic = new Chapter3MarloweDeathScene(onDone);
       } else if (cinematicId === 'ch3_marlowe_flashback') {
         this.activeCinematic = new Chapter3MarloweFlashbackScene(onDone);
+      } else if (cinematicId === 'ch4_tragedy') {
+        this.activeCinematic = new Chapter4TragedyScene(onDone);
+      } else if (cinematicId === 'ch4_ascension_pip') {
+        this.activeCinematic = new Chapter4AscensionScene('pip', onDone);
+      } else if (cinematicId === 'ch4_ascension_troll') {
+        this.activeCinematic = new Chapter4AscensionScene('troll', onDone);
       } else {
         onDone();
         return;
@@ -487,13 +507,58 @@ class WoodlandsGame {
     });
   }
 
+  startChapter4() {
+    this._fadeTransition(() => {
+      this.title.exit();
+      this.world.hideWorldUI();
+      this.endOverlay.classList.add('hidden');
+      input.setGameplayContext(false);
+
+      // Prepare Chapter 4 state cleanly: ALL Ch 1-3 bosses cleared + full cocky squad (Pip, Livy, Grumblegut) ready!
+      store.game.chapter = 4;
+      store.markPreviousChapterBossesCleared(4);
+      store.game.flags.ch4TragedySeen = false;
+      store.game.flags.ch4SavedAlly = null;
+      store.game.flags.ch4FallenAlly = null;
+      if (!store.hasFriend('ff_pip')) {
+        store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 10, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
+      }
+      if (!store.hasFriend('ff_livy')) {
+        store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 15, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
+      }
+      if (!store.hasFriend('ff_troll')) {
+        store.addFriend({ id: 'ff_troll', name: 'Grumblegut', sprite: 'bridge_troll', portrait: 'bridge_troll', voice: 'troll', atk: 20, moveName: 'Titan Timber Smash', color: '#63e6a8' });
+      }
+      if ((store.game.player.gold || 0) < 120) {
+        store.game.player.gold = 120;
+      }
+
+      this.mode = 'world';
+      this.world.enterWorld('ch4_ashen_gate', 520, 610, true);
+      setTimeout(() => {
+        dialogue.say([
+          {
+            speaker: 'LIVY',
+            portrait: 'livy',
+            mood: 'smirk',
+            voice: 'rowan',
+            text: 'Chapter IV! We crushed the Root Queen and we’ve got an immortal god-guider plus a Bridge Troll! Walk straight up to that dark knight ahead—this’ll take ten seconds!',
+          },
+        ]);
+      }, 240);
+    });
+  }
+
   showChapterEnd({ chapter = 1, title, body }) {
     input.setGameplayContext(false);
     if (chapter === 1) store.unlockChapter(2);
     if (chapter === 2) store.unlockChapter(3);
+    if (chapter === 3) store.unlockChapter(4);
 
     const kickerLabel =
-      chapter === 3
+      chapter === 4
+        ? 'CHAPTER IV COMPLETE'
+        : chapter === 3
         ? 'CHAPTER III COMPLETE'
         : chapter === 2
         ? 'CHAPTER II COMPLETE'
@@ -525,6 +590,16 @@ class WoodlandsGame {
         this.startChapter3();
       });
       actions.append(ch3Btn);
+    } else if (chapter === 3) {
+      const ch4Btn = document.createElement('button');
+      ch4Btn.className = 'rpg-pill-btn primary';
+      ch4Btn.textContent = '▶ BEGIN CHAPTER IV: THE FALLEN & FROG KINGDOM';
+      ch4Btn.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        this.startChapter4();
+      });
+      actions.append(ch4Btn);
     }
 
     const keepBtn = document.createElement('button');

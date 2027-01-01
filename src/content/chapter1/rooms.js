@@ -2,7 +2,8 @@
 // WOODLANDS — Chapter 1 Interconnected World Maps (incl. Firefly City!)
 // ============================================================================
 
-import { FIREFLY_ROOMS } from './firefly_city.js?v=20270101v7';
+import { FIREFLY_ROOMS } from './firefly_city.js?v=20270101v8';
+import { FROG_KINGDOM_ROOMS } from './frog_kingdom.js?v=20270101v8';
 
 export const ROOMS = {
   // ==========================================================================
@@ -855,4 +856,5 @@ export const ROOMS = {
   },
 
   ...FIREFLY_ROOMS,
+  ...FROG_KINGDOM_ROOMS,
 };

@@ -9,11 +9,12 @@ import { modals } from '../engine/ui_modals.js';
 import { chapterGate } from '../engine/chapter_gate.js';
 
 export class TitleScene {
-  constructor({ onNewGame, onLoadGame, onStartChapter2, onStartChapter3, onOpenOwner }) {
+  constructor({ onNewGame, onLoadGame, onStartChapter2, onStartChapter3, onStartChapter4, onOpenOwner }) {
     this.onNewGame = onNewGame;
     this.onLoadGame = onLoadGame;
     this.onStartChapter2 = onStartChapter2;
     this.onStartChapter3 = onStartChapter3;
+    this.onStartChapter4 = onStartChapter4;
     this.onOpenOwner = onOpenOwner;
 
     this.overlay = document.getElementById('title-overlay');
@@ -24,8 +25,10 @@ export class TitleScene {
     this.btnContinueSub = document.getElementById('btn-continue-sub');
     this.btnCh2Sub = document.getElementById('btn-ch2-sub');
     this.btnCh3Sub = document.getElementById('btn-ch3-sub');
+    this.btnCh4Sub = document.getElementById('btn-ch4-sub');
     this.btnLoad = document.getElementById('btn-load-game');
     this.btnLoadSub = document.getElementById('btn-load-sub');
+    this.versionPicker = document.getElementById('title-version-picker');
     this.allButtons = Array.from(this.menuEl.querySelectorAll('.rpg-menu-btn'));
     this.buttons = [...this.allButtons];
 
@@ -55,8 +58,38 @@ export class TitleScene {
     }
 
     this._bindMenuEvents();
+    this._bindVersionPicker();
     window.addEventListener('resize', () => this.fitStage());
     window.addEventListener('orientationchange', () => setTimeout(() => this.fitStage(), 120));
+    window.addEventListener('woodlands-content-mode-changed', () => this._syncVersionPicker());
+  }
+
+  _bindVersionPicker() {
+    if (!this.versionPicker) return;
+    this.versionPicker.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-mode]');
+      if (!btn) return;
+      e.stopPropagation();
+      const mode = btn.dataset.mode === 'kids' ? 'kids' : 'adult';
+      store.settings.contentMode = mode;
+      store.saveSettings();
+      this._syncVersionPicker();
+      audio.playUiConfirm();
+      modals.showSaveToast(
+        mode === 'kids'
+          ? '🌟 KIDS VERSION (CLEAN DIALOGUE) — SAVE PROGRESS KEPT'
+          : '🔞 ADULT VERSION (UNCENSORED) — SAVE PROGRESS KEPT'
+      );
+    });
+    this._syncVersionPicker();
+  }
+
+  _syncVersionPicker() {
+    if (!this.versionPicker) return;
+    const mode = store.settings.contentMode === 'kids' ? 'kids' : 'adult';
+    this.versionPicker.querySelectorAll('button[data-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
   }
 
   fitStage() {
@@ -105,6 +138,7 @@ export class TitleScene {
     this.selectedIndex = 0;
 
     input.setGameplayContext(false);
+    this._syncVersionPicker();
     this._refreshLoadButton();
     this._syncSelection();
 
@@ -148,6 +182,10 @@ export class TitleScene {
     if (this.btnCh3Sub) {
       const ch3Ok = store.isChapterUnlocked(3);
       this.btnCh3Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch3Ok ? 'UNLOCKED' : '🔒 LOCKED';
+    }
+    if (this.btnCh4Sub) {
+      const ch4Ok = store.isChapterUnlocked(4);
+      this.btnCh4Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch4Ok ? 'UNLOCKED' : '🔒 LOCKED';
     }
 
     this.buttons = this.allButtons.filter((b) => !b.classList.contains('hidden'));
@@ -198,6 +236,19 @@ export class TitleScene {
           this._refreshLoadButton();
           this.exit();
           if (this.onStartChapter3) this.onStartChapter3();
+        });
+      }
+    } else if (action === 'chapter4') {
+      if (store.isChapterUnlocked(4)) {
+        audio.playUiConfirm();
+        this.exit();
+        if (this.onStartChapter4) this.onStartChapter4();
+      } else {
+        audio.playUiCancel();
+        chapterGate.openForChapter(4, () => {
+          this._refreshLoadButton();
+          this.exit();
+          if (this.onStartChapter4) this.onStartChapter4();
         });
       }
     } else if (action === 'load-game') {

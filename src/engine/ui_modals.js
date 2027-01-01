@@ -63,8 +63,32 @@ export class UIModals {
       this.touchModeWrap.querySelectorAll('button').forEach((b) => {
         b.classList.toggle('active', b.dataset.val === s.touchMode);
       });
+      const contentWrap = document.getElementById('set-content-mode');
+      if (contentWrap) {
+        contentWrap.querySelectorAll('button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === (s.contentMode || 'adult'));
+        });
+      }
     };
     this._syncSettingsUI = syncUI;
+
+    const contentWrap = document.getElementById('set-content-mode');
+    if (contentWrap) {
+      contentWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-val]');
+        if (!btn) return;
+        store.settings.contentMode = btn.dataset.val;
+        store.saveSettings();
+        syncUI();
+        audio.playUiConfirm();
+        this.showSaveToast(
+          btn.dataset.val === 'kids'
+            ? '🌟 KIDS VERSION (CLEAN DIALOGUE) — PROGRESS KEPT'
+            : '🔞 ADULT VERSION (UNCENSORED) — PROGRESS KEPT'
+        );
+        window.dispatchEvent(new CustomEvent('woodlands-content-mode-changed'));
+      });
+    }
 
     this.musicSlider.addEventListener('input', () => {
       store.settings.musicVolume = Number(this.musicSlider.value) / 100;

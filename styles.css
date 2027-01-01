@@ -523,6 +523,52 @@ body {
   text-transform: uppercase;
 }
 
+.version-picker {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px;
+  background: rgba(10, 14, 24, 0.88);
+  border: 1px solid rgba(44, 244, 255, 0.35);
+  border-radius: 999px;
+}
+
+.version-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(215, 224, 240, 0.74);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.3vmin, 0.74rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.version-btn.active[data-mode="adult"] {
+  background: rgba(230, 25, 56, 0.24);
+  border-color: rgba(255, 64, 96, 0.85);
+  color: #ff99ac;
+  box-shadow: 0 0 12px rgba(255, 36, 66, 0.32);
+}
+
+.version-btn.active[data-mode="kids"] {
+  background: rgba(99, 230, 168, 0.22);
+  border-color: rgba(99, 230, 168, 0.88);
+  color: #8cf5c4;
+  box-shadow: 0 0 12px rgba(99, 230, 168, 0.32);
+}
+
+.version-picker-note {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.6rem, 1.15vmin, 0.72rem);
+  color: rgba(185, 200, 220, 0.64);
+}
+
 .title-menu {
   display: flex;
   flex-direction: column;

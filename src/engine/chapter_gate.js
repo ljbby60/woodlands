@@ -64,6 +64,33 @@ const CHAPTER_QUIZZES = {
       },
     ],
   },
+  4: {
+    title: 'CHAPTER IV UNLOCK TEST',
+    intro:
+      'Chapter IV (The Fallen & The Royal Frog Kingdom) is LOCKED! Beat Chapter III to unlock it—OR if you lost your save data, prove what happened in Chapter III (answer at least 3 of 4 correctly):',
+    questions: [
+      {
+        q: '1. Who lives in a hidden mansion behind the north-east trees of Firefly City and joins your crew in Chapter III?',
+        options: ['Livy', 'Granny Wick', 'Hollis', 'Vex'],
+        correct: 0,
+      },
+      {
+        q: '2. Which insanely strong ally do you backtrack to the Rickety Toll Bridge to befriend in Chapter III?',
+        options: ['Officer Spark', 'Grumblegut the Bridge Troll', 'Old Cinder', 'The Hollow Warden'],
+        correct: 1,
+      },
+      {
+        q: '3. After surviving a blade straight through the heart, what is the ONLY way Marlowe can die?',
+        options: ['Cold water', 'Being hit in the head', 'Running out of gold', 'Eating mushrooms'],
+        correct: 1,
+      },
+      {
+        q: '4. Who is the Chapter III Final Boss inside The Emerald Rift?',
+        options: ['The Root Queen', 'The Briar Duchess', 'Chief Captain Brass', 'Snare-Maw'],
+        correct: 0,
+      },
+    ],
+  },
 };
 
 class ChapterGateController {
@@ -171,15 +198,16 @@ class ChapterGateController {
 
     // Results screen!
     const passed = this.score >= 3;
+    const roman = this.targetChapter === 2 ? 'II' : this.targetChapter === 3 ? 'III' : 'IV';
     if (passed) {
       store.unlockChapter(this.targetChapter);
       audio.playSaveChime();
-      modals.showSaveToast(`★ CHAPTER ${this.targetChapter === 2 ? 'II' : 'III'} UNLOCKED!`);
+      modals.showSaveToast(`★ CHAPTER ${roman} UNLOCKED!`);
       this.bodyEl.innerHTML = `
         <p class="quiz-result pass">PASSED! (${this.score} / ${quiz.questions.length})</p>
-        <p class="quiz-intro-text">You proved you know the Woodlands story! Chapter ${this.targetChapter === 2 ? 'II' : 'III'} is now permanently unlocked on this device.</p>
+        <p class="quiz-intro-text">You proved you know the Woodlands story! Chapter ${roman} is now permanently unlocked on this device.</p>
         <div class="quiz-actions-col">
-          <button class="rpg-pill-btn primary" id="btn-launch-unlocked-ch">▶ ENTER CHAPTER ${this.targetChapter === 2 ? 'II' : 'III'} NOW</button>
+          <button class="rpg-pill-btn primary" id="btn-launch-unlocked-ch">▶ ENTER CHAPTER ${roman} NOW</button>
         </div>
       `;
       document.getElementById('btn-launch-unlocked-ch')?.addEventListener('click', () => {

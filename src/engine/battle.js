@@ -9,8 +9,9 @@ import { audio } from './audio.js';
 import { input } from './input.js';
 import { store } from './state.js';
 import { ParticleSystem } from './particles.js';
-import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js?v=20270101v7';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v7';
+import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js?v=20270101v8';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v8';
+import { filterText } from './content_filter.js';
 
 export class BattleEngine {
   constructor(enemiesRegistry) {
@@ -205,7 +206,7 @@ export class BattleEngine {
     this.submenuEl.classList.add('hidden');
     this.submenuEl.innerHTML = '';
     this.narratorTextEl.style.display = 'block';
-    this.narratorTextEl.textContent = narration || this.enemy.idleLines[this.turn % this.enemy.idleLines.length];
+    this.narratorTextEl.textContent = filterText(narration || this.enemy.idleLines[this.turn % this.enemy.idleLines.length]);
     this.actionBtns.forEach((b) => (b.disabled = false));
     this._syncCmdSelection();
     this._syncBars();
@@ -419,10 +420,10 @@ export class BattleEngine {
   _showPlayerResult(text) {
     this.phase = 'player_result';
     this.narratorTextEl.style.display = 'block';
-    this.narratorTextEl.textContent = text;
+    this.narratorTextEl.textContent = filterText(text);
 
     const quip = this.enemy.taunts[this.turn % this.enemy.taunts.length];
-    this.enemySpeech = quip;
+    this.enemySpeech = filterText(quip);
     this.enemySpeechTimer = 2.0;
 
     setTimeout(() => {
@@ -479,12 +480,12 @@ export class BattleEngine {
         store.game.player.atk += 3;
       }
       const baseLine = this.enemy.killLine || `${this.enemy.name} collapses in a pool of glowing crimson sap.`;
-      this.narratorTextEl.textContent = `${baseLine} (+${goldDrop} G)`;
+      this.narratorTextEl.textContent = filterText(`${baseLine} (+${goldDrop} G)`);
     } else if (outcome === 'spared') {
       const goldDrop = Math.round((this.enemy.goldReward || 20) * 0.7);
       if (goldDrop > 0) store.addGold(goldDrop);
       const baseLine = this.enemy.spareLine || `${this.enemy.name} lowers its weapons and melts into the neon mist.`;
-      this.narratorTextEl.textContent = goldDrop > 0 ? `${baseLine} (+${goldDrop} G)` : baseLine;
+      this.narratorTextEl.textContent = filterText(goldDrop > 0 ? `${baseLine} (+${goldDrop} G)` : baseLine);
     } else if (outcome === 'defeated') {
       this.narratorTextEl.textContent = 'Your vision fractures into pitch black...';
     } else {

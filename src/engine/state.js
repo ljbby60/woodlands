@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = {
   touchMode: 'auto',   // auto | always | off
   touchSize: 1.0,      // 0.75 - 1.35
   touchOpacity: 0.72,  // 0.25 - 1.0
+  contentMode: 'adult', // 'adult' | 'kids' (NEVER affects save progress!)
 };
 
 export const TEXT_SPEED_CPS = {
@@ -53,7 +54,7 @@ export function createFreshGameState() {
     ],
     wandEquipped: false, // Activated from Inventory (MENU -> ITEMS) so HUD stays clean on mobile!
     wandName: null,
-    partyFriends: [],    // Max 1 Firefly-folk friend (Pip!) in Ch2 + mandatory Livy slot in Ch3!
+    partyFriends: [],    // Max 1 Firefly-folk friend (Pip!) in Ch2 + Livy & Grumblegut in Ch3!
     wantedLevel: 0,      // 0..5 Police wanted stars in Firefly City
     killedNpcs: {},      // { [npcId]: { roomId, x, y, name } }
     flags: {
@@ -96,6 +97,13 @@ export function createFreshGameState() {
       citadelMiniboss2Erased: false,
       rootQueenDefeated: false,
       chapter3Complete: false,
+      ch4TragedySeen: false,
+      ch4SavedAlly: null,       // 'troll' | 'pip'
+      ch4FallenAlly: null,      // 'pip' | 'troll'
+      ch4RoyalBlessing: false,
+      ch4NullKnightDefeated: false,
+      chapter4Complete: false,
+      lootedFrogGardens: false,
     },
     journal: [
       'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',
@@ -260,10 +268,10 @@ class StateStore {
   getUnlockedChapters() {
     try {
       const raw = localStorage.getItem(UNLOCKS_KEY);
-      if (!raw) return { ch1: true, ch2: false, ch3: false };
-      return { ch1: true, ch2: false, ch3: false, ...JSON.parse(raw) };
+      if (!raw) return { ch1: true, ch2: false, ch3: false, ch4: false };
+      return { ch1: true, ch2: false, ch3: false, ch4: false, ...JSON.parse(raw) };
     } catch {
-      return { ch1: true, ch2: false, ch3: false };
+      return { ch1: true, ch2: false, ch3: false, ch4: false };
     }
   }
 
@@ -273,6 +281,7 @@ class StateStore {
     const u = this.getUnlockedChapters();
     if (chNum === 2) return Boolean(u.ch2 || this.game.flags?.chapter1Complete || this.game.chapter >= 2);
     if (chNum === 3) return Boolean(u.ch3 || this.game.flags?.chapter2Complete || this.game.chapter >= 3);
+    if (chNum === 4) return Boolean(u.ch4 || this.game.flags?.chapter3Complete || this.game.chapter >= 4);
     return false;
   }
 
@@ -280,6 +289,7 @@ class StateStore {
     const u = this.getUnlockedChapters();
     if (chNum >= 2) u.ch2 = true;
     if (chNum >= 3) u.ch3 = true;
+    if (chNum >= 4) u.ch4 = true;
     try {
       localStorage.setItem(UNLOCKS_KEY, JSON.stringify(u));
     } catch {
@@ -308,6 +318,17 @@ class StateStore {
       f.mayorDefeated = true;
       f.chapter2Complete = true;
     }
+    if (chapterNum >= 4) {
+      f.livyRecommended = true;
+      f.livyJoined = true;
+      f.trollJoined = true;
+      f.marloweAmbushSeen = true;
+      f.marloweGodAwakened = true;
+      f.citadelMiniboss1Erased = true;
+      f.citadelMiniboss2Erased = true;
+      f.rootQueenDefeated = true;
+      f.chapter3Complete = true;
+    }
   }
 
   addFriend(friend) {
@@ -324,6 +345,13 @@ class StateStore {
     }
     this.game.partyFriends.push(friend);
     return true;
+  }
+
+  removeFriend(friendId) {
+    if (!Array.isArray(this.game.partyFriends)) return false;
+    const before = this.game.partyFriends.length;
+    this.game.partyFriends = this.game.partyFriends.filter((f) => f.id !== friendId);
+    return this.game.partyFriends.length < before;
   }
 
   hasFriend(friendId) {

@@ -156,6 +156,43 @@ export const ITEMS = {
     desc: 'Glowing mythical woodland weed bought from Haze by the back-alley tree. Totally legal in Firefly City (Ordinance 420-B). Restores 36 HP.',
     battleFlavor: 'Whoa... the bullets look kinda groovy now. (+36 HP)',
   },
+  // --- CHAPTER IV ROYAL FROG KINGDOM LUXURY GOODS (ABSURD ROYAL INFLATION!) ---
+  royal_cheap_potion: {
+    id: 'royal_cheap_potion',
+    name: 'Basic Royal Lily-Drop',
+    heal: 20,
+    price: 9999,
+    category: 'POTION',
+    desc: 'Literally the cheapest basic potion in the Royal Frog Kingdom. Still costs an insane 9,999 GOLD due to royal gilded tariffs. Restores 20 HP.',
+    battleFlavor: 'Tastes like mildly fancy pond water. (+20 HP)',
+  },
+  royal_swamp_water: {
+    id: 'royal_swamp_water',
+    name: 'Artisanal Sparkle Pond-Water',
+    heal: 25,
+    price: 25000,
+    category: 'POTION',
+    desc: 'Bottled by royal tadpoles with tiny gold spoons. Costs 25,000 G for 25 HP. Ridiculous.',
+    battleFlavor: 'Sparkly, overpriced, yet refreshing! (+25 HP)',
+  },
+  royal_gold_bandage: {
+    id: 'royal_gold_bandage',
+    name: '24-Karat Velvet Bandage',
+    heal: 35,
+    price: 50000,
+    category: 'POTION',
+    desc: 'Stitched from royal frog silk and edible gold leaf. Costs 50,000 G. Restores 35 HP.',
+    battleFlavor: 'Softest bandage in all four chapters! (+35 HP)',
+  },
+  royal_frog_sword: {
+    id: 'royal_frog_sword',
+    name: 'Diamond Crownblade',
+    price: 99999,
+    category: 'SWORD',
+    equipSlot: 'weapon',
+    atkBonus: 22,
+    desc: 'A jeweled royal frog greatsword priced at 99,999 G (+22 ATK).',
+  },
 };
 
 export const SHOP_STOCK = [

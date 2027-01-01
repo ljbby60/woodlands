@@ -770,6 +770,67 @@ export const ENEMIES = {
       },
     ],
   },
+
+  // ==========================================================================
+  // CHAPTER IV BOSS: THE NULL KNIGHT (ANTI-GOD VOID-EATER — AVENGE YOUR FALLEN FRIEND!)
+  // ==========================================================================
+  null_knight: {
+    id: 'null_knight',
+    name: 'THE NULL KNIGHT',
+    subtitle: 'Ch IV BOSS — The Anti-God Void-Eater',
+    sprite: 'null_knight',
+    isBoss: true,
+    isFinalBoss: true,
+    difficulty: 1.58,
+    maxHp: 270,
+    atk: 9,
+    xpReward: 260,
+    goldReward: 220,
+    introText: 'THE NULL KNIGHT draws its shattered anti-god cleaver! Marlowe’s god-erasure flickers out—this time, you avenge your fallen friend TOGETHER!',
+    idleLines: [
+      'A ring of dead black anti-magic hums around the Null Knight, silencing Marlowe’s erasure.',
+      'Livy grips her twin crimson blades with trembling rage: "This one’s for the friend we couldn’t save!"',
+      'The Royal Frog Blessing glows warmly over your humbled squad.',
+    ],
+    taunts: [
+      'YOUR GOD HAS NO VOICE IN MY SHADOW.',
+      'YOU WALKED IN ARROGANT. YOU LEAVE BROKEN.',
+      'SAY "YOU DON’T EXIST" AGAIN. WATCH NOTHING HAPPEN.',
+      'WHICH ONE OF YOU WILL FALL NEXT?',
+    ],
+    patterns: ['sovereign_storm', 'crimson_ring', 'card_fan', 'aimed_lanterns', 'root_spears'],
+    killLine: 'THE NULL KNIGHT’S obsidian armor shatters into blinding starlight! Somewhere far above the clouds, your fallen friend smiles down in peace.',
+    spareLine: 'The Null Knight lowers its cracked blade, kneeling beneath the Royal Frog Blessing, and dissolves quietly into the mist.',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'THE NULL KNIGHT — CH IV BOSS (ATK 9 / HP 270). Nullifies Marlowe’s god-erasure. Took one of your closest friends—only true squad teamwork can break its void armor!',
+      },
+      {
+        label: 'Invoke Royal Frog Blessing',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(35);
+          breakDef();
+          return 'King Ribbert’s golden Lily Blessing flares around your crew—cracking the Null Knight’s anti-magic shell wide open! DEF SHATTERED!';
+        },
+      },
+      {
+        label: 'Fight For The Fallen',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Rowan, Marlowe, Livy, and your surviving partner lock eyes in solemn resolve. No more cockiness—just unbreakable heart!';
+        },
+      },
+      {
+        label: 'Shatter Anti-God Seal',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Marlowe channels pure mortal grit through his brass lantern—forcing the Null Knight back a step!';
+        },
+      },
+    ],
+  },
 };
 
 

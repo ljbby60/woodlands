@@ -765,6 +765,100 @@ const ABYSSAL_COLOSSUS_SPRITE = [
   '....kkkk........kkkk....',
 ];
 
+// CH4 ROYAL FROG KING (KING RIBBERT IV — Tall emerald frog monarch w/ jeweled gold crown & velvet crimson cape!)
+const FROG_KING_SPRITE = [
+  '.....kG.kGGk.Gk.....',
+  '.....kGGGGGGGGk.....',
+  '....kkTTLLLLTTkk....',
+  '...kTTwGGTTGGwTTk...',
+  '...kTTkwwTTwwkTTk...',
+  '...kTTTTTTTTTTTTk...',
+  '...kTTkLLLLLLkTTk...',
+  '....kkRRRRRRRRkk....',
+  '..kkRRwGGGGGGwRRkk..',
+  '.kRRRwwGwwwwGwwRRRk.',
+  '.kRRRwwGGGGGGwwRRRk.',
+  '.kRRkwkRRGGRRkwkRRk.',
+  '..kk..kRRRRRRk..kk..',
+  '.....kTTk..kTTk.....',
+  '....kGGk....kGGk....',
+  '....kkk......kkk....',
+];
+
+// CH4 ROYAL FROG NOBLE (Wealthy Frog Duchess/Duke w/ gold tiara/monocle & royal violet-gold robes!)
+const FROG_NOBLE_SPRITE = [
+  '......kG.GG.Gk......',
+  '.....kGGGGGGGGk.....',
+  '....kTTLLLLLLTTk....',
+  '...kTTkwGTTGwKTTk...',
+  '...kTTTTTTTTTTTTk...',
+  '....kTTkLLLLkTTk....',
+  '....kkvvvvvvvvkk....',
+  '...kvvvGGGGGGvvvk...',
+  '..kvvvvGwwwwGvvvvk..',
+  '..kvvvvGGGGGGvvvvk..',
+  '...k..kvvvvvvk..k...',
+  '.....kTTk..kTTk.....',
+  '.....kGGk..kGGk.....',
+  '.....kkk....kkk.....',
+];
+
+// CH4 ROYAL FROG KNIGHT / GUARD (Gold-trimmed royal helm, emerald frog cheeks & gleaming spear!)
+const FROG_GUARD_SPRITE = [
+  '......kkGGGGkk......',
+  '.....kGGSSSSGGk.....',
+  '....kTTLLLLLLTTk....',
+  '...kTTkwGTTGwKTTk...',
+  '...kTTTTTTTTTTTTk...',
+  '....kkGGGGGGGGkk....',
+  '...kSSGGBBBBGGSSk.k.',
+  '..kSSkBBBBBBBBkSSkGk',
+  '..kSSkBBGGGGbbkSSkGk',
+  '...kk.kBBBBBBk.kk.k.',
+  '.....kTTk..kTTk...k.',
+  '.....kGGk..kGGk...k.',
+  '.....kkk....kkk..kkk',
+];
+
+// CH4 ROYAL FROG APOTHECARY (LORD HOPPER — Velvet top hat, golden monocle & sparkling potion vial!)
+const FROG_MERCHANT_SPRITE = [
+  '.....kkvvvvvvkk.....',
+  '.....kvvvvvvvvk.....',
+  '....kGGGGGGGGGGk....',
+  '...kTTLLLLLLLLTTk...',
+  '...kTTkwCTTGGkTTk...',
+  '...kTTTTTTTTTTTTk...',
+  '....kkGGGGGGGGkk....',
+  '...kvvGwwwwwwGvvkk..',
+  '..kvvvGvvGGvvGvvCCk.',
+  '..kvvvGvvvvvvGvvCCk.',
+  '...kk.kvvvvvvk..kk..',
+  '.....kTTk..kTTk.....',
+  '.....kkk....kkk.....',
+];
+
+// CH4 BOSS: THE NULL KNIGHT (Anti-God Void-Eater — Shattered dark halo, white cross visor & void-cleaver!)
+const NULL_KNIGHT_SPRITE = [
+  '....kR...kkkk...Rk......',
+  '...kRRk.kkoook.kRRk.....',
+  '....kkoooooooooookk.....',
+  '....kooowwwwwwoook......',
+  '....koooowwwoooook......',
+  '....koooRRwRRooook......',
+  '.....kkooooooookk.......',
+  '..kkkRddddddddddRkkk....',
+  '.kRRddooodRRdoooddRRk...',
+  'kRRddoooodRRdooooddRRk..',
+  'kRddk.kddRRRRddk.kddRk.k',
+  'kRdk..kddddddddk..kdkkRk',
+  '.kk...kddooodddk...kkRRk',
+  '......kddddddddk....kwwk',
+  '.....kdddk..kdddk...kRRk',
+  '.....kddk....kddk...kdk.',
+  '....kbbk......kbbk..kdk.',
+  '....kkkk......kkkk..kkk.',
+];
+
 // ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
@@ -1192,6 +1286,51 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(12, 19, 8, talkOpen ? 3 : 2, '#ff2442');
     put(4, 23, 24, 9, '#221538');
     put(12, 24, 8, 6, '#2cf4ff');
+  } else if (who === 'frog_king' || who === 'frog_noble' || who === 'frog_guard' || who === 'frog_merchant') {
+    // ROYAL FROG KINGDOM — Friendly, rich, regal emerald frog nobility!
+    const isKing = who === 'frog_king';
+    const isMerch = who === 'frog_merchant';
+    const isGuard = who === 'frog_guard';
+    // Crown / Top hat / Helm
+    if (isMerch) {
+      put(8, 1, 16, 7, '#342254');
+      put(6, 7, 20, 2, '#ffcf56');
+    } else if (isGuard) {
+      put(7, 3, 18, 6, '#8d99b0');
+      put(13, 1, 6, 4, '#ffcf56');
+    } else {
+      put(8, 2, 3, 6, '#ffcf56'); put(14, 1, 4, 7, '#ffcf56'); put(21, 2, 3, 6, '#ffcf56');
+      put(8, 6, 16, 3, '#d4962a');
+      if (isKing) put(15, 4, 2, 2, '#ff2442');
+    }
+    // Wide friendly emerald frog face & puffy cheeks
+    put(6, 9, 20, 13, '#4c9e59');
+    put(8, 11, 16, 10, '#63e6a8');
+    put(9, 17, 14, 5, '#e8f5c8'); // Soft pale frog chin
+    // Big cheerful frog eyes on top!
+    put(8, 8, 6, 5, '#f5f4ee'); put(18, 8, 6, 5, '#f5f4ee');
+    put(10, 9, 3, 3, '#121521'); put(19, 9, 3, 3, '#121521');
+    put(11, 9, 1, 1, '#ffffff'); put(20, 9, 1, 1, '#ffffff');
+    // Fancy golden monocle for Lord Hopper!
+    if (isMerch) {
+      put(17, 7, 8, 1, '#ffcf56'); put(17, 13, 8, 1, '#ffcf56');
+      put(17, 8, 1, 5, '#ffcf56'); put(24, 8, 1, 5, '#ffcf56');
+    }
+    // Warm polite smile!
+    put(11, 18, 10, talkOpen ? 2 : 1, '#1c3b24');
+    // Royal velvet cape / doublet + gold medallions
+    put(4, 22, 24, 10, isKing ? '#b80f2a' : isGuard ? '#173775' : '#342254');
+    put(11, 22, 10, 10, '#ffcf56');
+    put(13, 24, 6, 5, '#fff4b5');
+  } else if (who === 'null_knight') {
+    // THE NULL KNIGHT — Shattered black anti-god halo, obsidian visor & burning white-red cross eye!
+    put(6, 2, 4, 6, '#ff2442'); put(22, 2, 4, 6, '#ff2442');
+    put(9, 5, 14, 18, '#07080f');
+    put(10, 6, 12, 16, '#141724');
+    put(11, 12, 10, 3, '#ffffff');
+    put(15, 9, 2, 9, '#ff2442');
+    put(4, 23, 24, 9, '#0d101a');
+    put(10, 24, 12, 6, '#b80f2a');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -1225,7 +1364,9 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     sprite === 'gilded_mayor' ||
     sprite === 'root_queen' ||
     sprite === 'briar_executioner' ||
-    sprite === 'abyssal_colossus';
+    sprite === 'abyssal_colossus' ||
+    sprite === 'null_knight' ||
+    sprite === 'frog_king';
   ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
   ctx.beginPath();
   ctx.ellipse(0, 8, isBig ? 30 : 16, isBig ? 10 : 6, 0, 0, Math.PI * 2);
@@ -1404,6 +1545,48 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     const grid = walkFrame === 1 ? LIVY_STEP1 : walkFrame === 3 ? LIVY_STEP2 : LIVY_IDLE;
     const c = bakePixelGrid(`livy_${walkFrame}`, grid, P);
     drawPixelCanvas(ctx, c, 0, 8, 2.8, flipX);
+  } else if (sprite === 'frog_king') {
+    const bob = Math.round(Math.sin(time * 2.4) * 2);
+    const glow = ctx.createRadialGradient(0, -30, 4, 0, -30, 52);
+    glow.addColorStop(0, 'rgba(255, 207, 86, 0.45)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -30, 52, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('frog_king', FROG_KING_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.4, flipX);
+  } else if (sprite === 'frog_noble') {
+    const bob = Math.round(Math.abs(Math.sin(time * 3.1 + (ent.x || 0) * 0.03)) * -2.5);
+    const c = bakePixelGrid('frog_noble', FROG_NOBLE_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.75, flipX);
+  } else if (sprite === 'frog_guard') {
+    const bob = Math.round(Math.sin(time * 2.8 + (ent.x || 0) * 0.04) * 1.5);
+    const c = bakePixelGrid('frog_guard', FROG_GUARD_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.85, flipX);
+  } else if (sprite === 'frog_merchant') {
+    const bob = Math.round(Math.sin(time * 3.0) * 1.8);
+    const glow = ctx.createRadialGradient(0, -24, 3, 0, -24, 38);
+    glow.addColorStop(0, 'rgba(255, 207, 86, 0.36)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -24, 38, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('frog_merchant', FROG_MERCHANT_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.85, flipX);
+  } else if (sprite === 'null_knight') {
+    const bob = Math.round(Math.sin(time * 2.2) * 3.5);
+    const aura = ctx.createRadialGradient(0, -36, 4, 0, -36, 62);
+    aura.addColorStop(0, 'rgba(255, 36, 66, 0.45)');
+    aura.addColorStop(0.55, 'rgba(18, 10, 28, 0.35)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -36, 62, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('null_knight_boss', NULL_KNIGHT_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.8, flipX);
   } else {
     // The Listener — floating blinking pixel eyes
     ctx.translate(0, Math.round(Math.sin(time * 2.2) * 4 - 28));
@@ -1435,6 +1618,7 @@ export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, in
     watchman:         { key: 'watchman_boss',     grid: WATCHMAN_SPRITE,         baseScale: 6.8 },
     gilded_mayor:     { key: 'gilded_mayor_boss', grid: GILDED_MAYOR_SPRITE,     baseScale: 7.0 },
     root_queen:       { key: 'root_queen_boss',   grid: ROOT_QUEEN_SPRITE,       baseScale: 6.6 },
+    null_knight:      { key: 'null_knight_boss',  grid: NULL_KNIGHT_SPRITE,      baseScale: 7.0 },
     snare_maw:        { key: 'snaremaw_idle',     grid: SNAREMAW_IDLE,           baseScale: 6.4 },
     bridge_troll:     { key: 'bridge_troll',      grid: BRIDGE_TROLL_SPRITE,     baseScale: 7.4 },
     firefly_folk:     { key: 'firefly_folk',      grid: FIREFLY_FOLK_SPRITE,     baseScale: 7.8 },

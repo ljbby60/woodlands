@@ -17,7 +17,7 @@ import {
   renderPixelTree,
   renderStreetLamp,
   renderPixelMushrooms,
-} from '../engine/characters.js?v=20270101v7';
+} from '../engine/characters.js?v=20270101v8';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
