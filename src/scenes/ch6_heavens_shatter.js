@@ -6,9 +6,9 @@
 //     Grumblegut!) returns with glowing Golden Angel Wings & Halo!
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v15';
+import { audio } from '../engine/audio.js?v=20270101v16';
 import { store } from '../engine/state.js';
-import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v15';
+import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v16';
 import { filterText } from '../engine/content_filter.js';
 
 function drawWrappedCaption(ctx, text, w, h, barH, color) {

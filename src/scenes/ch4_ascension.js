@@ -6,9 +6,9 @@
 //     heartfelt farewell dialogue!
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v15';
+import { audio } from '../engine/audio.js?v=20270101v16';
 import { filterText } from '../engine/content_filter.js';
-import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v15';
+import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v16';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));

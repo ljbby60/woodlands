@@ -5,12 +5,12 @@
 // visceral crimson blood splatters, Owner boss-skip bar, and iPad touch-drag dodging.
 // ============================================================================
 
-import { audio } from './audio.js?v=20270101v15';
+import { audio } from './audio.js?v=20270101v16';
 import { input } from './input.js';
 import { store } from './state.js';
 import { ParticleSystem } from './particles.js';
-import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js?v=20270101v15';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v15';
+import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js?v=20270101v16';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v16';
 import { filterText } from './content_filter.js';
 
 export class BattleEngine {

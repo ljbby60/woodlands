@@ -17,12 +17,12 @@
 //   • Act VI  (68.5–82.0s): Smooth scrolling End Credits -> Title Screen
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v15';
+import { audio } from '../engine/audio.js?v=20270101v16';
 import { store } from '../engine/state.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
-} from '../engine/characters.js?v=20270101v15';
+} from '../engine/characters.js?v=20270101v16';
 import { filterText } from '../engine/content_filter.js';
 
 const finaleLogoImg = new Image();

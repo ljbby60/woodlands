@@ -11,7 +11,7 @@
 //   • Shot 3 (20.8–25.6s): Zoom in on LANTERN-GUIDE FLICK waving you over!
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v15';
+import { audio } from '../engine/audio.js?v=20270101v16';
 import {
   renderDetailedOverworldSprite,
   renderOldTimeyHouse,

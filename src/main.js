@@ -2,29 +2,29 @@
 // WOODLANDS — Main Application Bootstrap, HiDPI Retina Loop & Scene Router
 // ============================================================================
 
-import { audio } from './engine/audio.js?v=20270101v15';
+import { audio } from './engine/audio.js?v=20270101v16';
 import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v15';
-import { BattleEngine } from './engine/battle.js?v=20270101v15';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v15';
-import { BootScene } from './scenes/boot.js?v=20270101v15';
-import { TitleScene } from './scenes/title.js?v=20270101v15';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v15';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v15';
-import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v15';
-import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v15';
-import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v15';
-import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v15';
-import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v15';
-import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v15';
-import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v15';
-import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v15';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v15';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v15';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v15';
+import { WorldEngine } from './engine/world.js?v=20270101v16';
+import { BattleEngine } from './engine/battle.js?v=20270101v16';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v16';
+import { BootScene } from './scenes/boot.js?v=20270101v16';
+import { TitleScene } from './scenes/title.js?v=20270101v16';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v16';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v16';
+import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v16';
+import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v16';
+import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v16';
+import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v16';
+import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v16';
+import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v16';
+import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v16';
+import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v16';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v16';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v16';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v16';
 
 class WoodlandsGame {
   constructor() {
@@ -788,6 +788,11 @@ class WoodlandsGame {
       lastTime = now;
 
       try {
+        // Hard invariant: Title Screen logo & overlay can NEVER appear over gameplay, battles, or cinematics!
+        if (this.mode !== 'title' && this.title?.overlay && !this.title.overlay.classList.contains('hidden')) {
+          this.title.exit();
+        }
+
         // Update active scene
         if (this.mode === 'boot') {
           this.boot.update(dt);

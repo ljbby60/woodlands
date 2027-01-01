@@ -2,7 +2,7 @@
 // WOODLANDS — 2D World Exploration Engine ("Void & Vibrance" Rendering)
 // ============================================================================
 
-import { audio } from './audio.js?v=20270101v15';
+import { audio } from './audio.js?v=20270101v16';
 import { input } from './input.js';
 import { store } from './state.js';
 import { dialogue } from './dialogue.js';
@@ -20,8 +20,8 @@ import {
   renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v15';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v15';
+} from './characters.js?v=20270101v16';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v16';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
@@ -286,6 +286,8 @@ export class WorldEngine {
   }
 
   enterWorld(roomId = store.game.roomId, spawnX = null, spawnY = null, suppressOnEnter = false) {
+    document.getElementById('title-overlay')?.classList.add('hidden');
+    document.getElementById('chapter-end-overlay')?.classList.add('hidden');
     this.hudEl.classList.remove('hidden');
     input.setGameplayContext(true);
     this.loadRoom(roomId, spawnX, spawnY, true, suppressOnEnter);

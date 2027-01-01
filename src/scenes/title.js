@@ -2,7 +2,7 @@
 // WOODLANDS — Title Screen, Logo Reveal & Floating Neon Fireflies
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v15';
+import { audio } from '../engine/audio.js?v=20270101v16';
 import { input } from '../engine/input.js';
 import { store } from '../engine/state.js';
 import { modals } from '../engine/ui_modals.js';
@@ -164,17 +164,25 @@ export class TitleScene {
 
     // Smoothly fade & scale in the game logo and auto-fit to viewport
     requestAnimationFrame(() => {
+      if (!this.active) return;
       this.fitStage();
       requestAnimationFrame(() => {
+        if (!this.active) return;
         this.logoWrap.classList.add('revealed');
         this.fitStage();
       });
     });
-    setTimeout(() => this.fitStage(), 350);
+    setTimeout(() => {
+      if (!this.active) return;
+      this.fitStage();
+    }, 350);
   }
 
   exit() {
     this.active = false;
+    this.menuReady = false;
+    if (this.logoWrap) this.logoWrap.classList.remove('revealed');
+    if (this.menuEl) this.menuEl.classList.add('hidden-menu');
     this.overlay.classList.add('hidden');
   }
 
