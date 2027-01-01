@@ -10,12 +10,12 @@
 //     two fallen friends — forcing the player to choose ONLY ONE to save!
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v16';
+import { audio } from '../engine/audio.js?v=20270101v17';
 import { filterText } from '../engine/content_filter.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
-} from '../engine/characters.js?v=20270101v16';
+} from '../engine/characters.js?v=20270101v17';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));

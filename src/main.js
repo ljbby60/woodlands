@@ -2,29 +2,29 @@
 // WOODLANDS — Main Application Bootstrap, HiDPI Retina Loop & Scene Router
 // ============================================================================
 
-import { audio } from './engine/audio.js?v=20270101v16';
+import { audio } from './engine/audio.js?v=20270101v17';
 import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v16';
-import { BattleEngine } from './engine/battle.js?v=20270101v16';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v16';
-import { BootScene } from './scenes/boot.js?v=20270101v16';
-import { TitleScene } from './scenes/title.js?v=20270101v16';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v16';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v16';
-import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v16';
-import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v16';
-import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v16';
-import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v16';
-import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v16';
-import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v16';
-import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v16';
-import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v16';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v16';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v16';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v16';
+import { WorldEngine } from './engine/world.js?v=20270101v17';
+import { BattleEngine } from './engine/battle.js?v=20270101v17';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v17';
+import { BootScene } from './scenes/boot.js?v=20270101v17';
+import { TitleScene } from './scenes/title.js?v=20270101v17';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v17';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v17';
+import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v17';
+import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v17';
+import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v17';
+import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v17';
+import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v17';
+import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v17';
+import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v17';
+import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v17';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v17';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v17';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v17';
 
 class WoodlandsGame {
   constructor() {
@@ -328,6 +328,20 @@ class WoodlandsGame {
     // Record boss defeat IMMEDIATELY before rendering world or auto-saving so the boss vanishes right away!
     this._recordBossVictory(enemyId, result.outcome);
 
+    // Beating THE ECLIPSE GOD goes STRAIGHT into the mandatory Sunrise + God-Castle + Aura-Farming Finale!
+    if (enemyId === 'eclipse_god' && (result.outcome === 'killed' || result.outcome === 'spared')) {
+      this.world.autoSave(false);
+      if (opts.standalone) {
+        await this.playCinematic('ch6_grand_finale', { skipRestore: true });
+        this.showChapterEnd({
+          chapter: 6,
+          title: 'WOODLANDS — THE END',
+          body: 'With the Sun restored across every kingdom, your friends moved on to peaceful lives in sunlit Firefly City—while the world built you the greatest God-Castle ever seen. "I can get used to this."',
+        });
+      }
+      return result;
+    }
+
     this.mode = 'world';
     this.world.nearestInteractable = null;
     if (this.world.promptEl) this.world.promptEl.classList.add('hidden');
@@ -361,7 +375,13 @@ class WoodlandsGame {
         this.showChapterEnd({
           chapter: 4,
           title: 'END OF CHAPTER IV — FOR THE FALLEN',
-          body: 'Humbled by loss and blessed by King Ribbert IV, you defeated The Null Knight and honored your fallen friend!',
+          body: 'Humbled by loss and blessed by King Ribbert IV, you defeated The Null Knight! Chapter V (Eclipse City) is now UNLOCKED!',
+        });
+      } else if (enemyId === 'lord_chronos') {
+        this.showChapterEnd({
+          chapter: 5,
+          title: 'END OF CHAPTER V — CLOCKWORK SHATTERED',
+          body: 'You freed Awakened Livy and shattered Lord Chronos atop the Clocktower! Chapter VI (The Shattered Heavens) is now UNLOCKED!',
         });
       }
     }

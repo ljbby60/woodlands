@@ -17,12 +17,12 @@
 //   • Act VI  (68.5–82.0s): Smooth scrolling End Credits -> Title Screen
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v16';
+import { audio } from '../engine/audio.js?v=20270101v17';
 import { store } from '../engine/state.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
-} from '../engine/characters.js?v=20270101v16';
+} from '../engine/characters.js?v=20270101v17';
 import { filterText } from '../engine/content_filter.js';
 
 const finaleLogoImg = new Image();
@@ -129,11 +129,17 @@ export class Ch6GrandFinaleScene {
       });
     }
     if (this.skipBtn) {
-      this.skipBtn.textContent = 'SKIP FINALE ▸▸';
-      this.skipBtn.classList.remove('hidden');
-      this.skipBtn.addEventListener('click', this._onSkipClick);
+      if (store.owner.unlocked) {
+        this.skipBtn.textContent = 'SKIP FINALE ▸▸';
+        this.skipBtn.classList.remove('hidden');
+        this.skipBtn.addEventListener('click', this._onSkipClick);
+      } else {
+        this.skipBtn.classList.add('hidden');
+      }
     }
-    window.addEventListener('keydown', this._onKeyDown);
+    if (store.owner.unlocked) {
+      window.addEventListener('keydown', this._onKeyDown);
+    }
     audio.playTitleTheme();
     audio.playSaveChime();
   }

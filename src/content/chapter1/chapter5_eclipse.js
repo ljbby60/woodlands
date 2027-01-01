@@ -12,7 +12,7 @@
 //       - FINAL BOSS: LORD CHRONOS — THE CLOCKWORK ARCHITECT -> Shatters the Sky into Chapter VI!
 // ============================================================================
 
-import { audio } from '../../engine/audio.js?v=20270101v16';
+import { audio } from '../../engine/audio.js?v=20270101v17';
 import { modals } from '../../engine/ui_modals.js';
 
 export const CHAPTER5_ROOMS = {

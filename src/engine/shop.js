@@ -3,10 +3,10 @@
 // Supports Buying consumables/weapons/armor, Selling items, and Bribe/Clear Heat
 // ============================================================================
 
-import { audio } from './audio.js?v=20270101v16';
+import { audio } from './audio.js?v=20270101v17';
 import { store } from './state.js';
-import { ITEMS, SHOP_STOCK } from '../content/chapter1/items.js?v=20270101v16';
-import { renderDetailedPortrait } from './characters.js?v=20270101v16';
+import { ITEMS, SHOP_STOCK } from '../content/chapter1/items.js?v=20270101v17';
+import { renderDetailedPortrait } from './characters.js?v=20270101v17';
 import { modals } from './ui_modals.js';
 
 class ShopController {

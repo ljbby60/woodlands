@@ -2,7 +2,7 @@
 // WOODLANDS — 2D World Exploration Engine ("Void & Vibrance" Rendering)
 // ============================================================================
 
-import { audio } from './audio.js?v=20270101v16';
+import { audio } from './audio.js?v=20270101v17';
 import { input } from './input.js';
 import { store } from './state.js';
 import { dialogue } from './dialogue.js';
@@ -20,8 +20,8 @@ import {
   renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v16';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v16';
+} from './characters.js?v=20270101v17';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v17';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();

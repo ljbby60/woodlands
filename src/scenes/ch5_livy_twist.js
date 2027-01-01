@@ -8,8 +8,8 @@
 //   • BIG RIBBA leaps heroically in front of Rowan to protect Little Boss!
 // ============================================================================
 
-import { audio } from '../engine/audio.js?v=20270101v16';
-import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v16';
+import { audio } from '../engine/audio.js?v=20270101v17';
+import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v17';
 import { filterText } from '../engine/content_filter.js';
 
 function drawWrappedCaption(ctx, text, w, h, barH, color) {

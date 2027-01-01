@@ -21,7 +21,7 @@
 //       - Full 4-person crew (Rowan + Marlowe + Pip + Livy) vs THE ROOT QUEEN!
 // ============================================================================
 
-import { audio } from '../../engine/audio.js?v=20270101v16';
+import { audio } from '../../engine/audio.js?v=20270101v17';
 import { shop } from '../../engine/shop.js';
 import { modals } from '../../engine/ui_modals.js';
 
