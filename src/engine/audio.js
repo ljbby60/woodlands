@@ -628,6 +628,124 @@ class AudioEngine {
   }
 
   // ==========================================================================
+  // GOD-THRONE FINALE: ANGELIC AURA-FARMING CHOIR + DEEP CINEMATIC BASS DROP!
+  // ==========================================================================
+  playGodAuraTheme() {
+    if (!this.ctx) return;
+    if (this.currentTrack === 'god_aura') return;
+    this.stopMusic(0.35);
+    this.currentTrack = 'god_aura';
+
+    // Majestic slow heavenly chord progression: Dm9 -> Bbmaj7 -> Fmaj7 -> A7sus4
+    const chords = [
+      [50, 57, 62, 65, 69, 76], // Dm9
+      [46, 53, 58, 62, 65, 74], // Bbmaj7
+      [41, 48, 53, 57, 60, 72], // Fmaj7
+      [45, 52, 57, 62, 64, 73], // A7sus4 -> A major shimmer
+    ];
+    // Shimmering heavenly harp / bell aura-farming arpeggio
+    const harpSeq = [74, 77, 81, 86, 81, 77, 74, 72, 74, 77, 81, 88, 86, 81, 77, 76];
+    let step = 0;
+    const stepMs = 420; // Slow, heavy, goosebump-inducing aura-farming tempo
+
+    const tick = () => {
+      if (!this.ctx || this.currentTrack !== 'god_aura') return;
+      const now = this.ctx.currentTime;
+      const chordIdx = Math.floor(step / 8) % chords.length;
+      const chord = chords[chordIdx];
+
+      // 1. Massive Cathedral Angelic Choir Swell every 8 steps!
+      if (step % 8 === 0) {
+        chord.forEach((midi, idx) => {
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = idx === 0 ? 'sine' : 'sawtooth';
+          osc2.type = 'triangle';
+          const freq = midiToFreq(midi);
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 1.004, now); // lush detuned choir shimmer
+
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(idx === 0 ? 320 : 1450, now);
+          flt.frequency.linearRampToValueAtTime(idx === 0 ? 260 : 2400, now + 1.8);
+          flt.Q.value = 1.6;
+
+          const g = this.ctx.createGain();
+          const peak = idx === 0 ? 0.22 : 0.055;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(peak, now + 0.85);
+          g.gain.setValueAtTime(peak * 0.9, now + 2.4);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 3.55);
+
+          osc1.connect(flt);
+          osc2.connect(flt);
+          flt.connect(g);
+          g.connect(this.musicGain);
+          g.connect(this.reverbNode);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 3.6);
+          osc2.stop(now + 3.6);
+        });
+      }
+
+      // 2. Heavy Booming Aura-Farming 808 Sub-Bass Impact on Beats 0, 3, 6!
+      if (step % 8 === 0 || step % 8 === 3 || step % 8 === 6) {
+        const sub = this.ctx.createOscillator();
+        sub.type = 'sine';
+        const rootFreq = midiToFreq(chord[0] - 12);
+        sub.frequency.setValueAtTime(rootFreq * 2.1, now);
+        sub.frequency.exponentialRampToValueAtTime(Math.max(32, rootFreq), now + 0.16);
+        const sg = this.ctx.createGain();
+        sg.gain.setValueAtTime(0.0001, now);
+        sg.gain.linearRampToValueAtTime(step % 8 === 0 ? 0.34 : 0.24, now + 0.02);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+        sub.connect(sg);
+        sg.connect(this.musicGain);
+        sub.start(now);
+        sub.stop(now + 0.88);
+      }
+
+      // 3. Ethereal High Angelic Soprano Voice Shimmer on Beat 4!
+      if (step % 8 === 4) {
+        const hi = this.ctx.createOscillator();
+        hi.type = 'sine';
+        hi.frequency.setValueAtTime(midiToFreq(chord[5] + 12), now);
+        const hg = this.ctx.createGain();
+        hg.gain.setValueAtTime(0.0001, now);
+        hg.gain.linearRampToValueAtTime(0.065, now + 0.45);
+        hg.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+        hi.connect(hg);
+        hg.connect(this.reverbNode);
+        hg.connect(this.musicGain);
+        hi.start(now);
+        hi.stop(now + 1.95);
+      }
+
+      // 4. Shimmering Golden Celestial Harp / Bell Arpeggio
+      const note = harpSeq[step % harpSeq.length];
+      const bell = this.ctx.createOscillator();
+      bell.type = 'triangle';
+      bell.frequency.setValueAtTime(midiToFreq(note), now);
+      const bg = this.ctx.createGain();
+      bg.gain.setValueAtTime(0.0001, now);
+      bg.gain.linearRampToValueAtTime(0.06, now + 0.015);
+      bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      bell.connect(bg);
+      bg.connect(this.musicGain);
+      bg.connect(this.reverbNode);
+      bell.start(now);
+      bell.stop(now + 0.68);
+
+      step++;
+    };
+
+    tick();
+    this.activeMusicTimer = setInterval(tick, stepMs);
+  }
+
+  // ==========================================================================
   // SFX & VOICE BLIPS
   // ==========================================================================
   playUiMove() {

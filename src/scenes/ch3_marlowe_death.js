@@ -8,13 +8,13 @@
 //     yanks the blade out, and drops: "Oh shit... I forgot."
 // ============================================================================
 
-import { audio } from '../engine/audio.js';
+import { audio } from '../engine/audio.js?v=20270101v15';
 import { filterText } from '../engine/content_filter.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
   renderStreetLamp,
-} from '../engine/characters.js?v=20270101v12';
+} from '../engine/characters.js?v=20270101v15';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));

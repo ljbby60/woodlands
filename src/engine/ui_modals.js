@@ -3,7 +3,7 @@
 // ============================================================================
 
 import { store, formatPlayTime } from './state.js';
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=20270101v15';
 import { input } from './input.js';
 
 export class UIModals {

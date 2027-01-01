@@ -2,12 +2,13 @@
 // WOODLANDS — CHAPTER IV CINEMATIC #2: SLOW ASCENSION TO HEAVEN
 //   • Dynamically animates WHICHEVER friend the player did NOT choose to save
 //     (Pip OR Grumblegut the Bridge Troll!) slowly rising into the golden clouds
-//     of Heaven with glowing angel-light wings, drifting feathers & final goodbye!
+//     of Heaven with glowing angel-light wings, drifting feathers & slow, clear
+//     heartfelt farewell dialogue!
 // ============================================================================
 
-import { audio } from '../engine/audio.js';
+import { audio } from '../engine/audio.js?v=20270101v15';
 import { filterText } from '../engine/content_filter.js';
-import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v12';
+import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v15';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -18,14 +19,44 @@ function smoothstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
+function drawWrappedCaption(ctx, text, w, h, barH, color) {
+  const clean = filterText(text);
+  const fSize = Math.max(15, Math.min(22, Math.round(w * 0.02)));
+  ctx.font = `700 ${fSize}px "Space Grotesk", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+
+  const maxW = Math.min(w - 56, 980);
+  const words = clean.split(' ');
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+
+  const lineH = fSize * 1.38;
+  const centerY = h - barH * 0.5;
+  const startY = centerY - ((lines.length - 1) * lineH) * 0.5;
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, w * 0.5, startY + idx * lineH);
+  });
+}
+
 export class Chapter4AscensionScene {
   constructor(fallenId, onComplete) {
-    // fallenId: 'pip' | 'troll'
     this.fallenId = fallenId === 'troll' ? 'troll' : 'pip';
     this.onComplete = onComplete;
     this.active = false;
     this.time = 0;
-    this.totalDuration = 15.5;
+    this.totalDuration = 28.0;
     this.feathers = [];
 
     this.skipBtn = document.getElementById('btn-skip-intro');
@@ -36,7 +67,7 @@ export class Chapter4AscensionScene {
     };
     this._onKeyDown = (e) => {
       if (!this.active) return;
-      if (['Escape', 'Enter', 'Space', 'KeyZ'].includes(e.code)) {
+      if (['Escape'].includes(e.code)) {
         e.preventDefault();
         this.skip();
       }
@@ -100,7 +131,6 @@ export class Chapter4AscensionScene {
     const fallenSprite = isPip ? 'firefly_folk' : 'bridge_troll';
     const savedSprite = isPip ? 'bridge_troll' : 'firefly_folk';
 
-    // Sky transitions gently from dark twilight bottom to radiant golden Heaven top!
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#fff2c2');
     bg.addColorStop(0.28, '#4a3d68');
@@ -109,9 +139,8 @@ export class Chapter4AscensionScene {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Radiant Heavenly Pillar shining straight down the center!
     const cx = w * 0.5;
-    const floorY = h * 0.72;
+    const floorY = h * 0.70;
     const pillar = ctx.createLinearGradient(cx, 0, cx, floorY + 80);
     pillar.addColorStop(0, 'rgba(255, 252, 230, 0.85)');
     pillar.addColorStop(0.55, 'rgba(255, 224, 130, 0.36)');
@@ -125,7 +154,6 @@ export class Chapter4AscensionScene {
     ctx.closePath();
     ctx.fill();
 
-    // Soft parting golden clouds near the top of Heaven
     ctx.save();
     for (let i = 0; i < 6; i++) {
       const side = i % 2 === 0 ? -1 : 1;
@@ -141,27 +169,23 @@ export class Chapter4AscensionScene {
     }
     ctx.restore();
 
-    // Ground stone ledge where Rowan, Marlowe, Livy & the saved friend watch in tears
     ctx.fillStyle = '#151822';
     ctx.fillRect(0, floorY, w, h - floorY);
 
-    renderDetailedOverworldSprite(ctx, { x: cx - 155, y: floorY + 24, facing: 'right' }, 'rowan', t, false);
-    renderDetailedOverworldSprite(ctx, { x: cx - 220, y: floorY + 28, facing: 'right' }, 'marlowe', t, false);
-    renderDetailedOverworldSprite(ctx, { x: cx + 155, y: floorY + 24, facing: 'left' }, 'livy', t, false);
-    renderDetailedOverworldSprite(ctx, { x: cx + 225, y: floorY + 28, facing: 'left' }, savedSprite, t, false);
+    renderDetailedOverworldSprite(ctx, { x: cx - 155, y: floorY + 20, facing: 'right' }, 'rowan', t, false);
+    renderDetailedOverworldSprite(ctx, { x: cx - 220, y: floorY + 24, facing: 'right' }, 'marlowe', t, false);
+    renderDetailedOverworldSprite(ctx, { x: cx + 155, y: floorY + 20, facing: 'left' }, 'livy', t, false);
+    renderDetailedOverworldSprite(ctx, { x: cx + 225, y: floorY + 24, facing: 'left' }, savedSprite, t, false);
 
-    // =========================================================================
-    // SLOW, GRACEFUL ASCENSION OF THE FALLEN FRIEND INTO HEAVEN!
-    // =========================================================================
-    const riseP = smoothstep(2.2, 14.2, t);
+    // Slow, graceful ascension stretched cleanly across 28 seconds!
+    const riseP = smoothstep(3.0, 25.5, t);
     const fy = floorY + 18 - riseP * (floorY + 60);
-    const sway = Math.sin(t * 1.9) * 12;
-    const spiritAlpha = 1 - smoothstep(12.2, 14.6, t);
+    const sway = Math.sin(t * 1.6) * 12;
+    const spiritAlpha = 1 - smoothstep(22.8, 26.2, t);
 
     ctx.save();
     ctx.globalAlpha = spiritAlpha;
 
-    // Heavenly aura halo behind the ascending soul
     const aura = ctx.createRadialGradient(cx + sway, fy - 24, 6, cx + sway, fy - 24, 88);
     aura.addColorStop(0, 'rgba(255, 252, 230, 0.88)');
     aura.addColorStop(0.5, 'rgba(255, 214, 102, 0.42)');
@@ -171,8 +195,7 @@ export class Chapter4AscensionScene {
     ctx.arc(cx + sway, fy - 24, 88, 0, Math.PI * 2);
     ctx.fill();
 
-    // Soft glowing angel-light wings gently flapping as they rise!
-    const flap = Math.sin(t * 3.4) * 12;
+    const flap = Math.sin(t * 3.0) * 12;
     ctx.fillStyle = 'rgba(255, 250, 224, 0.72)';
     ctx.shadowColor = '#ffcf56';
     ctx.shadowBlur = 18;
@@ -186,18 +209,15 @@ export class Chapter4AscensionScene {
     }
     ctx.shadowBlur = 0;
 
-    // Golden halo ring above their head
     ctx.strokeStyle = '#fff4b5';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.ellipse(cx + sway, fy - 58, 22, 6, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Render the ascending friend's sprite softly illuminated
     renderDetailedOverworldSprite(ctx, { x: cx + sway, y: fy, facing: 'right' }, fallenSprite, t, false);
     ctx.restore();
 
-    // Gently rising glowing golden feathers & light motes
     ctx.save();
     for (const f of this.feathers) {
       const my = h - (((f.y + t * f.speed) % 1) * h);
@@ -209,45 +229,40 @@ export class Chapter4AscensionScene {
     }
     ctx.restore();
 
-    // Widescreen letterbox + tearful farewell subtitles
-    const barH = Math.max(40, h * 0.095);
+    const topBarH = Math.max(46, h * 0.075);
+    const botBarH = Math.max(106, h * 0.16);
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, w, barH);
-    ctx.fillRect(0, h - barH, w, barH);
+    ctx.fillRect(0, 0, w, topBarH);
+    ctx.fillRect(0, h - botBarH, w, botBarH);
 
     let caption = '';
     let capColor = '#fff4b5';
     if (isPip) {
-      if (t >= 1.2 && t < 5.6) {
-        caption = 'PIP: "Hey... don’t cry, Rowan... I’m glad I got to be your first friend in Firefly City..."';
-      } else if (t >= 5.6 && t < 10.2) {
-        caption = 'PIP: "Take care of Grumblegut and Livy... kick their asses for me, okay?"';
-      } else if (t >= 10.2) {
+      if (t >= 1.2 && t < 9.5) {
+        caption = 'PIP: "Hey... don’t cry, Rowan... I’m so glad I got to be your first friend in Firefly City..."';
+      } else if (t >= 9.5 && t < 18.2) {
+        caption = 'PIP: "Take care of Grumblegut and Livy for me... and kick their asses all the way to the end, okay?"';
+      } else if (t >= 18.2) {
         caption = '— PIP SLOWLY RISES INTO THE GOLDEN LIGHT OF HEAVEN —';
         capColor = '#ffcf56';
       }
     } else {
-      if (t >= 1.2 && t < 5.6) {
+      if (t >= 1.2 && t < 9.5) {
         caption = 'GRUMBLEGUT: "Heh... don’t look so sad, little guy... best squad an old bridge troll ever had..."';
-      } else if (t >= 5.6 && t < 10.2) {
+      } else if (t >= 9.5 && t < 18.2) {
         caption = 'GRUMBLEGUT: "Keep Pip and Livy safe... and don’t ever get cocky again..."';
-      } else if (t >= 10.2) {
+      } else if (t >= 18.2) {
         caption = '— GRUMBLEGUT SLOWLY RISES INTO THE GOLDEN LIGHT OF HEAVEN —';
         capColor = '#ffcf56';
       }
     }
 
     if (caption) {
-      const fSize = Math.max(12, Math.min(20, w * 0.02));
-      ctx.font = `700 ${fSize}px "Space Grotesk", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = capColor;
-      ctx.fillText(filterText(caption), w * 0.5, h - barH * 0.5);
+      drawWrappedCaption(ctx, caption, w, h, botBarH, capColor);
     }
 
-    const fadeIn = 1 - smoothstep(0, 0.7, t);
-    const fadeOut = smoothstep(this.totalDuration - 0.9, this.totalDuration, t);
+    const fadeIn = 1 - smoothstep(0, 0.8, t);
+    const fadeOut = smoothstep(this.totalDuration - 1.0, this.totalDuration, t);
     const blackAlpha = Math.max(fadeIn, fadeOut);
     if (blackAlpha > 0.001) {
       ctx.fillStyle = `rgba(0, 0, 0, ${blackAlpha})`;

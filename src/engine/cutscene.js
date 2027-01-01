@@ -4,7 +4,7 @@
 // crimson blood bursts/decals, audio cues, dialogue, and battle launches.
 // ============================================================================
 
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=20270101v15';
 import { dialogue } from './dialogue.js';
 
 export class CutsceneRunner {

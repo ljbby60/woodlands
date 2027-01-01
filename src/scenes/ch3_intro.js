@@ -12,7 +12,7 @@
 //     with THE ROOT QUEEN rising over the forest canopy!
 // ============================================================================
 
-import { audio } from '../engine/audio.js';
+import { audio } from '../engine/audio.js?v=20270101v15';
 import {
   renderOldTimeyHouse,
   renderPixelTree,

@@ -5,7 +5,7 @@
 //         STRICT TEXT RULE: ONLY "LJSTUDIOS" and "PRESENTED BY LIAM"
 // ============================================================================
 
-import { audio } from '../engine/audio.js';
+import { audio } from '../engine/audio.js?v=20270101v15';
 import { input } from '../engine/input.js';
 import { isKidsMode } from '../engine/content_filter.js';
 

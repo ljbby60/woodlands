@@ -11,13 +11,13 @@
 //   • Beat 4 (16.5–20.5s): Why he guides every lost traveler (including finding Rowan!)
 // ============================================================================
 
-import { audio } from '../engine/audio.js';
+import { audio } from '../engine/audio.js?v=20270101v15';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
   renderStreetLamp,
   renderPixelMushrooms,
-} from '../engine/characters.js?v=20270101v12';
+} from '../engine/characters.js?v=20270101v15';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));

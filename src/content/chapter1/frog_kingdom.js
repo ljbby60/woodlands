@@ -15,7 +15,7 @@
 //   • Zone 14: The Void-Eater's Sanctum (Chapter IV Boss Rematch vs Null Knight!)
 // ============================================================================
 
-import { audio } from '../../engine/audio.js';
+import { audio } from '../../engine/audio.js?v=20270101v15';
 import { modals } from '../../engine/ui_modals.js';
 
 /**

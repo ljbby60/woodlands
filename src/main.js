@@ -2,29 +2,29 @@
 // WOODLANDS — Main Application Bootstrap, HiDPI Retina Loop & Scene Router
 // ============================================================================
 
-import { audio } from './engine/audio.js';
+import { audio } from './engine/audio.js?v=20270101v15';
 import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v12';
-import { BattleEngine } from './engine/battle.js?v=20270101v12';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v12';
-import { BootScene } from './scenes/boot.js?v=20270101v12';
-import { TitleScene } from './scenes/title.js?v=20270101v12';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v12';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v12';
-import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v12';
-import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v12';
-import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v12';
-import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v12';
-import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v12';
-import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v12';
-import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v12';
-import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v12';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v12';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v12';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v12';
+import { WorldEngine } from './engine/world.js?v=20270101v15';
+import { BattleEngine } from './engine/battle.js?v=20270101v15';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v15';
+import { BootScene } from './scenes/boot.js?v=20270101v15';
+import { TitleScene } from './scenes/title.js?v=20270101v15';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v15';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v15';
+import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v15';
+import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v15';
+import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v15';
+import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v15';
+import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v15';
+import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v15';
+import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v15';
+import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v15';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v15';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v15';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v15';
 
 class WoodlandsGame {
   constructor() {
@@ -52,7 +52,7 @@ class WoodlandsGame {
       onChapterEnd: (info) => this.showChapterEnd(info),
       onStartChapter2: () => this.startChapter2(),
       onStartChapter3: () => this.startChapter3(),
-      onPlayCinematic: (cinematicId) => this.playCinematic(cinematicId),
+      onPlayCinematic: (cinematicId, opts) => this.playCinematic(cinematicId, opts),
     });
 
     this.cutscenes = new CutsceneRunner(this.world, (enemyId) => this.launchBattle(enemyId));
@@ -401,15 +401,20 @@ class WoodlandsGame {
     this.endOverlay.classList.remove('hidden');
   }
 
-  playCinematic(cinematicId) {
+  playCinematic(cinematicId, opts = {}) {
     return new Promise((resolve) => {
       const prevMode = this.mode;
       const prevRoomMood = this.world.currentRoom?.musicMood || 'canopy';
+      this.title.exit();
       this.world.hideWorldUI();
       input.setGameplayContext(false);
 
       const onDone = () => {
         this.activeCinematic = null;
+        if (opts.skipRestore) {
+          resolve();
+          return;
+        }
         if (prevMode === 'world' && this.world.currentRoom) {
           this.mode = 'world';
           this.world.hudEl.classList.remove('hidden');
@@ -649,8 +654,10 @@ class WoodlandsGame {
     }
     ensureAngelicAllyJoined(store);
 
-    await this.playCinematic('ch6_heavens_shatter');
+    await this.playCinematic('ch6_heavens_shatter', { skipRestore: true });
     this._fadeTransition(() => {
+      this.title.exit();
+      this.endOverlay.classList.add('hidden');
       this.mode = 'world';
       this.world.enterWorld('ch6_shattered_heavens', 1050, 1345, true);
     });
@@ -658,6 +665,8 @@ class WoodlandsGame {
 
   showChapterEnd({ chapter = 1, title, body }) {
     input.setGameplayContext(false);
+    this.title.exit();
+    this.world.hideWorldUI();
     if (chapter === 1) store.unlockChapter(2);
     if (chapter === 2) store.unlockChapter(3);
     if (chapter === 3) store.unlockChapter(4);
@@ -666,7 +675,7 @@ class WoodlandsGame {
 
     const kickerLabel =
       chapter === 6
-        ? 'WOODLANDS — GRAND FINALE COMPLETE!'
+        ? 'WOODLANDS — THE END'
         : chapter === 5
         ? 'CHAPTER V COMPLETE'
         : chapter === 4
@@ -733,16 +742,30 @@ class WoodlandsGame {
         this.startChapter6();
       });
       actions.append(ch6Btn);
+    } else if (chapter === 6) {
+      const replayBtn = document.createElement('button');
+      replayBtn.className = 'rpg-pill-btn primary';
+      replayBtn.textContent = '👑 REPLAY GRAND FINALE & CREDITS';
+      replayBtn.addEventListener('click', async () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        await this.playCinematic('ch6_grand_finale', { skipRestore: true });
+        this.showChapterEnd({ chapter: 6, title, body });
+      });
+      actions.append(replayBtn);
     }
 
-    const keepBtn = document.createElement('button');
-    keepBtn.className = 'rpg-pill-btn';
-    keepBtn.textContent = 'KEEP EXPLORING';
-    keepBtn.addEventListener('click', () => {
-      audio.playUiConfirm();
-      this.endOverlay.classList.add('hidden');
-      input.setGameplayContext(true);
-    });
+    if (chapter !== 6) {
+      const keepBtn = document.createElement('button');
+      keepBtn.className = 'rpg-pill-btn';
+      keepBtn.textContent = 'KEEP EXPLORING';
+      keepBtn.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        input.setGameplayContext(true);
+      });
+      actions.append(keepBtn);
+    }
 
     const titleBtn = document.createElement('button');
     titleBtn.className = 'rpg-pill-btn';
@@ -752,7 +775,7 @@ class WoodlandsGame {
       this.transitionToTitle();
     });
 
-    actions.append(keepBtn, titleBtn);
+    actions.append(titleBtn);
     this.endOverlay.classList.remove('hidden');
   }
 
@@ -760,54 +783,58 @@ class WoodlandsGame {
     let lastTime = performance.now();
 
     const frame = (now) => {
+      requestAnimationFrame(frame);
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Update active scene
-      if (this.mode === 'boot') {
-        this.boot.update(dt);
-      } else if (this.mode === 'title') {
-        this.title.update(dt);
-      } else if (this.mode === 'ch2_intro') {
-        this.ch2Intro.update(dt);
-      } else if (this.mode === 'ch3_intro') {
-        this.ch3Intro.update(dt);
-      } else if (this.mode === 'cinematic' && this.activeCinematic) {
-        this.activeCinematic.update(dt);
-      } else if (this.mode === 'world') {
-        dialogue.update(dt);
-        this.world.update(dt, this.width, this.height);
-      } else if (this.mode === 'battle') {
-        this.battle.update(dt);
+      try {
+        // Update active scene
+        if (this.mode === 'boot') {
+          this.boot.update(dt);
+        } else if (this.mode === 'title') {
+          this.title.update(dt);
+        } else if (this.mode === 'ch2_intro') {
+          this.ch2Intro.update(dt);
+        } else if (this.mode === 'ch3_intro') {
+          this.ch3Intro.update(dt);
+        } else if (this.mode === 'cinematic' && this.activeCinematic) {
+          this.activeCinematic.update(dt);
+        } else if (this.mode === 'world') {
+          dialogue.update(dt);
+          this.world.update(dt, this.width, this.height);
+        } else if (this.mode === 'battle') {
+          this.battle.update(dt);
+        }
+
+        // Render HiDPI scaled frame
+        this.ctx.save();
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+        if (this.mode === 'unlock') {
+          this.ctx.fillStyle = '#000000';
+          this.ctx.fillRect(0, 0, this.width, this.height);
+        } else if (this.mode === 'boot') {
+          this.boot.render(this.ctx, this.width, this.height);
+        } else if (this.mode === 'title') {
+          this.title.render(this.ctx, this.width, this.height);
+        } else if (this.mode === 'ch2_intro') {
+          this.ch2Intro.render(this.ctx, this.width, this.height);
+        } else if (this.mode === 'ch3_intro') {
+          this.ch3Intro.render(this.ctx, this.width, this.height);
+        } else if (this.mode === 'cinematic' && this.activeCinematic) {
+          this.activeCinematic.render(this.ctx, this.width, this.height);
+        } else if (this.mode === 'world') {
+          this.world.render(this.ctx, this.width, this.height);
+        } else if (this.mode === 'battle') {
+          this.battle.render(this.ctx, this.width, this.height);
+        }
+
+        this.ctx.restore();
+      } catch (err) {
+        console.error('[WOODLANDS FRAME ERROR]', err);
       }
-
-      // Render HiDPI scaled frame
-      this.ctx.save();
-      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-
-      if (this.mode === 'unlock') {
-        this.ctx.fillStyle = '#000000';
-        this.ctx.fillRect(0, 0, this.width, this.height);
-      } else if (this.mode === 'boot') {
-        this.boot.render(this.ctx, this.width, this.height);
-      } else if (this.mode === 'title') {
-        this.title.render(this.ctx, this.width, this.height);
-      } else if (this.mode === 'ch2_intro') {
-        this.ch2Intro.render(this.ctx, this.width, this.height);
-      } else if (this.mode === 'ch3_intro') {
-        this.ch3Intro.render(this.ctx, this.width, this.height);
-      } else if (this.mode === 'cinematic' && this.activeCinematic) {
-        this.activeCinematic.render(this.ctx, this.width, this.height);
-      } else if (this.mode === 'world') {
-        this.world.render(this.ctx, this.width, this.height);
-      } else if (this.mode === 'battle') {
-        this.battle.render(this.ctx, this.width, this.height);
-      }
-
-      this.ctx.restore();
 
       input.clearFrame();
-      requestAnimationFrame(frame);
     };
 
     requestAnimationFrame(frame);

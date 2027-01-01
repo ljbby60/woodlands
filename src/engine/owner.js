@@ -4,7 +4,7 @@
 // Passcode: WOODLANDS
 // ============================================================================
 
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=20270101v15';
 import { store } from './state.js';
 import { modals } from './ui_modals.js';
 
@@ -443,7 +443,7 @@ export class OwnerAccountController {
         },
       },
       {
-        label: '🌅 PLAY: GRAND FINALE SUNRISE ENDING CINEMATIC',
+        label: '👑 PLAY: FULL GRAND FINALE (SUNLIT REALMS -> GOD CASTLE -> THRONE -> CREDITS!)',
         extraClass: 'active-toggle',
         onClick: () => {
           this.closePanel();

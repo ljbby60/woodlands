@@ -2,7 +2,7 @@
 // WOODLANDS — 2D World Exploration Engine ("Void & Vibrance" Rendering)
 // ============================================================================
 
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=20270101v15';
 import { input } from './input.js';
 import { store } from './state.js';
 import { dialogue } from './dialogue.js';
@@ -20,8 +20,8 @@ import {
   renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v12';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v12';
+} from './characters.js?v=20270101v15';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v15';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
@@ -1211,7 +1211,7 @@ export class WorldEngine {
           runCutscene: (name) => this.cutsceneRunner.run(this.cutscenes[name]),
           startBattle: (enemyId, overrides) => this.onLaunchBattle(enemyId, overrides),
           endChapter: (info) => this.onChapterEnd(info),
-          playCinematic: (cinematicId) => (this.onPlayCinematic ? this.onPlayCinematic(cinematicId) : Promise.resolve()),
+          playCinematic: (cinematicId, opts) => (this.onPlayCinematic ? this.onPlayCinematic(cinematicId, opts) : Promise.resolve()),
         });
         this.updateHUD();
       }
@@ -1343,10 +1343,13 @@ export class WorldEngine {
     for (const sl of room.saveLanterns || []) {
       drawList.push({ y: sl.y, fn: () => this._renderSaveLantern(ctx, sl) });
     }
+    const activeNpcSprites = new Set();
     for (const npc of room.npcs || []) {
       if (npc.condition && !npc.condition(store)) continue;
       if (store.isNpcKilled(npc.id)) continue;
-      drawList.push({ y: npc.y, fn: () => this._renderCharacter(ctx, npc, npc.sprite) });
+      const npcSprite = typeof npc.getSprite === 'function' ? npc.getSprite(store) : npc.sprite;
+      activeNpcSprites.add(npcSprite);
+      drawList.push({ y: npc.y, fn: () => this._renderCharacter(ctx, npc, npcSprite) });
     }
     for (const cop of this.policeUnits) {
       drawList.push({
@@ -1361,19 +1364,23 @@ export class WorldEngine {
     const moveVec = input.getMoveVector();
     const playerMoving = !this.isBusy() && Math.hypot(moveVec.x, moveVec.y) > 0.1;
 
-    // Kirby-style recruited squad friends following Rowan!
-    const friends = store.game.partyFriends || [];
-    for (let i = 0; i < friends.length; i++) {
-      const fr = friends[i];
-      const fp = this.friendPositions[i];
-      if (!fp) continue;
-      drawList.push({
-        y: fp.y,
-        fn: () => renderDetailedOverworldSprite(ctx, fp, fr.sprite || 'firefly_folk', this.time, playerMoving),
-      });
+    // Kirby-style recruited squad friends following Rowan (never duplicate NPCs already placed in the room!)
+    if (!room.hideFollowers) {
+      const friends = store.game.partyFriends || [];
+      for (let i = 0; i < friends.length; i++) {
+        const fr = friends[i];
+        const fp = this.friendPositions[i];
+        if (!fp) continue;
+        const fSprite = fr.sprite || 'firefly_folk';
+        if (activeNpcSprites.has(fSprite)) continue;
+        drawList.push({
+          y: fp.y,
+          fn: () => renderDetailedOverworldSprite(ctx, fp, fSprite, this.time, playerMoving),
+        });
+      }
     }
 
-    if (store.game.companion.joined) {
+    if (store.game.companion.joined && !activeNpcSprites.has('marlowe')) {
       drawList.push({
         y: this.companionPos.y,
         fn: () => this._renderCharacter(ctx, this.companionPos, 'marlowe'),
@@ -2604,8 +2611,9 @@ export class WorldEngine {
     const px = w * 0.5 + sx + (store.game.player.x - this.camX) * zoom;
     const py = h * 0.5 + sy + (store.game.player.y - 26 - this.camY) * zoom;
 
-    // Subtle drifting volumetric forest mist bands
     ctx.save();
+
+    // Subtle drifting volumetric forest mist bands
     for (let i = 0; i < 3; i++) {
       const mx = ((this.time * (14 + i * 7) + i * 310) % (w + 400)) - 200;
       const my = h * (0.24 + i * 0.28);

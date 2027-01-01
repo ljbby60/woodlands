@@ -12,7 +12,7 @@
 //     TRUE ENDING SUNRISE CINEMATIC!
 // ============================================================================
 
-import { audio } from '../../engine/audio.js';
+import { audio } from '../../engine/audio.js?v=20270101v15';
 import { modals } from '../../engine/ui_modals.js';
 
 export function ensureAngelicAllyJoined(store) {
@@ -278,6 +278,7 @@ export const CHAPTER6_ROOMS = {
     name: 'CH VI — FINAL CAMPFIRE REUNION',
     width: 960,
     height: 660,
+    hideFollowers: true,
     floorStyle: 'shattered_heavens',
     musicMood: 'title',
     ambientTint: { r: 44, g: 28, b: 42 },
@@ -292,6 +293,7 @@ export const CHAPTER6_ROOMS = {
       {
         id: 'ch6_camp_angel',
         sprite: 'angel_pip',
+        getSprite: (st) => (st.game.flags.ch4FallenAlly === 'troll' ? 'angel_troll' : 'angel_pip'),
         x: 500,
         y: 265,
         prompt: 'TALK TO YOUR ANGELIC FRIEND (FINAL GIFT!)',
@@ -554,16 +556,14 @@ export const CHAPTER6_ROOMS = {
             store.addJournal('GRAND FINALE COMPLETE: Defeated THE ECLIPSE GOD with the full reunited crew and restored the Golden Sun to the Woodlands forever!');
 
             if (playCinematic) {
-              await playCinematic('ch6_grand_finale');
+              await playCinematic('ch6_grand_finale', { skipRestore: true });
             }
 
             if (endChapter) {
               endChapter({
                 chapter: 6,
-                title: 'TRUE ENDING — THE SUN HAS RETURNED',
-                body: `With Rowan, Marlowe, Awakened Livy, Big Ribba, Grumblegut, and Pip united across all six chapters, you ${
-                  res.outcome === 'killed' ? 'shattered' : 'purified'
-                } THE ECLIPSE GOD and brought golden daylight back to the entire Woodlands forever!`,
+                title: 'WOODLANDS — THE END',
+                body: `With the Sun restored across every kingdom, your friends moved on to peaceful lives in sunlit Firefly City—while the world built you the greatest God-Castle ever seen. "I can get used to this."`,
               });
             }
           }

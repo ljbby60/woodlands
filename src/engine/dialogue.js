@@ -2,10 +2,10 @@
 // WOODLANDS — Dialogue System (Animated Portraits, Rich Markup & Choices)
 // ============================================================================
 
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=20270101v15';
 import { input } from './input.js';
 import { store, TEXT_SPEED_CPS } from './state.js';
-import { renderDetailedPortrait } from './characters.js?v=20270101v12';
+import { renderDetailedPortrait } from './characters.js?v=20270101v15';
 import { filterText } from './content_filter.js';
 
 // Parses markup like: "What the {red}{shake}fuck{/} is that {cyan}lantern{/}?"
