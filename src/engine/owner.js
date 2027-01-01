@@ -7,9 +7,9 @@
 import { audio } from './audio.js';
 import { store } from './state.js';
 import { modals } from './ui_modals.js';
-import { maintenance } from './maintenance.js';
+import { maintenance } from './maintenance.js?v=20270101v1';
 
-const OWNER_PASSCODE = 'WOODLANDS';
+const OWNER_PASSCODE = '1';
 
 export class OwnerAccountController {
   constructor(callbacks) {
