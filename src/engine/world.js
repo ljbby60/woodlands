@@ -1126,6 +1126,7 @@ export class WorldEngine {
 
     for (const item of candidates) {
       if (item.condition && !item.condition(store)) continue;
+      if (item.id && store.isNpcKilled(item.id)) continue;
       const d = Math.hypot(p.x - item.x, p.y - item.y);
       if (d < bestDist) {
         bestDist = d;

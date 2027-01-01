@@ -7,16 +7,16 @@ import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v4';
-import { BattleEngine } from './engine/battle.js?v=20270101v4';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v4';
+import { WorldEngine } from './engine/world.js?v=20270101v5';
+import { BattleEngine } from './engine/battle.js?v=20270101v5';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v5';
 import { BootScene } from './scenes/boot.js';
-import { TitleScene } from './scenes/title.js?v=20270101v4';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v4';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v4';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v4';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v4';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v4';
+import { TitleScene } from './scenes/title.js?v=20270101v5';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v5';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v5';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v5';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v5';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v5';
 
 class WoodlandsGame {
   constructor() {
@@ -142,7 +142,7 @@ class WoodlandsGame {
       store.game.flags.introCutsceneSeen = true;
       this.world.enterWorld('neon_canopy', 465, 420, true);
     }
-    this.launchBattle(enemyId);
+    this.launchBattle(enemyId, null, { standalone: true });
   }
 
   ownerSkipToEnding(outcome) {
@@ -236,7 +236,48 @@ class WoodlandsGame {
     });
   }
 
-  async launchBattle(enemyId, overrides = null) {
+  /**
+   * Immediately records boss defeat flags so defeated/spared bosses ALWAYS disappear
+   * from their rooms — whether beaten normally, after a Game Over retry, or via Owner Console!
+   */
+  _recordBossVictory(enemyId, outcome) {
+    if (outcome !== 'killed' && outcome !== 'spared') return;
+    const f = store.game.flags;
+    if (enemyId === 'snare_maw') {
+      f.snareMawCleared = true;
+      f.snareMawOutcome = outcome;
+    } else if (enemyId === 'hollow_warden') {
+      f.wardenCleared = true;
+      f.wardenDefeated = true;
+      f.wardenOutcome = outcome;
+    } else if (enemyId === 'briar_duchess') {
+      f.duchessCleared = true;
+      f.duchessOutcome = outcome;
+    } else if (enemyId === 'canopy_sovereign') {
+      f.sovereignDefeated = true;
+      f.sovereignOutcome = outcome;
+      f.chapter1Complete = true;
+      store.unlockChapter(2);
+    } else if (enemyId === 'bridge_troll') {
+      f.bridgeTrollCleared = true;
+      f.bridgeTrollOutcome = outcome;
+      if (outcome === 'killed') {
+        store.markNpcKilled('bridge_troll', { roomId: 'firefly_bridge', x: 560, y: 340, name: 'Grumblegut' });
+      }
+    } else if (enemyId === 'ironclad_watchman') {
+      f.watchmanCleared = true;
+    } else if (enemyId === 'gilded_mayor') {
+      f.mayorDefeated = true;
+      f.chapter2Complete = true;
+      store.game.chapter = Math.max(store.game.chapter, 3);
+      store.unlockChapter(3);
+    } else if (enemyId === 'root_queen') {
+      f.rootQueenDefeated = true;
+      f.chapter3Complete = true;
+    }
+  }
+
+  async launchBattle(enemyId, overrides = null, opts = {}) {
     const prevRoomMood = this.world.currentRoom?.musicMood || 'thicket';
     this.world.hideWorldUI();
     this.mode = 'battle';
@@ -248,11 +289,41 @@ class WoodlandsGame {
       return result;
     }
 
+    // Record boss defeat IMMEDIATELY before rendering world or auto-saving so the boss vanishes right away!
+    this._recordBossVictory(enemyId, result.outcome);
+
     this.mode = 'world';
+    this.world.nearestInteractable = null;
+    if (this.world.promptEl) this.world.promptEl.classList.add('hidden');
     this.world.hudEl.classList.remove('hidden');
     this.world.updateHUD();
     this.world.autoSave(false);
     audio.playExplorationTheme(prevRoomMood);
+
+    // If this battle was retried after Game Over (standalone) or launched directly,
+    // also present the Chapter Complete screen for Chapter Final Bosses!
+    if (opts.standalone && (result.outcome === 'killed' || result.outcome === 'spared')) {
+      if (enemyId === 'canopy_sovereign') {
+        this.showChapterEnd({
+          chapter: 1,
+          title: result.outcome === 'killed' ? 'CROWN OF CRIMSON' : 'THE FLAME REMEMBERED',
+          body: 'You defeated The Canopy Sovereign! Chapter II (Firefly City) is now UNLOCKED!',
+        });
+      } else if (enemyId === 'gilded_mayor') {
+        this.showChapterEnd({
+          chapter: 2,
+          title: 'END OF CHAPTER II — FIREFLY CITY',
+          body: 'You defeated The Gilded Mayor at the Lantern Spire! Chapter III (Livy & The Rift) is now UNLOCKED!',
+        });
+      } else if (enemyId === 'root_queen') {
+        this.showChapterEnd({
+          chapter: 3,
+          title: 'END OF CHAPTER III — THE EMERALD RIFT',
+          body: 'You defeated The Root Queen and saved Firefly City from the Emerald Rift!',
+        });
+      }
+    }
+
     return result;
   }
 
@@ -273,7 +344,7 @@ class WoodlandsGame {
       audio.playUiConfirm();
       store.game.player.hp = store.game.player.maxHp;
       this.endOverlay.classList.add('hidden');
-      this.launchBattle(enemyId);
+      this.launchBattle(enemyId, null, { standalone: true });
     });
 
     const titleBtn = document.createElement('button');
