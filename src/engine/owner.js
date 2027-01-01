@@ -322,7 +322,7 @@ export class OwnerAccountController {
         },
       },
       {
-        label: '👑 WARP: ROYAL FROG KINGDOM (MAIN PLAZA)',
+        label: '👑 WARP: ROYAL FROG KINGDOM (MEGA-CASTLE & GUARDS)',
         extraClass: 'active-toggle',
         onClick: () => {
           store.game.chapter = 4;
@@ -333,11 +333,11 @@ export class OwnerAccountController {
             store.game.flags.ch4FallenAlly = 'pip';
           }
           this.closePanel();
-          this.cb.warpToRoom('ch4_frog_kingdom', 1050, 1280);
+          this.cb.warpToRoom('ch4_frog_kingdom', 1200, 745);
         },
       },
       {
-        label: '🧪 WARP: GILDED APOTHECARY (9,999 G POTION)',
+        label: '🧪 WARP: GILDED APOTHECARY CASTLE (9,999 G POTION)',
         onClick: () => {
           store.game.chapter = 4;
           store.markPreviousChapterBossesCleared(4);
@@ -346,12 +346,13 @@ export class OwnerAccountController {
         },
       },
       {
-        label: '👑 WARP: KING RIBBERT’S PALACE (BLESSING)',
+        label: '👑 WARP: KING RIBBERT’S IMPERIAL THRONE ROOM',
         onClick: () => {
           store.game.chapter = 4;
           store.markPreviousChapterBossesCleared(4);
+          store.game.flags.ch4PalaceSearched = true;
           this.closePanel();
-          this.cb.warpToRoom('frog_palace_hall', 460, 420);
+          this.cb.warpToRoom('frog_palace_hall', 560, 565);
         },
       },
       {

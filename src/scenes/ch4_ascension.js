@@ -7,7 +7,7 @@
 
 import { audio } from '../engine/audio.js';
 import { filterText } from '../engine/content_filter.js';
-import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v8';
+import { renderDetailedOverworldSprite } from '../engine/characters.js?v=20270101v9';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));

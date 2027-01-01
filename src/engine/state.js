@@ -100,6 +100,7 @@ export function createFreshGameState() {
       ch4TragedySeen: false,
       ch4SavedAlly: null,       // 'troll' | 'pip'
       ch4FallenAlly: null,      // 'pip' | 'troll'
+      ch4PalaceSearched: false, // Mandatory Royal Guard security search outside Frog King's Mega-Castle
       ch4RoyalBlessing: false,
       ch4NullKnightDefeated: false,
       chapter4Complete: false,

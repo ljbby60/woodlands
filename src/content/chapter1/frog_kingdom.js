@@ -229,8 +229,8 @@ export const FROG_KINGDOM_ROOMS = {
         w: 160,
         h: 65,
         toRoom: 'ch4_frog_kingdom',
-        toX: 1050,
-        toY: 1410,
+        toX: 1200,
+        toY: 1705,
         color: '#ffcf56',
         label: '▲ ROYAL FROG KINGDOM',
         condition: (st) => st.game.flags.ch4TragedySeen,
@@ -239,134 +239,157 @@ export const FROG_KINGDOM_ROOMS = {
   },
 
   // ==========================================================================
-  // ZONE 13: MASSIVE CHAPTER IV HUB — THE ROYAL FROG KINGDOM (2100x1560!)
-  //   • Opulent marble & gold-trimmed royal lily metropolis!
+  // ZONE 13: MASSIVE CHAPTER IV HUB — THE ROYAL FROG KINGDOM (2400x1860!)
+  //   • EVERY SINGLE HOUSE is a HUGE GIANT STONE-AND-GOLD CASTLE!
+  //   • KING RIBBERT IV'S PALACE is an UNREALISTICALLY HUGE 3-TIER IMPERIAL
+  //     MEGA-CASTLE guarded by a battalion of Royal Frog Guards who MUST
+  //     politely search your pockets before letting you inside!
   //   • Everybody is rich, royal, and GENUINELY KIND GOOD GUYS!
-  //   • Single basic potions cost an insane 9,999+ GOLD, yet NO ONE EVER
-  //     makes fun of you for not having enough money!
   // ==========================================================================
   ch4_frog_kingdom: {
     id: 'ch4_frog_kingdom',
     name: 'CH IV — THE ROYAL FROG KINGDOM',
-    width: 2100,
-    height: 1560,
+    width: 2400,
+    height: 1860,
     floorStyle: 'forest_city',
     musicMood: 'firefly',
     ambientTint: { r: 22, g: 58, b: 68 },
     sporePalette: ['#ffcf56', '#63e6a8', '#2cf4ff', '#fff4b5'],
     paths: [
-      // Grand Royal Gold-Trimmed North-South Promenade (South Entry -> Royal Palace!)
-      { x: 950, y: 290, w: 200, h: 1240, r: 26, color: 'rgba(54, 52, 68, 0.94)', edgeColor: 'rgba(255, 207, 86, 0.65)' },
-      // East-West Royal Boulevard (West Lily Gardens <-> Plaza <-> East Null Sanctum!)
-      { x: 40, y: 710, w: 2020, h: 160, r: 26, color: 'rgba(54, 52, 68, 0.94)', edgeColor: 'rgba(255, 207, 86, 0.6)' },
-      // North Noble Terrace (Apothecary -> Palace -> Tea Parlor)
-      { x: 300, y: 425, w: 1500, h: 120, r: 24, color: 'rgba(48, 48, 66, 0.92)', edgeColor: 'rgba(44, 244, 255, 0.45)' },
-      // South Estate Avenue
-      { x: 340, y: 1185, w: 1420, h: 125, r: 24, color: 'rgba(48, 46, 62, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.45)' },
-      // West & East Royal Connectors
-      { x: 430, y: 435, w: 115, h: 820, r: 20, color: 'rgba(46, 46, 62, 0.9)' },
-      { x: 1560, y: 435, w: 115, h: 820, r: 20, color: 'rgba(46, 46, 62, 0.9)' },
+      // Grand Imperial North-South Promenade (South Entry -> Royal Plaza -> Mega-Castle Gates!)
+      { x: 1090, y: 580, w: 220, h: 1245, r: 26, color: 'rgba(54, 52, 68, 0.94)', edgeColor: 'rgba(255, 207, 86, 0.72)' },
+      // Central East-West Royal Boulevard (West Lily Gardens <-> Royal Fountain <-> East Null Sanctum!)
+      { x: 40, y: 970, w: 2320, h: 160, r: 26, color: 'rgba(54, 52, 68, 0.94)', edgeColor: 'rgba(255, 207, 86, 0.65)' },
+      // North Castle Courtyard Terrace (Apothecary Castle -> Mega-Castle -> Tea Parlor Castle)
+      { x: 320, y: 745, w: 1760, h: 118, r: 24, color: 'rgba(48, 48, 66, 0.92)', edgeColor: 'rgba(44, 244, 255, 0.5)' },
+      // South Castle Avenue (Lady Lilypad's Castle -> South Promenade -> Royal Knight Keep)
+      { x: 360, y: 1515, w: 1680, h: 120, r: 24, color: 'rgba(48, 46, 62, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.5)' },
+      // West & East Royal Castle Connectors
+      { x: 415, y: 750, w: 115, h: 875, r: 20, color: 'rgba(46, 46, 62, 0.9)' },
+      { x: 1870, y: 750, w: 115, h: 875, r: 20, color: 'rgba(46, 46, 62, 0.9)' },
     ],
     ruinCircles: [
-      { x: 1050, y: 790, rx: 165, ry: 105, color: 'rgba(255, 207, 86, 0.85)' },
+      { x: 1200, y: 1050, rx: 175, ry: 110, color: 'rgba(255, 207, 86, 0.88)' },
     ],
     houses: [
       {
+        // UNREALISTICALLY HUGE 3-TIER IMPERIAL MEGA-CASTLE FOR KING RIBBERT IV!
         id: 'frog_palace',
-        x: 1050,
-        y: 355,
-        w: 360,
-        h: 215,
-        roofColor: '#22386e',
-        wallColor: '#4c4654',
-        trimColor: '#d4962a',
+        x: 1200,
+        y: 630,
+        w: 780,
+        h: 430,
+        isMegaPalace: true,
+        roofColor: '#1e3570',
+        wallColor: '#e2dacb',
+        bannerColor: '#c91438',
         accentColor: '#ffcf56',
-        sign: '👑 KING RIBBERT’S ROYAL PALACE',
+        sign: '👑 KING RIBBERT IV’S IMPERIAL MEGA-CASTLE',
       },
       {
+        // HUGE GIANT CASTLE #1: Gilded Lily Apothecary
         id: 'frog_apothecary_house',
         x: 470,
-        y: 420,
-        w: 270,
-        h: 158,
-        roofColor: '#361b4d',
-        wallColor: '#4a4354',
-        trimColor: '#d4962a',
+        y: 740,
+        w: 370,
+        h: 265,
+        isCastle: true,
+        roofColor: '#3d1c5e',
+        wallColor: '#dcd4c5',
+        bannerColor: '#2cf4ff',
         accentColor: '#2cf4ff',
-        sign: '◈ GILDED APOTHECARY (9,999 G)',
+        sign: '🏰 GILDED APOTHECARY CASTLE (9,999 G)',
       },
       {
+        // HUGE GIANT CASTLE #2: Chef Tadpole's Royal Tea Parlor
         id: 'frog_tea_house',
-        x: 1630,
-        y: 420,
-        w: 260,
-        h: 156,
-        roofColor: '#19473a',
-        wallColor: '#4a4650',
-        trimColor: '#d4962a',
+        x: 1930,
+        y: 740,
+        w: 370,
+        h: 265,
+        isCastle: true,
+        roofColor: '#175240',
+        wallColor: '#dcd4c5',
+        bannerColor: '#63e6a8',
         accentColor: '#63e6a8',
-        sign: '✦ ROYAL TEA PARLOR (FREE HEAL)',
+        sign: '🏰 ROYAL TEA CASTLE (FREE HEAL)',
       },
       {
+        // HUGE GIANT CASTLE #3: Lady Lilypad's Royal Estate
         id: 'frog_duchess_house',
-        x: 500,
-        y: 1190,
-        w: 250,
-        h: 154,
-        roofColor: '#4d1b3b',
-        wallColor: '#4a424e',
-        trimColor: '#d4962a',
+        x: 520,
+        y: 1510,
+        w: 370,
+        h: 265,
+        isCastle: true,
+        roofColor: '#591b42',
+        wallColor: '#dcd4c5',
+        bannerColor: '#ff2ebd',
         accentColor: '#ffcf56',
-        sign: '★ LADY LILYPAD’S ESTATE',
+        sign: '🏰 LADY LILYPAD’S CASTLE',
+      },
+      {
+        // HUGE GIANT CASTLE #4: Royal Frog Knights' Keep
+        id: 'frog_knight_keep_house',
+        x: 1880,
+        y: 1510,
+        w: 370,
+        h: 265,
+        isCastle: true,
+        roofColor: '#213a6e',
+        wallColor: '#dcd4c5',
+        bannerColor: '#ffcf56',
+        accentColor: '#ffcf56',
+        sign: '🏰 ROYAL KNIGHTS’ KEEP',
       },
     ],
     streetLamps: [
-      { x: 260, y: 695 },
-      { x: 640, y: 695 },
-      { x: 890, y: 695 },
-      { x: 1210, y: 695 },
-      { x: 1460, y: 695 },
-      { x: 1840, y: 695 },
-      { x: 890, y: 925 },
-      { x: 1210, y: 925 },
-      { x: 920, y: 1365 },
-      { x: 1180, y: 1365 },
-      { x: 740, y: 425 },
-      { x: 1360, y: 425 },
+      { x: 260, y: 955 },
+      { x: 670, y: 955 },
+      { x: 1020, y: 955 },
+      { x: 1380, y: 955 },
+      { x: 1730, y: 955 },
+      { x: 2140, y: 955 },
+      { x: 1020, y: 1185 },
+      { x: 1380, y: 1185 },
+      { x: 1065, y: 1645 },
+      { x: 1335, y: 1645 },
+      { x: 960, y: 695 },
+      { x: 1440, y: 695 },
     ],
     trees: [
-      { x: 135, y: 180, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.55)' },
-      { x: 730, y: 145, scale: 1.3, rimColor: 'rgba(255, 207, 86, 0.5)' },
-      { x: 1370, y: 145, scale: 1.3, rimColor: 'rgba(255, 207, 86, 0.5)' },
-      { x: 1965, y: 180, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.55)' },
-      { x: 120, y: 520, scale: 1.3 },
-      { x: 1980, y: 520, scale: 1.3 },
-      { x: 120, y: 1040, scale: 1.3 },
-      { x: 1980, y: 1040, scale: 1.3 },
-      { x: 170, y: 1445, scale: 1.35 },
-      { x: 820, y: 1465, scale: 1.25 },
-      { x: 1280, y: 1465, scale: 1.25 },
-      { x: 1930, y: 1445, scale: 1.35 },
+      { x: 135, y: 210, scale: 1.4, rimColor: 'rgba(255, 207, 86, 0.55)' },
+      { x: 700, y: 210, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.5)' },
+      { x: 1700, y: 210, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.5)' },
+      { x: 2265, y: 210, scale: 1.4, rimColor: 'rgba(255, 207, 86, 0.55)' },
+      { x: 120, y: 660, scale: 1.35 },
+      { x: 2280, y: 660, scale: 1.35 },
+      { x: 120, y: 1320, scale: 1.35 },
+      { x: 2280, y: 1320, scale: 1.35 },
+      { x: 185, y: 1745, scale: 1.35 },
+      { x: 930, y: 1755, scale: 1.25 },
+      { x: 1470, y: 1755, scale: 1.25 },
+      { x: 2215, y: 1745, scale: 1.35 },
     ],
     mushrooms: [
-      { x: 840, y: 650, color: '#ffcf56', scale: 1.2 },
-      { x: 1260, y: 650, color: '#2cf4ff', scale: 1.2 },
-      { x: 840, y: 940, color: '#63e6a8', scale: 1.2 },
-      { x: 1260, y: 940, color: '#ffcf56', scale: 1.2 },
+      { x: 970, y: 920, color: '#ffcf56', scale: 1.2 },
+      { x: 1430, y: 920, color: '#2cf4ff', scale: 1.2 },
+      { x: 970, y: 1210, color: '#63e6a8', scale: 1.2 },
+      { x: 1430, y: 1210, color: '#ffcf56', scale: 1.2 },
     ],
     saveLanterns: [
       {
-        x: 1050,
-        y: 790,
+        x: 1200,
+        y: 1050,
         isSave: true,
         prompt: 'ROYAL FOUNTAIN SAVE LANTERN',
-        flavor: 'Golden water lilies drift gently across the Royal Frog Plaza. Everybody here treats you with warm kindness. {gold}(HP restored.){/}',
+        flavor: 'Towering golden castles gleam on every corner of the Royal Frog Kingdom. Everybody here treats you with warm kindness. {gold}(HP restored.){/}',
       },
     ],
     interactables: [
       {
-        x: 1950,
-        y: 790,
+        x: 2245,
+        y: 1050,
         prompt: 'ROYAL EAST GATE (LOCKED)',
         condition: (st) => !st.game.flags.ch4RoyalBlessing,
         onInteract: async ({ dialogue }) => {
@@ -376,18 +399,238 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_guard',
               mood: 'neutral',
               voice: 'frog',
-              text: 'Halt with all due respect, noble friend! Beyond this East Gate lies {red}The Null Knight’s Sanctum{/}. Please visit {gold}King Ribbert IV{/} in the northern Royal Palace first so he can grant you the {cyan}Royal Frog Blessing{/}!',
+              text: 'Halt with all due respect, noble friend! Beyond this East Gate lies {red}The Null Knight’s Sanctum{/}. Please visit {gold}King Ribbert IV{/} in his giant Imperial Mega-Castle up north first so he can grant you the {cyan}Royal Frog Blessing{/}!',
             },
           ]);
         },
       },
     ],
     npcs: [
+      // ======================================================================
+      // MANDATORY ROYAL SECURITY SEARCH CHECKPOINT AT THE MEGA-CASTLE GATES!
+      // ======================================================================
+      {
+        id: 'frog_palace_search_captain',
+        sprite: 'frog_guard',
+        x: 1200,
+        y: 676,
+        prompt: 'ROYAL SECURITY SEARCH (ENTER MEGA-CASTLE)',
+        condition: (st) => !st.game.flags.ch4PalaceSearched,
+        onInteract: async ({ store, dialogue, world }) => {
+          const inv = store.game.inventory || [];
+          const hasWand = Boolean(
+            store.game.wandEquipped ||
+            inv.some((it) => it.id === 'elder_wand' || it.id === 'spark_wand')
+          );
+          const hasSimmils = inv.some((it) => it.id === 'simmils_bag' && it.qty > 0);
+          const weaponName = store.game.player.weapon || 'Pocketknife';
+          const potionCount = inv
+            .filter((it) => it.id !== 'elder_wand' && it.id !== 'spark_wand' && it.id !== 'simmils_bag')
+            .reduce((sum, it) => sum + (it.qty || 0), 0);
+
+          const lines = [
+            {
+              speaker: 'CAPTAIN SIR RIBBSALOT (ROYAL SECURITY)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'HALT, noble travelers! Before ANYONE steps foot inside {gold}King Ribbert IV’s Imperial Mega-Castle{/}, Royal Protocol requires a full, polite security search! Arms out wide, ribbit!',
+            },
+            {
+              speaker: 'CAPTAIN SIR RIBBSALOT (ROYAL SECURITY)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: `*pat pat* Checking your pockets... hmm! One {cyan}${weaponName}{/} and {gold}${potionCount} travel items{/}. Everything neatly packed!`,
+            },
+          ];
+
+          if (hasWand) {
+            lines.push({
+              speaker: 'CAPTAIN SIR RIBBSALOT (ROYAL SECURITY)',
+              portrait: 'frog_guard',
+              mood: 'shocked',
+              voice: 'frog',
+              text: 'WHOA—a glowing {magenta}Magic Wand{/}?! Very fancy! Please keep the safety charm on while admiring the palace stained glass, ribbit!',
+            });
+          }
+
+          if (hasSimmils) {
+            lines.push({
+              speaker: 'CAPTAIN SIR RIBBSALOT (ROYAL SECURITY)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: '*sniff sniff* ...Wait, is that a {cyan}Bag of Simmils{/} from Firefly City?! Haha, don’t sweat it—it’s 100% legal in the Royal Frog Kingdom too, ribbit!',
+            });
+          }
+
+          lines.push(
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'Never thought I’d get frisked by a six-foot frog in solid gold armor. We good to see the King?',
+            },
+            {
+              speaker: 'CAPTAIN SIR RIBBSALOT (ROYAL SECURITY)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'ALL CLEAR!! Not a single dark-void curse on you! {gold}ROYAL KNIGHTS—STAND ASIDE AND OPEN THE IMPERIAL GATES!!{/} King Ribbert awaits upon his Golden Throne!',
+            }
+          );
+
+          await dialogue.say(lines);
+          store.game.flags.ch4PalaceSearched = true;
+          audio.playSaveChime();
+          world.triggerFlash('#ffcf56', 0.35);
+          world.autoSave(false);
+          modals.showSaveToast('🛡️ SECURITY SEARCH PASSED — MEGA-CASTLE GATES OPEN!');
+        },
+      },
+      {
+        // Captain steps cleanly aside to the left of the red carpet once search is complete!
+        id: 'frog_palace_search_captain_cleared',
+        sprite: 'frog_guard',
+        x: 1112,
+        y: 676,
+        prompt: 'TALK TO CAPTAIN SIR RIBBSALOT',
+        condition: (st) => Boolean(st.game.flags.ch4PalaceSearched),
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'CAPTAIN SIR RIBBSALOT (ROYAL SECURITY)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Security clearance confirmed, honored guests! Walk straight through the grand golden double gates—King Ribbert IV and his Royal Knights await you in the Throne Room!',
+            },
+          ]);
+        },
+      },
+
+      // ======================================================================
+      // BATTALION OF ROYAL FROG GUARDS FLANKING THE UNREALISTICALLY HUGE PALACE!
+      // ======================================================================
+      {
+        id: 'frog_gate_guard_l1',
+        sprite: 'frog_guard',
+        x: 1035,
+        y: 676,
+        prompt: 'TALK TO ROYAL GUARD HOPPER',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR HOPPER (PALACE GUARD)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Twelve towers, forty-eight velvet chandeliers, and a solid-gold frog crown the size of a barn! King Ribbert insisted nobody ever miss the palace from space, ribbit!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_guard_r1',
+        sprite: 'frog_guard',
+        x: 1365,
+        y: 676,
+        prompt: 'TALK TO ROYAL GUARD LILIAN',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'DAME LILIAN (PALACE GUARD)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'We search every single visitor at the gates—even dukes and archmages! Nobody sneaks a speck of dark magic past our royal watch, ribbit!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_guard_l2',
+        sprite: 'frog_guard',
+        x: 1055,
+        y: 770,
+        prompt: 'TALK TO ROYAL GUARD BRAMBLE',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR BRAMBLE (PALACE GUARD)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Even the smallest cottage in our kingdom is a giant marble castle! And King Ribbert’s palace? Three times bigger than all of ’em combined!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_guard_r2',
+        sprite: 'frog_guard',
+        x: 1345,
+        y: 770,
+        prompt: 'TALK TO ROYAL GUARD PADWICK',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR PADWICK (PALACE GUARD)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Wait ’til you see inside the Throne Room! Gleaming marble tiles, stained-glass sunbeams, eight sworn Royal Knights, and the fanciest golden throne in the Woodlands!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_guard_l3',
+        sprite: 'frog_guard',
+        x: 1055,
+        y: 865,
+        prompt: 'TALK TO ROYAL GUARD MOSS',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR MOSS (PALACE GUARD)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Step right up to Captain Sir Ribbsalot by the red carpet for your quick security pat-down! We promise we’re the friendliest royal security in history, ribbit!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_gate_guard_r3',
+        sprite: 'frog_guard',
+        x: 1345,
+        y: 865,
+        prompt: 'TALK TO ROYAL GUARD FINN',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR FINN (PALACE GUARD)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'If you’re feeling worn down after the Ashen Threshold, Chef Tadpole’s Tea Castle to the east serves free warm royal tea all day long!',
+            },
+          ]);
+        },
+      },
+
+      // ======================================================================
+      // KIND ROYAL FROG CITIZENS & KINGDOM GUARDS
+      // ======================================================================
       {
         id: 'frog_sir_ribbington',
         sprite: 'frog_guard',
-        x: 940,
-        y: 1245,
+        x: 1085,
+        y: 1575,
         prompt: 'TALK TO SIR RIBBINGTON',
         onInteract: async ({ store, dialogue }) => {
           const fallen = store.game.flags.ch4FallenAlly === 'troll' ? 'Grumblegut' : 'Pip';
@@ -397,14 +640,14 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_guard',
               mood: 'neutral',
               voice: 'frog',
-              text: `Welcome to the {gold}Royal Frog Kingdom{/}, brave travelers! Word reached our gates of your terrible loss of {cyan}${fallen}{/} at the Ashen Threshold... our whole kingdom mourns with you, ribbit.`,
+              text: `Welcome to the {gold}Royal Frog Kingdom{/}, brave travelers! Word reached our castle gates of your terrible loss of {cyan}${fallen}{/} at the Ashen Threshold... our whole kingdom mourns with you, ribbit.`,
             },
             {
               speaker: 'SIR RIBBINGTON (ROYAL GUARD)',
               portrait: 'frog_guard',
               mood: 'neutral',
               voice: 'frog',
-              text: 'Please rest at {cyan}Chef Tadpole’s Tea Parlor{/} (always free for guests!), visit the {gold}Gilded Apothecary{/}, explore the {cyan}West Lily Gardens{/}, and speak with {gold}King Ribbert IV{/} in the grand northern palace!',
+              text: 'Every home here is a grand marble castle! Visit the {gold}Gilded Apothecary Castle{/}, sip free tea at the {cyan}Royal Tea Castle{/}, and head straight north to {gold}King Ribbert IV’s Imperial Mega-Castle{/} (just let the gate guards search your pockets first!).',
             },
           ]);
         },
@@ -412,8 +655,8 @@ export const FROG_KINGDOM_ROOMS = {
       {
         id: 'frog_duke_croaksworth',
         sprite: 'frog_noble',
-        x: 1185,
-        y: 785,
+        x: 1345,
+        y: 1045,
         prompt: 'TALK TO DUKE CROAKSWORTH',
         onInteract: async ({ dialogue }) => {
           await dialogue.say([
@@ -422,14 +665,14 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_noble',
               mood: 'neutral',
               voice: 'frog',
-              text: 'Good day, my splendid friends! Ah—if you visit Lord Hopper’s Apothecary, please don’t feel even a shred of embarrassment over the {gold}9,999 Gold{/} price tag on basic potions!',
+              text: 'Good day, my splendid friends! Ah—if you visit Lord Hopper’s Apothecary Castle, please don’t feel even a shred of embarrassment over the {gold}9,999 Gold{/} price tag on basic potions!',
             },
             {
               speaker: 'DUKE CROAKSWORTH',
               portrait: 'frog_noble',
               mood: 'neutral',
               voice: 'frog',
-              text: 'We frogs happen to live atop an ancient golden lily mine, so our economy is hilariously inflated—we would NEVER look down on a guest for carrying honest coin. You’re heroes in our eyes, ribbit!',
+              text: 'We frogs happen to live atop an ancient golden lily mine—that’s why even our regular houses are giant castles! Yet we would NEVER look down on a guest for carrying honest coin. You’re heroes in our eyes, ribbit!',
             },
           ]);
         },
@@ -437,8 +680,8 @@ export const FROG_KINGDOM_ROOMS = {
       {
         id: 'frog_countess_hopperton',
         sprite: 'frog_noble',
-        x: 880,
-        y: 785,
+        x: 1030,
+        y: 1045,
         prompt: 'TALK TO COUNTESS HOPPERTON',
         onInteract: async ({ dialogue }) => {
           await dialogue.say([
@@ -455,8 +698,8 @@ export const FROG_KINGDOM_ROOMS = {
       {
         id: 'frog_east_guard',
         sprite: 'frog_guard',
-        x: 1870,
-        y: 745,
+        x: 2155,
+        y: 1005,
         prompt: 'TALK TO CAPTAIN CROAK',
         onInteract: async ({ store, dialogue }) => {
           await dialogue.say([
@@ -467,38 +710,72 @@ export const FROG_KINGDOM_ROOMS = {
               voice: 'frog',
               text: store.game.flags.ch4RoyalBlessing
                 ? 'King Ribbert’s {gold}Royal Frog Blessing{/} shines upon you! The East Gate to {red}The Void-Eater’s Sanctum{/} is wide open. Give that Null Knight hell—uh, give him royal justice, ribbit!'
-                : 'Speak to {gold}King Ribbert IV{/} in the grand northern palace! His blessing is the only thing that cracks The Null Knight’s anti-god armor.',
+                : 'Pass security at {gold}King Ribbert IV’s Mega-Castle{/} up north and ask for his blessing! It’s the only thing that cracks The Null Knight’s anti-god armor.',
             },
           ]);
         },
       },
     ],
     colliders: [
-      { x: 0, y: 0, w: 2100, h: 155 },
-      { x: 0, y: 1475, w: 950, h: 85 },
-      { x: 1150, y: 1475, w: 950, h: 85 },
-      { x: 0, y: 0, w: 85, h: 705 },
-      { x: 0, y: 875, w: 85, h: 685 },
-      { x: 2015, y: 0, w: 85, h: 705 },
-      { x: 2015, y: 875, w: 85, h: 685 },
+      { x: 0, y: 0, w: 2400, h: 165 },
+      { x: 0, y: 1775, w: 1090, h: 85 },
+      { x: 1310, y: 1775, w: 1090, h: 85 },
+      { x: 0, y: 0, w: 85, h: 965 },
+      { x: 0, y: 1135, w: 85, h: 725 },
+      { x: 2315, y: 0, w: 85, h: 965 },
+      { x: 2315, y: 1135, w: 85, h: 725 },
       // East gate locked until King Ribbert grants the Royal Blessing
-      { x: 1965, y: 705, w: 60, h: 170, condition: (st) => !st.game.flags.ch4RoyalBlessing },
-      // 4 Walkable Royal Building Footprints with Open Front Doors!
-      { x: 870, y: 155, w: 145, h: 195 }, { x: 1085, y: 155, w: 145, h: 195 }, { x: 1015, y: 155, w: 70, h: 140 },
-      { x: 335, y: 265, w: 105, h: 150 }, { x: 500, y: 265, w: 105, h: 150 }, { x: 440, y: 265, w: 60, h: 105 },
-      { x: 1500, y: 265, w: 100, h: 150 }, { x: 1660, y: 265, w: 100, h: 150 }, { x: 1600, y: 265, w: 60, h: 105 },
-      { x: 375, y: 1040, w: 95, h: 145 }, { x: 530, y: 1040, w: 95, h: 145 }, { x: 470, y: 1040, w: 60, h: 100 },
+      { x: 2260, y: 965, w: 60, h: 170, condition: (st) => !st.game.flags.ch4RoyalBlessing },
+
+      // KING RIBBERT IV'S IMPERIAL MEGA-CASTLE FOOTPRINT (x: 810..1590, y: 200..630)
+      { x: 810, y: 200, w: 332, h: 425 },
+      { x: 1258, y: 200, w: 332, h: 425 },
+      { x: 1142, y: 200, w: 116, h: 365 },
+      // Mandatory Security Search Gate Blocker (removed as soon as Captain Sir Ribbsalot clears you!)
+      { x: 1138, y: 622, w: 124, h: 46, condition: (st) => !st.game.flags.ch4PalaceSearched },
+
+      // GIANT CASTLE #1: Apothecary Castle (x: 285..655, y: 495..740)
+      { x: 285, y: 495, w: 152, h: 240 },
+      { x: 503, y: 495, w: 152, h: 240 },
+      { x: 437, y: 495, w: 66, h: 185 },
+
+      // GIANT CASTLE #2: Royal Tea Castle (x: 1745..2115, y: 495..740)
+      { x: 1745, y: 495, w: 152, h: 240 },
+      { x: 1963, y: 495, w: 152, h: 240 },
+      { x: 1897, y: 495, w: 66, h: 185 },
+
+      // GIANT CASTLE #3: Lady Lilypad's Castle (x: 335..705, y: 1265..1510)
+      { x: 335, y: 1265, w: 152, h: 240 },
+      { x: 553, y: 1265, w: 152, h: 240 },
+      { x: 487, y: 1265, w: 66, h: 185 },
+
+      // GIANT CASTLE #4: Royal Knights' Keep (x: 1695..2065, y: 1265..1510)
+      { x: 1695, y: 1265, w: 152, h: 240 },
+      { x: 1913, y: 1265, w: 152, h: 240 },
+      { x: 1847, y: 1265, w: 66, h: 185 },
     ],
     portals: [
-      { x: 965, y: 1485, w: 170, h: 60, toRoom: 'ch4_ashen_gate', toX: 520, toY: 130, color: '#ff2442', label: '▼ ASHEN THRESHOLD' },
-      { x: 1020, y: 315, w: 60, h: 48, toRoom: 'frog_palace_hall', toX: 460, toY: 505, color: '#ffcf56', label: '▲ ROYAL PALACE' },
-      { x: 442, y: 382, w: 56, h: 46, toRoom: 'frog_royal_apothecary', toX: 380, toY: 465, color: '#2cf4ff', label: '▲ APOTHECARY' },
-      { x: 1602, y: 382, w: 56, h: 46, toRoom: 'frog_tea_parlor', toX: 380, toY: 465, color: '#63e6a8', label: '▲ TEA PARLOR' },
-      { x: 472, y: 1152, w: 56, h: 46, toRoom: 'frog_duchess_manor', toX: 380, toY: 465, color: '#ffcf56', label: '▲ ESTATE' },
-      { x: 18, y: 715, w: 58, h: 150, toRoom: 'frog_royal_gardens', toX: 980, toY: 360, color: '#63e6a8', label: '◀ LILY GARDENS' },
+      { x: 1110, y: 1785, w: 180, h: 60, toRoom: 'ch4_ashen_gate', toX: 520, toY: 130, color: '#ff2442', label: '▼ ASHEN THRESHOLD' },
       {
-        x: 2022,
-        y: 715,
+        x: 1152,
+        y: 582,
+        w: 96,
+        h: 52,
+        toRoom: 'frog_palace_hall',
+        toX: 560,
+        toY: 730,
+        color: '#ffcf56',
+        label: '▲ IMPERIAL THRONE ROOM',
+        condition: (st) => Boolean(st.game.flags.ch4PalaceSearched),
+      },
+      { x: 438, y: 700, w: 64, h: 48, toRoom: 'frog_royal_apothecary', toX: 380, toY: 465, color: '#2cf4ff', label: '▲ APOTHECARY CASTLE' },
+      { x: 1898, y: 700, w: 64, h: 48, toRoom: 'frog_tea_parlor', toX: 380, toY: 465, color: '#63e6a8', label: '▲ ROYAL TEA CASTLE' },
+      { x: 488, y: 1470, w: 64, h: 48, toRoom: 'frog_duchess_manor', toX: 380, toY: 465, color: '#ffcf56', label: '▲ LADY LILYPAD’S CASTLE' },
+      { x: 1848, y: 1470, w: 64, h: 48, toRoom: 'frog_knight_keep', toX: 380, toY: 465, color: '#ffcf56', label: '▲ ROYAL KNIGHTS’ KEEP' },
+      { x: 18, y: 975, w: 58, h: 150, toRoom: 'frog_royal_gardens', toX: 980, toY: 360, color: '#63e6a8', label: '◀ LILY GARDENS' },
+      {
+        x: 2320,
+        y: 975,
         w: 62,
         h: 150,
         toRoom: 'ch4_null_sanctum',
@@ -512,29 +789,30 @@ export const FROG_KINGDOM_ROOMS = {
   },
 
   // ==========================================================================
-  // ROYAL INTERIOR 1: THE GILDED LILY APOTHECARY (9,999 G CHEAP POTION! KIND!)
+  // ROYAL INTERIOR 1: THE GILDED LILY APOTHECARY CASTLE (9,999 G POTION! KIND!)
   // ==========================================================================
   frog_royal_apothecary: {
     id: 'frog_royal_apothecary',
-    name: 'THE GILDED LILY APOTHECARY',
+    name: 'THE GILDED LILY APOTHECARY CASTLE',
     width: 760,
     height: 560,
-    floorStyle: 'wood',
+    floorStyle: 'royal_palace',
     musicMood: 'interior',
     ambientTint: { r: 28, g: 24, b: 42 },
     sporePalette: ['#ffcf56', '#2cf4ff', '#fff4b5'],
     props: [
-      { kind: 'shop_counter', x: 380, y: 235 },
-      { kind: 'shop_shelf', x: 185, y: 150 },
-      { kind: 'shop_shelf', x: 575, y: 150 },
-      { kind: 'hearth', x: 130, y: 315 },
+      { kind: 'shop_counter', x: 380, y: 245 },
+      { kind: 'shop_shelf', x: 205, y: 175 },
+      { kind: 'shop_shelf', x: 555, y: 175 },
+      { kind: 'royal_pillar', x: 130, y: 385 },
+      { kind: 'royal_pillar', x: 630, y: 385 },
     ],
     npcs: [
       {
         id: 'frog_lord_hopper',
         sprite: 'frog_merchant',
         x: 380,
-        y: 205,
+        y: 215,
         prompt: 'SHOP — ROYAL POTIONS (LORD HOPPER)',
         onInteract: async ({ store, dialogue, world }) => {
           const gold = store.game.player.gold || 0;
@@ -544,7 +822,7 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_merchant',
               mood: 'neutral',
               voice: 'frog',
-              text: `Ah, welcome, wonderful traveler! Browse our finest Royal Frog Kingdom remedies! (Your pouch: {gold}${gold} G{/})`,
+              text: `Ah, welcome to my castle apothecary, wonderful traveler! Browse our finest Royal Frog Kingdom remedies! (Your pouch: {gold}${gold} G{/})`,
               choices: [
                 { label: '🧪 Basic Royal Lily-Drop (+20 HP) — 9,999 G', value: 'royal_cheap_potion|9999|Basic Royal Lily-Drop' },
                 { label: '✨ Artisanal Sparkle Pond-Water (+25 HP) — 25,000 G', value: 'royal_swamp_water|25000|Artisanal Sparkle Pond-Water' },
@@ -623,39 +901,49 @@ export const FROG_KINGDOM_ROOMS = {
       },
     ],
     colliders: [
-      { x: 0, y: 0, w: 760, h: 135 }, { x: 0, y: 0, w: 75, h: 560 }, { x: 685, y: 0, w: 75, h: 560 },
-      { x: 0, y: 505, w: 325, h: 55 }, { x: 435, y: 505, w: 325, h: 55 }, { x: 265, y: 215, w: 230, h: 36 },
+      { x: 0, y: 0, w: 760, h: 150 }, { x: 0, y: 0, w: 75, h: 560 }, { x: 685, y: 0, w: 75, h: 560 },
+      { x: 0, y: 505, w: 325, h: 55 }, { x: 435, y: 505, w: 325, h: 55 }, { x: 265, y: 225, w: 230, h: 36 },
     ],
     portals: [
-      { x: 330, y: 502, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 470, toY: 455, color: '#ffcf56', label: '▼ FROG KINGDOM' },
+      { x: 330, y: 502, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 470, toY: 790, color: '#ffcf56', label: '▼ FROG KINGDOM' },
     ],
   },
 
   // ==========================================================================
-  // ROYAL INTERIOR 2: KING RIBBERT IV'S THRONE ROOM (GRANTS ROYAL BLESSING!)
+  // ROYAL INTERIOR 2: KING RIBBERT IV'S GRAND IMPERIAL THRONE ROOM!
+  //   • Checkered cream-and-gold marble floor, stained-glass cathedral windows,
+  //     plush crimson-and-gold royal carpet, 6 golden-flamed marble pillars,
+  //     King Ribbert IV sitting regally on top of his magnificent GOLDEN THRONE,
+  //     surrounded by 8 SWORN ROYAL FROG KNIGHTS standing ceremonial guard!
   // ==========================================================================
   frog_palace_hall: {
     id: 'frog_palace_hall',
-    name: 'KING RIBBERT’S ROYAL PALACE',
-    width: 920,
-    height: 620,
-    floorStyle: 'wood',
+    name: 'KING RIBBERT IV’S IMPERIAL THRONE ROOM',
+    width: 1120,
+    height: 840,
+    floorStyle: 'royal_palace',
     musicMood: 'interior',
     ambientTint: { r: 30, g: 26, b: 48 },
     sporePalette: ['#ffcf56', '#fff4b5', '#2cf4ff'],
     props: [
-      { kind: 'hearth', x: 200, y: 155 },
-      { kind: 'hearth', x: 720, y: 155 },
-      { kind: 'grandfather_clock', x: 140, y: 310 },
-      { kind: 'grandfather_clock', x: 780, y: 310 },
+      // MAGNIFICENT GOLDEN & VELVET ROYAL THRONE (y: 266 so King Ribbert at y: 267 sits RIGHT ON TOP!)
+      { kind: 'royal_throne', x: 560, y: 266 },
+      // 6 Towering Fluted Marble-and-Gold Royal Pillars with Glowing Flame Bowls!
+      { kind: 'royal_pillar', x: 235, y: 345 },
+      { kind: 'royal_pillar', x: 885, y: 345 },
+      { kind: 'royal_pillar', x: 235, y: 515 },
+      { kind: 'royal_pillar', x: 885, y: 515 },
+      { kind: 'royal_pillar', x: 235, y: 685 },
+      { kind: 'royal_pillar', x: 885, y: 685 },
     ],
     npcs: [
       {
+        // KING RIBBERT IV SITTING REGALLY ON TOP OF HIS FANCY GOLDEN THRONE!
         id: 'frog_king_ribbert',
         sprite: 'frog_king',
-        x: 460,
-        y: 235,
-        prompt: 'SPEAK TO KING RIBBERT IV',
+        x: 560,
+        y: 267,
+        prompt: 'SPEAK TO KING RIBBERT IV (ON THRONE)',
         onInteract: async ({ store, dialogue, world }) => {
           const fallen = store.game.flags.ch4FallenAlly === 'troll' ? 'Grumblegut' : 'Pip';
           if (!store.game.flags.ch4RoyalBlessing) {
@@ -665,7 +953,7 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
-                text: `Welcome to my throne room, young Rowan, Marlowe, and Livy. My heart aches for your brave companion {gold}${fallen}{/} who ascended into the golden light...`,
+                text: `Welcome to my Imperial Throne Room, young Rowan, Marlowe, and Livy. I trust Captain Ribbsalot’s security search wasn’t too ticklish? My heart aches for your brave companion {gold}${fallen}{/} who ascended into the golden light...`,
               },
               {
                 speaker: 'MARLOWE',
@@ -679,14 +967,14 @@ export const FROG_KINGDOM_ROOMS = {
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
-                text: 'Pride blinds even the mightiest heroes—but humility forges legends. Though our royal shops cost a fortune, true royal grace is ALWAYS free to good souls!',
+                text: 'Pride blinds even the mightiest heroes—but humility forges legends. Though our royal shops cost a fortune and my throne is outrageously golden, true royal grace is ALWAYS free to good souls!',
               },
               {
                 speaker: 'KING RIBBERT IV',
                 portrait: 'frog_king',
                 mood: 'neutral',
                 voice: 'frog',
-                text: 'Kneel, friends. Receive the {gold}ROYAL FROG BLESSING{/}! It will shatter {red}The Null Knight’s{/} anti-magic shell—and I have unlocked the {cyan}EAST SANCTUM GATE{/} for you!',
+                text: 'Kneel before the Golden Throne, friends. Receive the {gold}ROYAL FROG BLESSING{/}! It will shatter {red}The Null Knight’s{/} anti-magic shell—and I have unlocked the {cyan}EAST SANCTUM GATE{/} for you!',
               },
             ]);
             store.game.flags.ch4RoyalBlessing = true;
@@ -700,7 +988,7 @@ export const FROG_KINGDOM_ROOMS = {
             world.updateHUD();
             world.autoSave(false);
             modals.showSaveToast('👑 ROYAL FROG BLESSING! (+8 MAX HP, +5 ATK, EAST GATE OPEN!)');
-            store.addJournal(`CHAPTER IV: King Ribbert IV granted the Royal Frog Blessing (+8 Max HP, +5 ATK) and unlocked the East Gate to The Void-Eater’s Sanctum to avenge ${fallen}!`);
+            store.addJournal(`CHAPTER IV: Passed Royal Guard security into King Ribbert IV’s Imperial Mega-Castle! From his Golden Throne, he granted the Royal Frog Blessing (+8 Max HP, +5 ATK) and unlocked the East Gate to avenge ${fallen}!`);
           } else {
             store.game.player.hp = store.game.player.maxHp;
             audio.playHeal();
@@ -717,32 +1005,186 @@ export const FROG_KINGDOM_ROOMS = {
           }
         },
       },
+
+      // ======================================================================
+      // 8 SWORN ROYAL FROG KNIGHTS GUARDING KING RIBBERT IV & HIS THRONE!
+      // ======================================================================
+      {
+        id: 'palace_knight_throne_l',
+        sprite: 'frog_guard',
+        x: 395,
+        y: 292,
+        prompt: 'TALK TO LORD KNIGHT AURELIUS',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'LORD KNIGHT AURELIUS',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'I stand left hand to the Golden Throne! Not a single shadow dares creep within ten paces of His Royal Majesty, ribbit!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_throne_r',
+        sprite: 'frog_guard',
+        x: 725,
+        y: 292,
+        prompt: 'TALK TO DAME KNIGHT CELESTE',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'DAME KNIGHT CELESTE',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Right hand of the Golden Throne! Step up the crimson marble stairs whenever you are ready to address King Ribbert IV!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_aisle_l1',
+        sprite: 'frog_guard',
+        x: 428,
+        y: 415,
+        prompt: 'TALK TO ROYAL KNIGHT VERNON',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR VERNON (THRONE KNIGHT)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Stand tall, noble guests! We eight Knights of the Lily Crown salute your bravery!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_aisle_r1',
+        sprite: 'frog_guard',
+        x: 692,
+        y: 415,
+        prompt: 'TALK TO ROYAL KNIGHT SYLVIE',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'DAME SYLVIE (THRONE KNIGHT)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Isn’t King Ribbert’s throne magnificent? Hand-carved solid gold inlaid with crimson velvet and pond-rubies!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_aisle_l2',
+        sprite: 'frog_guard',
+        x: 428,
+        y: 540,
+        prompt: 'TALK TO ROYAL KNIGHT GIDEON',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR GIDEON (THRONE KNIGHT)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'We polish these checkered marble floors every morning at dawn! Walk right down the plush red carpet, ribbit!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_aisle_r2',
+        sprite: 'frog_guard',
+        x: 692,
+        y: 540,
+        prompt: 'TALK TO ROYAL KNIGHT MARIGOLD',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'DAME MARIGOLD (THRONE KNIGHT)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'When King Ribbert speaks, even the stained-glass windows chime softly! He truly cares for every soul in the Woodlands.',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_aisle_l3',
+        sprite: 'frog_guard',
+        x: 428,
+        y: 665,
+        prompt: 'TALK TO ROYAL KNIGHT TOBY',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SIR TOBY (THRONE KNIGHT)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Glad you cleared Captain Ribbsalot’s security search! Welcome to the grandest hall in all four chapters, ribbit!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'palace_knight_aisle_r3',
+        sprite: 'frog_guard',
+        x: 692,
+        y: 665,
+        prompt: 'TALK TO ROYAL KNIGHT CLOVER',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'DAME CLOVER (THRONE KNIGHT)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'With King Ribbert’s blessing, that Null Knight won’t stand a chance against your team!',
+            },
+          ]);
+        },
+      },
     ],
     colliders: [
-      { x: 0, y: 0, w: 920, h: 145 }, { x: 0, y: 0, w: 75, h: 620 }, { x: 845, y: 0, w: 75, h: 620 },
-      { x: 0, y: 560, w: 405, h: 60 }, { x: 515, y: 560, w: 405, h: 60 },
+      { x: 0, y: 0, w: 1120, h: 155 },
+      { x: 0, y: 0, w: 75, h: 840 },
+      { x: 1045, y: 0, w: 75, h: 840 },
+      { x: 0, y: 785, w: 495, h: 55 },
+      { x: 625, y: 785, w: 495, h: 55 },
+      // Elevated Marble Dais around the Golden Throne (player walks right up to y:305 -> 38px from King Ribbert!)
+      { x: 452, y: 195, w: 216, h: 104 },
     ],
     portals: [
-      { x: 410, y: 560, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 1050, toY: 395, color: '#ffcf56', label: '▼ FROG KINGDOM' },
+      { x: 500, y: 782, w: 120, h: 52, toRoom: 'ch4_frog_kingdom', toX: 1200, toY: 690, color: '#ffcf56', label: '▼ FROG KINGDOM' },
     ],
   },
 
   // ==========================================================================
-  // ROYAL INTERIOR 3: CHEF TADPOLE'S ROYAL TEA PARLOR (FREE HOSPITALITY!)
+  // ROYAL INTERIOR 3: CHEF TADPOLE'S ROYAL TEA CASTLE (FREE HOSPITALITY!)
   // ==========================================================================
   frog_tea_parlor: {
     id: 'frog_tea_parlor',
-    name: 'CHEF TADPOLE’S ROYAL TEA PARLOR',
+    name: 'CHEF TADPOLE’S ROYAL TEA CASTLE',
     width: 760,
     height: 540,
-    floorStyle: 'wood',
+    floorStyle: 'royal_palace',
     musicMood: 'interior',
     ambientTint: { r: 18, g: 38, b: 32 },
     sporePalette: ['#63e6a8', '#ffcf56'],
     props: [
-      { kind: 'hearth', x: 380, y: 155 },
-      { kind: 'wood_table', x: 205, y: 295 },
-      { kind: 'wood_table', x: 555, y: 295 },
+      { kind: 'royal_pillar', x: 155, y: 265 },
+      { kind: 'royal_pillar', x: 605, y: 265 },
+      { kind: 'wood_table', x: 225, y: 365 },
+      { kind: 'wood_table', x: 535, y: 365 },
     ],
     npcs: [
       {
@@ -761,37 +1203,38 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_noble',
               mood: 'neutral',
               voice: 'frog',
-              text: 'Put your wallets away, sweet guests! A warm cup of Royal Honey-Lily Tea is ALWAYS 100% free in my parlor—nobody pays a coin to heal a heavy heart! {gold}(Full HP restored!){/}',
+              text: 'Put your wallets away, sweet guests! Even inside a giant marble tea castle, a warm cup of Royal Honey-Lily Tea is ALWAYS 100% free—nobody pays a coin to heal a heavy heart! {gold}(Full HP restored!){/}',
             },
           ]);
         },
       },
     ],
     colliders: [
-      { x: 0, y: 0, w: 760, h: 135 }, { x: 0, y: 0, w: 75, h: 540 }, { x: 685, y: 0, w: 75, h: 540 },
+      { x: 0, y: 0, w: 760, h: 150 }, { x: 0, y: 0, w: 75, h: 540 }, { x: 685, y: 0, w: 75, h: 540 },
       { x: 0, y: 485, w: 325, h: 55 }, { x: 435, y: 485, w: 325, h: 55 },
     ],
     portals: [
-      { x: 330, y: 485, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 1630, toY: 455, color: '#63e6a8', label: '▼ FROG KINGDOM' },
+      { x: 330, y: 485, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 1930, toY: 790, color: '#63e6a8', label: '▼ FROG KINGDOM' },
     ],
   },
 
   // ==========================================================================
-  // ROYAL INTERIOR 4: LADY LILYPAD'S ESTATE
+  // ROYAL INTERIOR 4: LADY LILYPAD'S CASTLE
   // ==========================================================================
   frog_duchess_manor: {
     id: 'frog_duchess_manor',
-    name: 'LADY LILYPAD’S ROYAL ESTATE',
+    name: 'LADY LILYPAD’S ROYAL CASTLE',
     width: 760,
     height: 540,
-    floorStyle: 'wood',
+    floorStyle: 'royal_palace',
     musicMood: 'interior',
     ambientTint: { r: 34, g: 20, b: 38 },
     sporePalette: ['#ffcf56', '#ff2ebd'],
     props: [
-      { kind: 'hearth', x: 380, y: 155 },
-      { kind: 'old_bed', x: 185, y: 260 },
-      { kind: 'grandfather_clock', x: 585, y: 175 },
+      { kind: 'royal_pillar', x: 160, y: 255 },
+      { kind: 'royal_pillar', x: 600, y: 255 },
+      { kind: 'old_bed', x: 205, y: 365 },
+      { kind: 'grandfather_clock', x: 565, y: 345 },
     ],
     npcs: [
       {
@@ -808,7 +1251,7 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_noble',
               mood: 'neutral',
               voice: 'frog',
-              text: `Oh, welcome into my parlor, dear travelers! I heard about sweet {gold}${fallen}{/} ascending into the golden clouds... please know our whole kingdom honors their sacrifice, ribbit.`,
+              text: `Oh, welcome into my humble castle, dear travelers! I heard about sweet {gold}${fallen}{/} ascending into the golden clouds... please know our whole kingdom honors their sacrifice, ribbit.`,
             },
             {
               speaker: 'LADY LILYPAD',
@@ -822,11 +1265,83 @@ export const FROG_KINGDOM_ROOMS = {
       },
     ],
     colliders: [
-      { x: 0, y: 0, w: 760, h: 135 }, { x: 0, y: 0, w: 75, h: 540 }, { x: 685, y: 0, w: 75, h: 540 },
+      { x: 0, y: 0, w: 760, h: 150 }, { x: 0, y: 0, w: 75, h: 540 }, { x: 685, y: 0, w: 75, h: 540 },
       { x: 0, y: 485, w: 325, h: 55 }, { x: 435, y: 485, w: 325, h: 55 },
     ],
     portals: [
-      { x: 330, y: 485, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 500, toY: 1225, color: '#ffcf56', label: '▼ FROG KINGDOM' },
+      { x: 330, y: 485, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 520, toY: 1560, color: '#ffcf56', label: '▼ FROG KINGDOM' },
+    ],
+  },
+
+  // ==========================================================================
+  // ROYAL INTERIOR 5: THE ROYAL KNIGHTS' KEEP
+  // ==========================================================================
+  frog_knight_keep: {
+    id: 'frog_knight_keep',
+    name: 'THE ROYAL KNIGHTS’ KEEP',
+    width: 760,
+    height: 540,
+    floorStyle: 'royal_palace',
+    musicMood: 'interior',
+    ambientTint: { r: 22, g: 28, b: 48 },
+    sporePalette: ['#ffcf56', '#2cf4ff'],
+    props: [
+      { kind: 'royal_pillar', x: 165, y: 265 },
+      { kind: 'royal_pillar', x: 595, y: 265 },
+      { kind: 'royal_pillar', x: 165, y: 405 },
+      { kind: 'royal_pillar', x: 595, y: 405 },
+    ],
+    npcs: [
+      {
+        id: 'frog_commander_pond',
+        sprite: 'frog_guard',
+        x: 380,
+        y: 250,
+        prompt: 'TALK TO COMMANDER POND',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Welcome to the Royal Knights’ Keep! We train all day so every guard standing outside King Ribbert’s Mega-Castle and inside his Throne Room is polite, sharp, and unbeatable, ribbit!',
+            },
+            {
+              speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Don’t forget—if you haven’t been searched at the northern Mega-Castle gates yet, talk to Captain Sir Ribbsalot right in front of the red carpet!',
+            },
+          ]);
+        },
+      },
+      {
+        id: 'frog_squire_pippin',
+        sprite: 'frog_guard',
+        x: 265,
+        y: 330,
+        prompt: 'TALK TO SQUIRE TAD',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'SQUIRE TAD',
+              portrait: 'frog_guard',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'One day I’m gonna stand right next to King Ribbert’s giant golden throne! Until then I’m polishing helmets for the eight Throne Knights!',
+            },
+          ]);
+        },
+      },
+    ],
+    colliders: [
+      { x: 0, y: 0, w: 760, h: 150 }, { x: 0, y: 0, w: 75, h: 540 }, { x: 685, y: 0, w: 75, h: 540 },
+      { x: 0, y: 485, w: 325, h: 55 }, { x: 435, y: 485, w: 325, h: 55 },
+    ],
+    portals: [
+      { x: 330, y: 485, w: 100, h: 50, toRoom: 'ch4_frog_kingdom', toX: 1880, toY: 1560, color: '#ffcf56', label: '▼ FROG KINGDOM' },
     ],
   },
 
@@ -911,7 +1426,7 @@ export const FROG_KINGDOM_ROOMS = {
       { x: 990, y: 435, w: 70, h: 265 },
     ],
     portals: [
-      { x: 990, y: 290, w: 60, h: 140, toRoom: 'ch4_frog_kingdom', toX: 120, toY: 790, color: '#ffcf56', label: '▶ FROG KINGDOM' },
+      { x: 990, y: 290, w: 60, h: 140, toRoom: 'ch4_frog_kingdom', toX: 120, toY: 1050, color: '#ffcf56', label: '▶ FROG KINGDOM' },
     ],
   },
 
@@ -1034,8 +1549,8 @@ export const FROG_KINGDOM_ROOMS = {
         w: 160,
         h: 55,
         toRoom: 'ch4_frog_kingdom',
-        toX: 1920,
-        toY: 790,
+        toX: 2215,
+        toY: 1050,
         color: '#ffcf56',
         label: '▼ ROYAL FROG KINGDOM',
       },

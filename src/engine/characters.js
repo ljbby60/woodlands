@@ -2108,4 +2108,532 @@ export function renderPixelCar(ctx, x, y, facing, car, time = 0, isMoving = fals
   ctx.restore();
 }
 
+// ============================================================================
+// ROYAL FROG KINGDOM — GIANT CASTLES, UNREALISTICALLY HUGE FROG KING PALACE,
+// FANCY GOLDEN THRONE & MARBLE PILLARS!
+// ============================================================================
+
+/**
+ * Renders either a HUGE giant stone-and-gold castle (for every Frog Kingdom building!)
+ * OR an UNREALISTICALLY HUGE multi-tier imperial mega-castle for King Ribbert IV!
+ */
+export function renderRoyalCastle(ctx, house, time = 0) {
+  const isMega = Boolean(house.isMegaPalace);
+  const w = house.w || (isMega ? 780 : 370);
+  const h = house.h || (isMega ? 430 : 265);
+  const x = house.x;
+  const y = house.y; // bottom-center anchor
+  const left = Math.round(x - w * 0.5);
+  const top = Math.round(y - h);
+  const roofCol = house.roofColor || (isMega ? '#1e3570' : '#2a2254');
+  const stoneMain = house.wallColor || '#dcd5c7';
+  const stoneShade = '#b4aa9a';
+  const gold = '#ffcf56';
+  const goldDeep = '#b8821d';
+  const accent = house.accentColor || '#ffcf56';
+  const bannerCol = house.bannerColor || (isMega ? '#c91438' : '#2e5eb8');
+  const flick = 0.88 + 0.12 * Math.sin(time * 4.5 + x * 0.02);
+
+  const drawSpireTower = (tx, baseY, tw, th, coneH, flagColor) => {
+    const tLeft = Math.round(tx - tw * 0.5);
+    const tTop = Math.round(baseY - th);
+
+    // Marble tower body + subtle cylindrical shading
+    ctx.fillStyle = stoneMain;
+    ctx.fillRect(tLeft, tTop, tw, th);
+    ctx.fillStyle = stoneShade;
+    ctx.fillRect(tLeft, tTop, Math.round(tw * 0.22), th);
+    ctx.fillRect(tLeft + Math.round(tw * 0.82), tTop, Math.round(tw * 0.18), th);
+    ctx.strokeStyle = '#121521';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(tLeft, tTop, tw, th);
+
+    // Golden tower trim bands
+    ctx.fillStyle = gold;
+    ctx.fillRect(tLeft - 3, tTop + 4, tw + 6, 6);
+    ctx.fillRect(tLeft - 2, baseY - 22, tw + 4, 5);
+
+    // Battlement crown ledge under spire roof
+    const merlons = Math.max(3, Math.floor(tw / 16));
+    const mw = tw / merlons;
+    for (let i = 0; i < merlons; i++) {
+      if (i % 2 === 0) {
+        ctx.fillStyle = stoneMain;
+        ctx.fillRect(Math.round(tLeft + i * mw), tTop - 10, Math.ceil(mw), 10);
+        ctx.strokeRect(Math.round(tLeft + i * mw), tTop - 10, Math.ceil(mw), 10);
+      }
+    }
+
+    // Tall glowing arched slit window on tower
+    const ww = Math.max(12, Math.round(tw * 0.3));
+    const wh = Math.max(24, Math.round(th * 0.22));
+    ctx.fillStyle = '#0e111a';
+    ctx.fillRect(Math.round(tx - ww * 0.5 - 2), Math.round(tTop + th * 0.26 - 2), ww + 4, wh + 4);
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 12 * flick;
+    ctx.fillRect(Math.round(tx - ww * 0.5), Math.round(tTop + th * 0.26), ww, wh);
+    ctx.shadowBlur = 0;
+
+    // Conical royal spire roof
+    ctx.fillStyle = roofCol;
+    ctx.beginPath();
+    ctx.moveTo(tLeft - 10, tTop - 6);
+    ctx.lineTo(tx, tTop - coneH);
+    ctx.lineTo(tLeft + tw + 10, tTop - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0c0e16';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Gold rib trim along cone
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tx, tTop - coneH + 4);
+    ctx.lineTo(tx, tTop - 8);
+    ctx.stroke();
+
+    // Golden finial flagpole + animated fluttering silk royal banner!
+    const poleTop = tTop - coneH - 24;
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(tx, tTop - coneH);
+    ctx.lineTo(tx, poleTop);
+    ctx.stroke();
+    const wave = Math.sin(time * 5.2 + tx * 0.04) * 5;
+    ctx.fillStyle = flagColor;
+    ctx.beginPath();
+    ctx.moveTo(tx + 1, poleTop + 2);
+    ctx.quadraticCurveTo(tx + 16, poleTop + 5 + wave, tx + 32, poleTop + 9 - wave * 0.5);
+    ctx.lineTo(tx + 24, poleTop + 15);
+    ctx.lineTo(tx + 1, poleTop + 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = gold;
+    ctx.fillRect(tx - 3, poleTop - 3, 6, 6);
+  };
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+
+  // Massive royal shadow footprint
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.fillRect(left - 18, y - 10, w + 36, 26);
+
+  if (isMega) {
+    // =========================================================================
+    // KING RIBBERT IV'S UNREALISTICALLY HUGE 3-TIER IMPERIAL MEGA-CASTLE!
+    // =========================================================================
+    // Back Tier — Colossal upper cathedral citadel rising sky-high!
+    const upperW = Math.round(w * 0.58);
+    const upperH = Math.round(h * 0.62);
+    const upperLeft = Math.round(x - upperW * 0.5);
+    const upperTop = Math.round(y - h * 0.78);
+    ctx.fillStyle = '#c8c0b2';
+    ctx.fillRect(upperLeft, upperTop, upperW, upperH);
+    ctx.strokeStyle = '#0c0e16';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(upperLeft, upperTop, upperW, upperH);
+
+    // 2 Inner Imperial Spires + Giant Central Golden-Domed Cathedral Spire!
+    drawSpireTower(x - upperW * 0.44, y - h * 0.36, 74, Math.round(h * 0.56), 95, '#ffcf56');
+    drawSpireTower(x + upperW * 0.44, y - h * 0.36, 74, Math.round(h * 0.56), 95, '#ffcf56');
+
+    // Colossal Central Imperial Spire + GIANT GLOWING GOLDEN CROWN EMBLEM!
+    drawSpireTower(x, y - h * 0.46, 128, Math.round(h * 0.54), 135, '#ff2442');
+
+    // Glowing Giant Golden Crown floating right on the Central Imperial Spire!
+    const crownY = y - h * 0.94;
+    ctx.save();
+    ctx.fillStyle = gold;
+    ctx.shadowColor = gold;
+    ctx.shadowBlur = 24 * flick;
+    ctx.beginPath();
+    ctx.moveTo(x - 42, crownY + 22);
+    ctx.lineTo(x - 48, crownY - 12);
+    ctx.lineTo(x - 20, crownY + 4);
+    ctx.lineTo(x, crownY - 24);
+    ctx.lineTo(x + 20, crownY + 4);
+    ctx.lineTo(x + 48, crownY - 12);
+    ctx.lineTo(x + 42, crownY + 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#6b4708';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Ruby & Emerald jewels on the giant crown
+    ctx.fillStyle = '#ff2442';
+    ctx.fillRect(x - 6, crownY + 4, 12, 10);
+    ctx.fillStyle = '#63e6a8';
+    ctx.fillRect(x - 28, crownY + 6, 8, 8);
+    ctx.fillRect(x + 20, crownY + 6, 8, 8);
+    ctx.restore();
+  }
+
+  // Main Grand Marble Castle Keep Wall
+  const keepH = isMega ? Math.round(h * 0.52) : Math.round(h * 0.62);
+  const keepTop = y - keepH;
+  const keepW = isMega ? Math.round(w * 0.86) : Math.round(w * 0.78);
+  const keepLeft = Math.round(x - keepW * 0.5);
+
+  ctx.fillStyle = stoneMain;
+  ctx.fillRect(keepLeft, keepTop, keepW, keepH);
+  // Subtle masonry brick courses
+  ctx.strokeStyle = 'rgba(70, 62, 54, 0.22)';
+  ctx.lineWidth = 2;
+  for (let ry = keepTop + 24; ry < y - 16; ry += 24) {
+    ctx.beginPath();
+    ctx.moveTo(keepLeft, ry);
+    ctx.lineTo(keepLeft + keepW, ry);
+    ctx.stroke();
+  }
+  // Marble base plinth + gilded trim
+  ctx.fillStyle = stoneShade;
+  ctx.fillRect(keepLeft - 6, y - 22, keepW + 12, 22);
+  ctx.fillStyle = gold;
+  ctx.fillRect(keepLeft - 6, y - 26, keepW + 12, 6);
+  ctx.fillRect(keepLeft - 6, keepTop + 4, keepW + 12, 7);
+  ctx.strokeStyle = '#121521';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(keepLeft, keepTop, keepW, keepH);
+
+  // Crenellated Castle Battlements along entire parapet!
+  const merlonStep = 26;
+  for (let mx = keepLeft + 6; mx < keepLeft + keepW - 18; mx += merlonStep) {
+    ctx.fillStyle = stoneMain;
+    ctx.fillRect(mx, keepTop - 14, 16, 14);
+    ctx.fillStyle = gold;
+    ctx.fillRect(mx, keepTop - 14, 16, 4);
+    ctx.strokeStyle = '#121521';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mx, keepTop - 14, 16, 14);
+  }
+
+  // Flanking Towering Turrets (4 extra flanking turrets on Mega-Palace, 2 giant turrets on every normal Frog Castle!)
+  if (isMega) {
+    drawSpireTower(left + 52, y, 86, Math.round(h * 0.68), 90, bannerCol);
+    drawSpireTower(left + w - 52, y, 86, Math.round(h * 0.68), 90, bannerCol);
+    drawSpireTower(x - keepW * 0.27, y - 6, 70, Math.round(h * 0.64), 80, '#2cf4ff');
+    drawSpireTower(x + keepW * 0.27, y - 6, 70, Math.round(h * 0.64), 80, '#2cf4ff');
+  } else {
+    drawSpireTower(left + 44, y, 74, Math.round(h * 0.78), 76, bannerCol);
+    drawSpireTower(left + w - 44, y, 74, Math.round(h * 0.78), 76, bannerCol);
+    // Central castle roof turret crown
+    drawSpireTower(x, keepTop + 10, 80, Math.round(h * 0.26), 68, gold);
+  }
+
+  // Grand Hanging Royal Silk Banners along front wall
+  const bannerOffsets = isMega ? [-185, -105, 105, 185] : [-86, 86];
+  bannerOffsets.forEach((ox) => {
+    const bx = Math.round(x + ox);
+    const by = keepTop + 26;
+    ctx.fillStyle = bannerCol;
+    ctx.beginPath();
+    ctx.moveTo(bx - 16, by);
+    ctx.lineTo(bx + 16, by);
+    ctx.lineTo(bx + 16, by + 56);
+    ctx.lineTo(bx, by + 72);
+    ctx.lineTo(bx - 16, by + 56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Tiny golden frog crown crest on each banner
+    ctx.fillStyle = gold;
+    ctx.fillRect(bx - 7, by + 20, 14, 10);
+    ctx.fillRect(bx - 7, by + 16, 4, 4);
+    ctx.fillRect(bx - 2, by + 14, 4, 6);
+    ctx.fillRect(bx + 3, by + 16, 4, 4);
+  });
+
+  // Glowing Stained-Glass Cathedral Windows
+  const winOffsets = isMega ? [-245, -145, 145, 245] : [-48, 48];
+  winOffsets.forEach((ox) => {
+    const wx = Math.round(x + ox);
+    const wy = keepTop + (isMega ? 54 : 42);
+    ctx.fillStyle = '#0c0e16';
+    ctx.beginPath();
+    ctx.arc(wx, wy, 17, Math.PI, 0);
+    ctx.lineTo(wx + 17, wy + 34);
+    ctx.lineTo(wx - 17, wy + 34);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 14 * flick;
+    ctx.beginPath();
+    ctx.arc(wx, wy + 2, 13, Math.PI, 0);
+    ctx.lineTo(wx + 13, wy + 30);
+    ctx.lineTo(wx - 13, wy + 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Gold stained-glass mullions
+    ctx.fillStyle = goldDeep;
+    ctx.fillRect(wx - 1, wy - 11, 3, 41);
+    ctx.fillRect(wx - 13, wy + 12, 26, 3);
+  });
+
+  // Mega-Palace Radiant Stained-Glass Rose Window above the Main Gate!
+  if (isMega) {
+    const rx = x;
+    const ry = keepTop + 56;
+    ctx.save();
+    ctx.fillStyle = '#0c0e16';
+    ctx.beginPath();
+    ctx.arc(rx, ry, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffcf56';
+    ctx.shadowColor = '#ffcf56';
+    ctx.shadowBlur = 22 * flick;
+    ctx.beginPath();
+    ctx.arc(rx, ry, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2cf4ff';
+    ctx.beginPath();
+    ctx.arc(rx, ry, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff2442';
+    ctx.beginPath();
+    ctx.arc(rx, ry, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // MASSIVE ARCHED GOLDEN DOUBLE CASTLE GATES + Warm Welcome Light Spill!
+  const doorW = isMega ? 104 : 62;
+  const doorH = isMega ? 92 : 66;
+  const doorX = Math.round(x - doorW * 0.5);
+  const doorY = y - doorH;
+
+  // Royal Marble Steps & Red Carpet Entry Runner!
+  ctx.fillStyle = '#c8c0b2';
+  ctx.fillRect(doorX - 18, y - 6, doorW + 36, 14);
+  ctx.fillStyle = '#b80f2a';
+  ctx.fillRect(doorX + 6, y - 4, doorW - 12, 20);
+  ctx.fillStyle = gold;
+  ctx.fillRect(doorX + 6, y - 4, 4, 20);
+  ctx.fillRect(doorX + doorW - 10, y - 4, 4, 20);
+
+  const spill = ctx.createRadialGradient(x, y + 6, 6, x, y + 6, (isMega ? 115 : 68) * flick);
+  spill.addColorStop(0, 'rgba(255, 220, 110, 0.48)');
+  spill.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = spill;
+  ctx.beginPath();
+  ctx.arc(x, y + 6, (isMega ? 115 : 68) * flick, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Arched dark iron/gold gate frame
+  ctx.fillStyle = '#12101a';
+  ctx.beginPath();
+  ctx.arc(x, doorY + doorW * 0.35, doorW * 0.5 + 7, Math.PI, 0);
+  ctx.lineTo(doorX + doorW + 7, y);
+  ctx.lineTo(doorX - 7, y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Rich royal crimson-and-gold double castle doors!
+  ctx.fillStyle = isMega ? '#6e1026' : '#4a291a';
+  ctx.beginPath();
+  ctx.arc(x, doorY + doorW * 0.35, doorW * 0.5, Math.PI, 0);
+  ctx.lineTo(doorX + doorW, y);
+  ctx.lineTo(doorX, y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, doorY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+
+  // Golden knockers & glowing portal sheen
+  ctx.fillStyle = gold;
+  ctx.fillRect(x - 14, y - 34, 7, 7);
+  ctx.fillRect(x + 7, y - 34, 7, 7);
+
+  // Ornate Golden Royal Signboard
+  if (house.sign) {
+    ctx.font = isMega ? '700 14px "JetBrains Mono", monospace' : '700 11px "JetBrains Mono", monospace';
+    const tw = Math.max(110, ctx.measureText(house.sign).width + 28);
+    const sh = isMega ? 28 : 23;
+    const sx = Math.round(x - tw * 0.5);
+    const sy = keepTop - 32;
+    ctx.fillStyle = '#120f1c';
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.fillRect(sx, sy, tw, sh);
+    ctx.strokeRect(sx, sy, tw, sh);
+    ctx.fillStyle = gold;
+    ctx.textAlign = 'center';
+    ctx.shadowColor = gold;
+    ctx.shadowBlur = 10;
+    ctx.fillText(house.sign, x, sy + sh * 0.68);
+    ctx.shadowBlur = 0;
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders King Ribbert IV's MAGNIFICENT FANCY GOLDEN & VELVET ROYAL THRONE!
+ */
+export function renderRoyalThrone(ctx, x, y, time = 0) {
+  const flick = 0.9 + 0.1 * Math.sin(time * 3.5);
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Warm radiant chandelier halo behind the royal throne
+  const halo = ctx.createRadialGradient(0, -56, 10, 0, -56, 140 * flick);
+  halo.addColorStop(0, 'rgba(255, 224, 120, 0.52)');
+  halo.addColorStop(0.55, 'rgba(255, 180, 50, 0.18)');
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, -56, 140 * flick, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Elevated 3-Tier White-and-Gold Marble Dais + Plush Red Carpet Runner
+  const tiers = [
+    { w: 240, h: 22, y: 18 },
+    { w: 204, h: 20, y: 2 },
+    { w: 168, h: 18, y: -12 },
+  ];
+  tiers.forEach((tr) => {
+    ctx.fillStyle = '#e8e0d0';
+    ctx.strokeStyle = '#9c7822';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-tr.w * 0.5, tr.y, tr.w, tr.h);
+    ctx.strokeRect(-tr.w * 0.5, tr.y, tr.w, tr.h);
+    // Gold step trim
+    ctx.fillStyle = '#ffcf56';
+    ctx.fillRect(-tr.w * 0.5, tr.y, tr.w, 4);
+    // Red velvet carpet over center of steps
+    ctx.fillStyle = '#a80f2c';
+    ctx.fillRect(-46, tr.y, 92, tr.h);
+    ctx.fillStyle = '#ffcf56';
+    ctx.fillRect(-46, tr.y, 4, tr.h);
+    ctx.fillRect(42, tr.y, 4, tr.h);
+  });
+
+  // Tall Royal Crimson Velvet Canopy Curtain behind the Throne
+  ctx.fillStyle = '#6e0b22';
+  ctx.fillRect(-66, -138, 132, 128);
+  ctx.strokeStyle = '#ffcf56';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-66, -138, 132, 128);
+
+  // Solid Gold Ornate Throne Backrest
+  ctx.fillStyle = '#d4962a';
+  ctx.fillRect(-48, -118, 96, 108);
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(-44, -114, 88, 100);
+  // Plush Jeweled Crimson Velvet Cushion Back
+  ctx.fillStyle = '#b80f2a';
+  ctx.fillRect(-34, -102, 68, 76);
+  // Golden diamond-tufting dots on velvet back
+  ctx.fillStyle = '#ffcf56';
+  for (let row = 0; row < 3; row++) {
+    for (let col = -1; col <= 1; col++) {
+      ctx.fillRect(col * 18 - 2, -90 + row * 22, 4, 4);
+    }
+  }
+
+  // Towering Golden Frog-Crown Finial Crest at Top of Throne!
+  ctx.fillStyle = '#ffcf56';
+  ctx.shadowColor = '#ffcf56';
+  ctx.shadowBlur = 16 * flick;
+  ctx.beginPath();
+  ctx.moveTo(-36, -116);
+  ctx.lineTo(-42, -142);
+  ctx.lineTo(-16, -126);
+  ctx.lineTo(0, -154);
+  ctx.lineTo(16, -126);
+  ctx.lineTo(42, -142);
+  ctx.lineTo(36, -116);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#6e4908';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // Ruby & Emerald jewels inlaid in throne crown!
+  ctx.fillStyle = '#ff2442';
+  ctx.fillRect(-6, -132, 12, 10);
+  ctx.fillStyle = '#63e6a8';
+  ctx.fillRect(-26, -128, 7, 7);
+  ctx.fillRect(19, -128, 7, 7);
+
+  // Wide Velvet Seat & Sculpted Golden Armrests!
+  ctx.fillStyle = '#c41436';
+  ctx.fillRect(-44, -28, 88, 20);
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(-56, -48, 16, 42);
+  ctx.fillRect(40, -48, 16, 42);
+  ctx.fillStyle = '#fff4b5';
+  ctx.fillRect(-58, -54, 20, 8);
+  ctx.fillRect(38, -54, 20, 8);
+
+  ctx.restore();
+}
+
+/**
+ * Renders a tall fluted cream-and-gold royal marble pillar with a glowing golden flame bowl!
+ */
+export function renderRoyalPillar(ctx, x, y, time = 0) {
+  const flick = 0.85 + 0.15 * Math.sin(time * 9 + x);
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath();
+  ctx.ellipse(0, 6, 24, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Base pedestal
+  ctx.fillStyle = '#cfc5b4';
+  ctx.fillRect(-20, -10, 40, 16);
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(-22, -13, 44, 5);
+
+  // Fluted marble column shaft
+  ctx.fillStyle = '#efe8da';
+  ctx.fillRect(-14, -104, 28, 92);
+  ctx.fillStyle = '#cdc3b2';
+  ctx.fillRect(-10, -104, 4, 92);
+  ctx.fillRect(0, -104, 4, 92);
+  ctx.fillRect(8, -104, 4, 92);
+
+  // Golden Corinthian capital & glowing brazier bowl
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(-22, -114, 44, 12);
+  ctx.fillStyle = '#d4962a';
+  ctx.fillRect(-16, -124, 32, 10);
+
+  // Warm golden royal flame
+  const g = ctx.createRadialGradient(0, -132, 3, 0, -132, 54 * flick);
+  g.addColorStop(0, 'rgba(255, 224, 115, 0.62)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, -132, 54 * flick, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffcf56';
+  ctx.fillRect(-8, -138, 16, 14);
+  ctx.fillStyle = '#fff8d4';
+  ctx.fillRect(-4, -142, 8, 12);
+  ctx.restore();
+}
+
+
 

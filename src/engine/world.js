@@ -15,10 +15,13 @@ import {
   renderPixelTree,
   renderPixelMushrooms,
   renderOldTimeyHouse,
+  renderRoyalCastle,
+  renderRoyalThrone,
+  renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v8';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v8';
+} from './characters.js?v=20270101v9';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v9';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
@@ -1273,7 +1276,13 @@ export class WorldEngine {
     const drawList = [];
 
     for (const house of room.houses || []) {
-      drawList.push({ y: house.y, fn: () => renderOldTimeyHouse(ctx, house, this.time) });
+      drawList.push({
+        y: house.y,
+        fn: () =>
+          house.isCastle || house.isMegaPalace
+            ? renderRoyalCastle(ctx, house, this.time)
+            : renderOldTimeyHouse(ctx, house, this.time),
+      });
     }
     for (const lamp of room.streetLamps || []) {
       drawList.push({ y: lamp.y, fn: () => renderStreetLamp(ctx, lamp.x, lamp.y, this.time) });
@@ -1424,6 +1433,106 @@ export class WorldEngine {
   }
 
   _renderGround(ctx, room) {
+    if (room.floorStyle === 'royal_palace') {
+      // OPULENT ROYAL FROG PALACE — Checkered Cream & Gold Marble, Stained Glass & Plush Crimson Velvet Carpet!
+      ctx.fillStyle = '#0e1124';
+      ctx.fillRect(0, 0, room.width, room.height);
+
+      const rx = 70;
+      const ry = 148;
+      const rw = room.width - 140;
+      const rh = room.height - 196;
+
+      // Gleaming checkered marble tiles
+      const tile = 44;
+      for (let ty = ry; ty < ry + rh; ty += tile) {
+        for (let tx = rx; tx < rx + rw; tx += tile) {
+          const odd = ((Math.floor((tx - rx) / tile) + Math.floor((ty - ry) / tile)) % 2) === 0;
+          ctx.fillStyle = odd ? '#efe7d6' : '#d6c8ad';
+          ctx.fillRect(tx, ty, Math.min(tile, rx + rw - tx), Math.min(tile, ry + rh - ty));
+        }
+      }
+
+      // Gold marble floor inlay border
+      ctx.strokeStyle = '#ffcf56';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(rx + 8, ry + 8, rw - 16, rh - 16);
+
+      // Ornate Royal Sapphire & Gold Back Wall
+      ctx.fillStyle = '#1b2652';
+      ctx.fillRect(rx, 30, rw, ry - 30);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(rx, 30, rw, 8);
+      ctx.fillRect(rx, ry - 10, rw, 10);
+
+      // Tall Glowing Stained-Glass Cathedral Windows along the palace back wall!
+      const winCount = Math.max(4, Math.floor(rw / 170));
+      const winSpacing = rw / (winCount + 1);
+      for (let i = 1; i <= winCount; i++) {
+        const wx = Math.round(rx + i * winSpacing);
+        const wy = 78;
+        ctx.fillStyle = '#0b0e1c';
+        ctx.beginPath();
+        ctx.arc(wx, wy, 22, Math.PI, 0);
+        ctx.lineTo(wx + 22, ry - 14);
+        ctx.lineTo(wx - 22, ry - 14);
+        ctx.closePath();
+        ctx.fill();
+
+        const gCol = i % 2 === 0 ? '#2cf4ff' : '#ffcf56';
+        ctx.fillStyle = gCol;
+        ctx.shadowColor = gCol;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(wx, wy + 2, 17, Math.PI, 0);
+        ctx.lineTo(wx + 17, ry - 16);
+        ctx.lineTo(wx - 17, ry - 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Soft golden sunbeam spilling onto the marble floor
+        const beam = ctx.createLinearGradient(wx, ry, wx, ry + 135);
+        beam.addColorStop(0, 'rgba(255, 228, 140, 0.22)');
+        beam.addColorStop(1, 'rgba(255, 228, 140, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(wx - 22, ry);
+        ctx.lineTo(wx + 22, ry);
+        ctx.lineTo(wx + 46, ry + 135);
+        ctx.lineTo(wx - 46, ry + 135);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Plush Crimson & Gold Royal Carpet running straight up the center aisle to King Ribbert's Throne!
+      const carpetW = 138;
+      const carpetX = Math.round(room.width * 0.5 - carpetW * 0.5);
+      ctx.fillStyle = '#9e0d2a';
+      ctx.fillRect(carpetX, ry + 10, carpetW, rh - 10);
+      ctx.fillStyle = '#c41436';
+      ctx.fillRect(carpetX + 12, ry + 10, carpetW - 24, rh - 10);
+      // Gold embroidered carpet trims
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(carpetX, ry + 10, 6, rh - 10);
+      ctx.fillRect(carpetX + carpetW - 6, ry + 10, 6, rh - 10);
+      ctx.fillRect(carpetX + 12, ry + 10, 3, rh - 10);
+      ctx.fillRect(carpetX + carpetW - 15, ry + 10, 3, rh - 10);
+
+      // Golden diamond royal motifs woven down the carpet
+      for (let cy = ry + 64; cy < ry + rh - 24; cy += 74) {
+        ctx.fillStyle = 'rgba(255, 207, 86, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(room.width * 0.5, cy - 12);
+        ctx.lineTo(room.width * 0.5 + 14, cy);
+        ctx.lineTo(room.width * 0.5, cy + 12);
+        ctx.lineTo(room.width * 0.5 - 14, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      return;
+    }
+
     if (room.floorStyle === 'wood') {
       // Warm old-timey wooden floorboards & dark timber interior walls!
       ctx.fillStyle = '#0c1c12';
@@ -1913,6 +2022,10 @@ export class WorldEngine {
       ctx.fillRect(-28, -36, 56, 18);
       ctx.fillStyle = '#781d34';
       ctx.fillRect(-28, -16, 56, 38);
+    } else if (prop.kind === 'royal_throne') {
+      renderRoyalThrone(ctx, 0, 0, this.time);
+    } else if (prop.kind === 'royal_pillar') {
+      renderRoyalPillar(ctx, 0, 0, this.time);
     } else if (prop.kind === 'grandfather_clock') {
       ctx.fillStyle = '#3b2416';
       ctx.strokeStyle = '#0a0706';
@@ -1969,11 +2082,12 @@ export class WorldEngine {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Keep Forest-Green City bright and emerald-lit instead of pitch black!
+    // Keep Forest-Green City & Fancy Royal Palace bright and gleaming instead of pitch black!
     const isGreenCity = this.currentRoom?.floorStyle === 'forest_city';
-    const isBrightZone = isGreenCity || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
-    const lightR = isGreenCity
-      ? Math.max(w, h) * 0.95
+    const isRoyalPalace = this.currentRoom?.floorStyle === 'royal_palace';
+    const isBrightZone = isGreenCity || isRoyalPalace || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
+    const lightR = isGreenCity || isRoyalPalace
+      ? Math.max(w, h) * 0.98
       : isBrightZone
       ? Math.min(w, h) * 0.85
       : store.game.companion.joined
@@ -1981,8 +2095,24 @@ export class WorldEngine {
       : Math.min(w, h) * 0.5;
     const darkness = ctx.createRadialGradient(px, py, lightR * 0.35, px, py, lightR * 1.48);
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    darkness.addColorStop(0.62, isGreenCity ? 'rgba(12, 42, 22, 0.08)' : `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`);
-    darkness.addColorStop(1, isGreenCity ? 'rgba(8, 28, 16, 0.34)' : isBrightZone ? 'rgba(0, 0, 0, 0.52)' : 'rgba(0, 0, 0, 0.78)');
+    darkness.addColorStop(
+      0.62,
+      isRoyalPalace
+        ? 'rgba(40, 32, 16, 0.04)'
+        : isGreenCity
+        ? 'rgba(12, 42, 22, 0.08)'
+        : `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`
+    );
+    darkness.addColorStop(
+      1,
+      isRoyalPalace
+        ? 'rgba(16, 14, 28, 0.20)'
+        : isGreenCity
+        ? 'rgba(8, 28, 16, 0.34)'
+        : isBrightZone
+        ? 'rgba(0, 0, 0, 0.52)'
+        : 'rgba(0, 0, 0, 0.78)'
+    );
     ctx.fillStyle = darkness;
     ctx.fillRect(0, 0, w, h);
 

@@ -5,7 +5,7 @@
 import { audio } from './audio.js';
 import { input } from './input.js';
 import { store, TEXT_SPEED_CPS } from './state.js';
-import { renderDetailedPortrait } from './characters.js?v=20270101v8';
+import { renderDetailedPortrait } from './characters.js?v=20270101v9';
 import { filterText } from './content_filter.js';
 
 // Parses markup like: "What the {red}{shake}fuck{/} is that {cyan}lantern{/}?"
