@@ -10,6 +10,7 @@ import { CutsceneRunner } from './engine/cutscene.js';
 import { WorldEngine } from './engine/world.js';
 import { BattleEngine } from './engine/battle.js';
 import { OwnerAccountController } from './engine/owner.js';
+import { maintenance } from './engine/maintenance.js';
 import { BootScene } from './scenes/boot.js';
 import { TitleScene } from './scenes/title.js';
 import { Chapter2IntroScene } from './scenes/ch2_intro.js';
@@ -83,6 +84,13 @@ class WoodlandsGame {
       startChapter3: () => this.startChapter3(),
       onOwnerUnlocked: () => {
         if (this.title) this.title._refreshLoadButton();
+      },
+    });
+
+    maintenance.init({
+      onOpenOwner: () => {
+        if (store.owner.unlocked) this.owner.openPanel();
+        else this.owner.openPasscodeModal();
       },
     });
 
@@ -178,22 +186,35 @@ class WoodlandsGame {
 
   _bindUnlockGate() {
     const triggerUnlock = () => {
-      if (this.mode !== 'unlock') return;
-      audio.unlock();
-      this.unlockOverlay.classList.add('fading');
-      setTimeout(() => {
-        this.unlockOverlay.classList.add('hidden');
-      }, 600);
+      if (this.mode !== 'unlock' || maintenance.shouldBlockScreen()) return;
+      this.mode = 'boot';
+      try {
+        audio.unlock();
+      } catch {
+        // Proceed even if Web Audio API is temporarily blocked by browser policy
+      }
+      if (this.unlockOverlay) {
+        this.unlockOverlay.classList.add('fading');
+        setTimeout(() => {
+          this.unlockOverlay.classList.add('hidden');
+        }, 600);
+      }
 
       // Immediately launch Mandatory Startup Sequence (Part A Warning -> Part B AAA Intro)
-      this.mode = 'boot';
       this.boot.start();
     };
 
-    this.unlockOverlay.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      triggerUnlock();
-    });
+    if (this.unlockOverlay) {
+      const onTap = (e) => {
+        if (this.mode !== 'unlock') return;
+        if (e.cancelable) e.preventDefault();
+        triggerUnlock();
+      };
+      this.unlockOverlay.addEventListener('pointerdown', onTap);
+      this.unlockOverlay.addEventListener('touchend', onTap, { passive: false });
+      this.unlockOverlay.addEventListener('click', onTap);
+    }
+
     window.addEventListener('keydown', (e) => {
       if (this.mode === 'unlock' && ['Enter', 'Space', 'KeyZ'].includes(e.code)) {
         e.preventDefault();
@@ -493,6 +514,13 @@ class WoodlandsGame {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+function bootWoodlands() {
+  if (window.__WOODLANDS__) return;
   window.__WOODLANDS__ = new WoodlandsGame();
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootWoodlands, { once: true });
+} else {
+  bootWoodlands();
+}

@@ -7,6 +7,7 @@
 import { audio } from './audio.js';
 import { store } from './state.js';
 import { modals } from './ui_modals.js';
+import { maintenance } from './maintenance.js';
 
 const OWNER_PASSCODE = 'WOODLANDS';
 
@@ -71,6 +72,8 @@ export class OwnerAccountController {
         this.passModal.classList.add('hidden');
         this.passError.classList.add('hidden');
         if (this.hudOwnerBtn) this.hudOwnerBtn.classList.remove('hidden');
+        maintenance.setPreviewAsOwner(false);
+        maintenance.syncUI();
         if (this.cb.onOwnerUnlocked) this.cb.onOwnerUnlocked();
         modals.showSaveToast('★ OWNER ACCOUNT UNLOCKED — ALL CHAPTERS OPEN');
         this.openPanel();
@@ -115,10 +118,16 @@ export class OwnerAccountController {
   _renderPanel() {
     this.panelBody.innerHTML = '';
 
-    const addSection = (title, buttons) => {
+    const addSection = (title, buttons, noteHtml = '') => {
       const sec = document.createElement('div');
       sec.className = 'owner-section';
       sec.innerHTML = `<h3>${title}</h3>`;
+      if (noteHtml) {
+        const note = document.createElement('p');
+        note.style.cssText = 'margin:0 0 8px;font-size:.78rem;line-height:1.45;color:#cbd5e8;';
+        note.innerHTML = noteHtml;
+        sec.appendChild(note);
+      }
       const grid = document.createElement('div');
       grid.className = 'owner-grid';
       buttons.forEach((cfg) => {
@@ -134,6 +143,74 @@ export class OwnerAccountController {
       sec.appendChild(grid);
       this.panelBody.appendChild(sec);
     };
+
+    // 0. DEVELOPER MAINTENANCE / PAUSE GAME FOR ALL USERS
+    const isPaused = maintenance.isPaused();
+    const hasGhToken = Boolean(maintenance.getGitHubToken());
+    const maintStatusNote = isPaused
+      ? '<strong style="color:#ff5c72">STATUS: GAME PAUSED</strong> — Regular players see <em>"THE DEVELOPERS ARE WORKING ON THE GAME."</em> (Owner can still play &amp; test!)'
+      : '<strong style="color:#63e6a8">STATUS: GAME ONLINE</strong> — All players can play normally.' +
+        (hasGhToken
+          ? ' <span style="color:#2cf4ff">(Global 1-Tap GitHub Sync: LINKED)</span>'
+          : ' <span style="color:#ffcf56">(Tip: Link a GitHub Token below for 1-tap global pause on every device!)</span>');
+
+    addSection(
+      '🛠 DEVELOPER MAINTENANCE — PAUSE GAME FOR ALL USERS',
+      [
+        {
+          label: isPaused
+            ? '▶ RESUME GAME (TURN BACK ON FOR PLAYERS)'
+            : '⏸ PAUSE GAME FOR ALL USERS (MAINTENANCE MODE)',
+          extraClass: isPaused ? 'active-toggle' : 'boss-btn',
+          onClick: async () => {
+            const nextState = !maintenance.isPaused();
+            const res = await maintenance.setPaused(nextState);
+            this._renderPanel();
+            if (res.globalSynced) {
+              modals.showSaveToast(
+                nextState
+                  ? '⏸ GAME PAUSED GLOBALLY FOR ALL USERS!'
+                  : '▶ GAME RESUMED GLOBALLY FOR ALL USERS!'
+              );
+            } else if (nextState) {
+              modals.showSaveToast('⏸ MAINTENANCE MODE ON (LOCAL — LINK GITHUB FOR GLOBAL)');
+            } else {
+              modals.showSaveToast('▶ GAME RESUMED!');
+            }
+          },
+        },
+        {
+          label: maintenance.previewingAsOwner
+            ? 'EXIT MAINTENANCE PREVIEW'
+            : '👁 PREVIEW "DEVELOPERS WORKING" SCREEN',
+          onClick: () => {
+            if (!maintenance.isPaused()) {
+              maintenance.setPaused(true);
+            }
+            maintenance.setPreviewAsOwner(!maintenance.previewingAsOwner);
+            this.closePanel();
+          },
+        },
+        {
+          label: hasGhToken
+            ? '🔑 GITHUB GLOBAL SYNC: LINKED (CLEAR/UPDATE)'
+            : '🔑 LINK GITHUB FOR 1-TAP GLOBAL PAUSE',
+          onClick: () => {
+            const entered = window.prompt(
+              'Optional: Paste a GitHub Personal Access Token (with Contents: Read & Write on ljbby60/woodlands) to let your Owner Pause button turn off the live website for EVERY user worldwide in 1 tap.\n\nLeave blank and tap OK to clear a saved token:',
+              maintenance.getGitHubToken()
+            );
+            if (entered === null) return;
+            maintenance.setGitHubToken(entered);
+            this._renderPanel();
+            modals.showSaveToast(
+              entered.trim() ? '🔑 GLOBAL GITHUB PAUSE SYNC LINKED!' : 'GITHUB TOKEN CLEARED'
+            );
+          },
+        },
+      ],
+      maintStatusNote
+    );
 
     // 1. QUICK QA TOOLS & INSTANT ENDING SKIPS
     addSection('QUICK QA CONTROLS & SKIP TO ENDING', [
