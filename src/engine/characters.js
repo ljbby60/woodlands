@@ -721,6 +721,50 @@ const ROOT_QUEEN_SPRITE = [
   '....kkkEkk..........kkEkkk......',
 ];
 
+// CH3 MINI-BOSS 1: THE BRIAR EXECUTIONER (Armored crimson-thorn juggernaut w/ burning eye slit & greataxe)
+const BRIAR_EXECUTIONER_SPRITE = [
+  '.....kR..........Rk.....',
+  '....kRRk..kkkk..kRRk....',
+  '....kRRkkddddddkkRRk....',
+  '.....kddddddddddddk.....',
+  '....kddooooooooooddk....',
+  '....kdoRRRRwwRRRRodk....',
+  '.....kddoooooooooodk....',
+  '...kkkRRddddddddRRkkk...',
+  '..kRRddmddRRRRddmddRRk..',
+  '.kRRddmmddRRRRddmmddRRk.',
+  '.kRddk.kddmmmmddk.kddRk.',
+  '.kRdk..kddddddddk..kRRRk',
+  '..kk...kddRRRRddk..kRwwk',
+  '.......kddddddddk..kRRRk',
+  '......kdddk..kdddk..kdk.',
+  '......kddk....kddk..kdk.',
+  '.....kbbk......kbbk.kkk.',
+  '.....kkkk......kkkk.....',
+];
+
+// CH3 MINI-BOSS 2: THE ABYSSAL COLOSSUS (Towering horned shadow-titan w/ 3 glowing violet/cyan eyes)
+const ABYSSAL_COLOSSUS_SPRITE = [
+  '..kV................Vk..',
+  '..kVVk...kkkkkk...kVVk..',
+  '...kVVkkkooooookkkVVk...',
+  '....kkooooVVooookkkk....',
+  '....koCCooooCCooook.....',
+  '....koooooVVooooook.....',
+  '....kooooRwwRoooook.....',
+  '..kkkpppooooooookppkkk..',
+  '.kpppVVpddCCCCddpVVpppk.',
+  'kpppVVppdCwwwwCdppVVpppk',
+  'kppVVpppdCCCCCCdpppVVppk',
+  'kppk.kppddddddddppk.kppk',
+  '.kk..kpppVVVVVVpppk..kk.',
+  '.....kppppppppppppk.....',
+  '.....kppppk..kppppk.....',
+  '....kppppk....kppppk....',
+  '....kdddk......kdddk....',
+  '....kkkk........kkkk....',
+];
+
 // ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
@@ -1129,6 +1173,25 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     if (talkOpen) put(13, 20, 6, 2, '#ff2ebd');
     put(4, 23, 24, 9, '#203d31');
     put(11, 23, 10, 9, '#a81475');
+  } else if (who === 'briar_executioner') {
+    // BRIAR EXECUTIONER — Horned crimson-thorn helmet + burning red visor!
+    put(5, 3, 4, 8, '#ff2442'); put(23, 3, 4, 8, '#ff2442');
+    put(8, 6, 16, 17, '#1d2336');
+    put(10, 7, 12, 14, '#2d3752');
+    put(9, 13, 14, 4, '#08070f');
+    put(10, 14, 12, 2, '#ff2442');
+    put(14, 14, 4, 1, '#fff4b5');
+    put(4, 23, 24, 9, '#1d2336');
+    put(8, 23, 16, 4, '#b80f2a');
+  } else if (who === 'abyssal_colossus') {
+    // ABYSSAL COLOSSUS — Violet horned shadow titan + 3 glowing eyes!
+    put(4, 2, 4, 9, '#9e5bff'); put(24, 2, 4, 9, '#9e5bff');
+    put(8, 6, 16, 17, '#120d1f');
+    put(14, 9, 4, 3, '#9e5bff');
+    put(10, 14, 4, 3, '#2cf4ff'); put(18, 14, 4, 3, '#2cf4ff');
+    put(12, 19, 8, talkOpen ? 3 : 2, '#ff2442');
+    put(4, 23, 24, 9, '#221538');
+    put(12, 24, 8, 6, '#2cf4ff');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -1160,7 +1223,9 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     sprite === 'sovereign' ||
     sprite === 'watchman' ||
     sprite === 'gilded_mayor' ||
-    sprite === 'root_queen';
+    sprite === 'root_queen' ||
+    sprite === 'briar_executioner' ||
+    sprite === 'abyssal_colossus';
   ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
   ctx.beginPath();
   ctx.ellipse(0, 8, isBig ? 30 : 16, isBig ? 10 : 6, 0, 0, Math.PI * 2);
@@ -1234,6 +1299,28 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     const bob = Math.round(Math.sin(time * 2.2) * 4);
     const c = bakePixelGrid('root_queen_boss', ROOT_QUEEN_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 10 + bob, 3.8, false);
+  } else if (sprite === 'briar_executioner') {
+    const bob = Math.round(Math.sin(time * 2.5) * 3);
+    const aura = ctx.createRadialGradient(0, -34, 4, 0, -34, 52);
+    aura.addColorStop(0, 'rgba(255, 36, 66, 0.42)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -34, 52, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('briar_executioner_boss', BRIAR_EXECUTIONER_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.7, flipX);
+  } else if (sprite === 'abyssal_colossus') {
+    const bob = Math.round(Math.sin(time * 2.0) * 4);
+    const aura = ctx.createRadialGradient(0, -38, 4, 0, -38, 58);
+    aura.addColorStop(0, 'rgba(158, 91, 255, 0.46)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -38, 58, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('abyssal_colossus_boss', ABYSSAL_COLOSSUS_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.9, flipX);
   } else if (sprite === 'firefly_folk' || sprite === 'firefly_elder') {
     const bob = Math.round(Math.sin(time * 3.8 + ent.x * 0.05) * 2);
     const grid = sprite === 'firefly_elder' ? FIREFLY_ELDER_SPRITE : FIREFLY_FOLK_SPRITE;

@@ -17,8 +17,8 @@ import {
   renderOldTimeyHouse,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v6';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v6';
+} from './characters.js?v=20270101v7';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v7';
 
 const shrineArchImg = new Image();
 shrineArchImg.src = './assets/logo.png';
@@ -110,7 +110,7 @@ function createForestGreenGrassTile() {
 }
 
 export class WorldEngine {
-  constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd, onStartChapter2, onStartChapter3 }) {
+  constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd, onStartChapter2, onStartChapter3, onPlayCinematic }) {
     this.rooms = rooms;
     this.cutscenes = cutscenes;
     this.onLaunchBattle = onLaunchBattle;
@@ -118,6 +118,7 @@ export class WorldEngine {
     this.onChapterEnd = onChapterEnd;
     this.onStartChapter2 = onStartChapter2;
     this.onStartChapter3 = onStartChapter3;
+    this.onPlayCinematic = onPlayCinematic;
 
     this.particles = new ParticleSystem();
     this.floorTile = createForestFloorTile();
@@ -1170,6 +1171,7 @@ export class WorldEngine {
         runCutscene: (name) => this.cutsceneRunner.run(this.cutscenes[name]),
         startBattle: (enemyId, overrides) => this.onLaunchBattle(enemyId, overrides),
         endChapter: (info) => this.onChapterEnd(info),
+        playCinematic: (cinematicId) => (this.onPlayCinematic ? this.onPlayCinematic(cinematicId) : Promise.resolve()),
       });
       this.updateHUD();
     }

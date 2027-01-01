@@ -161,15 +161,18 @@ export class OwnerAccountController {
         },
       },
       {
-        label: 'RECRUIT PIP + LIVY (CH III CREW)',
+        label: 'RECRUIT PIP + LIVY + GRUMBLEGUT (FULL CH III SQUAD)',
         onClick: () => {
           store.game.chapter = 3;
+          store.markPreviousChapterBossesCleared(3);
           store.game.companion.joined = true;
           store.game.flags.livyRecommended = true;
           store.game.flags.livyJoined = true;
+          store.game.flags.trollJoined = true;
           store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 10, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
           store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 15, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
-          modals.showSaveToast('★ PIP + LIVY JOINED YOUR CREW!');
+          store.addFriend({ id: 'ff_troll', name: 'Grumblegut', sprite: 'bridge_troll', portrait: 'bridge_troll', voice: 'troll', atk: 20, moveName: 'Titan Timber Smash', color: '#63e6a8' });
+          modals.showSaveToast('★ PIP + LIVY + GRUMBLEGUT JOINED YOUR CREW!');
         },
       },
       {
@@ -204,8 +207,8 @@ export class OwnerAccountController {
       },
     ]);
 
-    // 2. CHAPTER II & III — FIREFLY CITY, LANTERN SPIRE, LIVY & EMERALD RIFT
-    addSection('CHAPTER II & III — FIREFLY CITY, LIVY & RIFT', [
+    // 2. CHAPTER II & III — FIREFLY CITY, LIVY, SUNKEN CITADEL & RIFT
+    addSection('CHAPTER II & III — FIREFLY CITY, CITADEL & RIFT', [
       {
         label: '★ PLAY CH II CINEMATIC INTRO (WALK-IN + TOUR)',
         extraClass: 'active-toggle',
@@ -222,18 +225,51 @@ export class OwnerAccountController {
           if (this.cb.startChapter3) this.cb.startChapter3();
         },
       },
-      { label: 'WARP: Firefly City (Green Forest Plaza)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
+      {
+        label: '★ PLAY: MARLOWE STABBED + "OH SHIT... I FORGOT."',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch3_marlowe_death');
+        },
+      },
+      {
+        label: '★ PLAY: MARLOWE GOD-BLESSED GAMEPLAY FLASHBACK',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch3_marlowe_flashback');
+        },
+      },
+      { label: 'WARP: Firefly City (Green Forest Plaza)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); store.markPreviousChapterBossesCleared(2); this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
       { label: 'WARP: Glimmer’s Potions, Wands & Swords', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
-      { label: 'WARP: Rickety Bridge (Bridge Troll)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
+      { label: 'WARP: Rickety Bridge (Befriend Bridge Troll)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 3); store.markPreviousChapterBossesCleared(3); this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
       { label: 'WARP: Ch II Lantern Spire (Mayor Boss)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('lantern_spire', 200, 380); } },
       {
         label: 'CH III: Warp to Livy’s Hidden Mansion',
         extraClass: 'active-toggle',
         onClick: () => {
           store.game.chapter = 3;
+          store.markPreviousChapterBossesCleared(3);
           store.game.flags.livyRecommended = true;
           this.closePanel();
           this.cb.warpToRoom('livy_mansion_grounds', 460, 560);
+        },
+      },
+      {
+        label: 'CH III: Warp to THE SUNKEN CITADEL (Big Zone!)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          store.game.chapter = 3;
+          store.markPreviousChapterBossesCleared(3);
+          store.game.flags.livyRecommended = true;
+          store.game.flags.livyJoined = true;
+          store.game.flags.trollJoined = true;
+          store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 10, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
+          store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 15, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
+          store.addFriend({ id: 'ff_troll', name: 'Grumblegut', sprite: 'bridge_troll', portrait: 'bridge_troll', voice: 'troll', atk: 20, moveName: 'Titan Timber Smash', color: '#63e6a8' });
+          this.closePanel();
+          this.cb.warpToRoom('ch3_sunken_citadel', 840, 1120);
         },
       },
       {
@@ -241,8 +277,10 @@ export class OwnerAccountController {
         extraClass: 'boss-btn',
         onClick: () => {
           store.game.chapter = 3;
+          store.markPreviousChapterBossesCleared(3);
           store.game.flags.livyRecommended = true;
           store.game.flags.livyJoined = true;
+          store.game.flags.trollJoined = true;
           this.closePanel();
           this.cb.warpToRoom('ch3_emerald_rift', 460, 560);
         },

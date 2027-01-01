@@ -7,16 +7,18 @@ import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v6';
-import { BattleEngine } from './engine/battle.js?v=20270101v6';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v6';
-import { BootScene } from './scenes/boot.js?v=20270101v6';
-import { TitleScene } from './scenes/title.js?v=20270101v6';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v6';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v6';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v6';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v6';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v6';
+import { WorldEngine } from './engine/world.js?v=20270101v7';
+import { BattleEngine } from './engine/battle.js?v=20270101v7';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v7';
+import { BootScene } from './scenes/boot.js?v=20270101v7';
+import { TitleScene } from './scenes/title.js?v=20270101v7';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v7';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v7';
+import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v7';
+import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v7';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v7';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v7';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v7';
 
 class WoodlandsGame {
   constructor() {
@@ -29,8 +31,9 @@ class WoodlandsGame {
     this.height = window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // State machine: 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro' | 'ch3_intro'
+    // State machine: 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro' | 'ch3_intro' | 'cinematic'
     this.mode = 'boot';
+    this.activeCinematic = null;
 
     // Core subsystems
     this.battle = new BattleEngine(ENEMIES);
@@ -43,6 +46,7 @@ class WoodlandsGame {
       onChapterEnd: (info) => this.showChapterEnd(info),
       onStartChapter2: () => this.startChapter2(),
       onStartChapter3: () => this.startChapter3(),
+      onPlayCinematic: (cinematicId) => this.playCinematic(cinematicId),
     });
 
     this.cutscenes = new CutsceneRunner(this.world, (enemyId) => this.launchBattle(enemyId));
@@ -80,6 +84,7 @@ class WoodlandsGame {
       replayIntro: () => this.ownerReplayIntro(),
       startChapter2: () => this.startChapter2(),
       startChapter3: () => this.startChapter3(),
+      playCinematic: (cinematicId) => this.ownerPlayCinematic(cinematicId),
       onOwnerUnlocked: () => {
         if (this.title) this.title._refreshLoadButton();
       },
@@ -359,6 +364,48 @@ class WoodlandsGame {
     this.endOverlay.classList.remove('hidden');
   }
 
+  playCinematic(cinematicId) {
+    return new Promise((resolve) => {
+      const prevMode = this.mode;
+      const prevRoomMood = this.world.currentRoom?.musicMood || 'canopy';
+      this.world.hideWorldUI();
+      input.setGameplayContext(false);
+
+      const onDone = () => {
+        this.activeCinematic = null;
+        if (prevMode === 'world' && this.world.currentRoom) {
+          this.mode = 'world';
+          this.world.hudEl.classList.remove('hidden');
+          this.world.updateHUD();
+          input.setGameplayContext(true);
+          audio.playExplorationTheme(prevRoomMood);
+        } else {
+          this.mode = 'title';
+          this.title.enter();
+        }
+        resolve();
+      };
+
+      if (cinematicId === 'ch3_marlowe_death') {
+        this.activeCinematic = new Chapter3MarloweDeathScene(onDone);
+      } else if (cinematicId === 'ch3_marlowe_flashback') {
+        this.activeCinematic = new Chapter3MarloweFlashbackScene(onDone);
+      } else {
+        onDone();
+        return;
+      }
+
+      this.mode = 'cinematic';
+      this.activeCinematic.start();
+    });
+  }
+
+  ownerPlayCinematic(cinematicId) {
+    this.title.exit();
+    this.endOverlay.classList.add('hidden');
+    this.playCinematic(cinematicId);
+  }
+
   startChapter2() {
     this._fadeTransition(() => {
       this.title.exit();
@@ -366,10 +413,9 @@ class WoodlandsGame {
       this.endOverlay.classList.add('hidden');
       input.setGameplayContext(false);
 
-      // Prepare Chapter 2 state cleanly while keeping existing stats/items if coming from Chapter 1!
+      // Prepare Chapter 2 state cleanly & ensure ALL Chapter 1 bosses stay gone when backtracking!
       store.game.chapter = 2;
-      store.game.companion.joined = true;
-      store.game.flags.introCutsceneSeen = true;
+      store.markPreviousChapterBossesCleared(2);
       store.game.flags.ch2GuideIntroSeen = false;
       // Ensure Livy stays locked during Chapter II!
       store.game.flags.livyRecommended = false;
@@ -397,14 +443,9 @@ class WoodlandsGame {
       this.endOverlay.classList.add('hidden');
       input.setGameplayContext(false);
 
-      // Prepare Chapter 3 state cleanly: Pip + Marlowe already in crew, Ch2 complete!
+      // Prepare Chapter 3 state cleanly & guarantee ALL Chapter 1 & 2 bosses stay gone if player backtracks!
       store.game.chapter = 3;
-      store.game.companion.joined = true;
-      store.game.flags.introCutsceneSeen = true;
-      store.game.flags.ch2GuideIntroSeen = true;
-      store.game.flags.watchmanCleared = true;
-      store.game.flags.mayorDefeated = true;
-      store.game.flags.chapter2Complete = true;
+      store.markPreviousChapterBossesCleared(3);
       store.game.flags.ch3IntroSeen = true;
       if (!store.hasFriend('ff_pip') && (store.game.partyFriends || []).length === 0) {
         store.addFriend({
@@ -439,7 +480,7 @@ class WoodlandsGame {
             portrait: 'marlowe',
             mood: 'neutral',
             voice: 'marlowe',
-            text: 'Storm’s rolling in fast, Rowan! Talk to {cyan}FLICK{/} right ahead (or Granny Wick) so they can recommend {magenta}LIVY{/} and open the hidden trail behind the north-east trees!',
+            text: 'Storm’s rolling in fast, Rowan! Talk to {cyan}FLICK{/} right ahead (or Granny Wick) to unlock {magenta}LIVY{/}—then we’ll backtrack to the {gold}Toll Bridge{/} to recruit {cyan}Grumblegut{/} before marching into {magenta}THE SUNKEN CITADEL{/}!',
           },
         ]);
       }, 240);
@@ -477,7 +518,7 @@ class WoodlandsGame {
     } else if (chapter === 2) {
       const ch3Btn = document.createElement('button');
       ch3Btn.className = 'rpg-pill-btn primary';
-      ch3Btn.textContent = '▶ BEGIN CHAPTER III: LIVY & THE RIFT';
+      ch3Btn.textContent = '▶ BEGIN CHAPTER III: LIVY & THE CITADEL';
       ch3Btn.addEventListener('click', () => {
         audio.playUiConfirm();
         this.endOverlay.classList.add('hidden');
@@ -523,6 +564,8 @@ class WoodlandsGame {
         this.ch2Intro.update(dt);
       } else if (this.mode === 'ch3_intro') {
         this.ch3Intro.update(dt);
+      } else if (this.mode === 'cinematic' && this.activeCinematic) {
+        this.activeCinematic.update(dt);
       } else if (this.mode === 'world') {
         dialogue.update(dt);
         this.world.update(dt, this.width, this.height);
@@ -545,6 +588,8 @@ class WoodlandsGame {
         this.ch2Intro.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'ch3_intro') {
         this.ch3Intro.render(this.ctx, this.width, this.height);
+      } else if (this.mode === 'cinematic' && this.activeCinematic) {
+        this.activeCinematic.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'world') {
         this.world.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'battle') {

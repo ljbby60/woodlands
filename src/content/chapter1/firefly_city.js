@@ -176,7 +176,7 @@ export const FIREFLY_ROOMS = {
         x: 560,
         y: 340,
         prompt: 'TALK TO BRIDGE TROLL',
-        condition: (st) => !st.game.flags.bridgeTrollCleared && !st.isNpcKilled('bridge_troll'),
+        condition: (st) => st.game.chapter < 3 && !st.game.flags.bridgeTrollCleared && !st.isNpcKilled('bridge_troll'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
           const gold = store.game.player.gold || 0;
           const choice = await dialogue.say([
@@ -237,7 +237,7 @@ export const FIREFLY_ROOMS = {
         x: 560,
         y: 266,
         prompt: 'TALK TO GRUMBLEGUT',
-        condition: (st) => st.game.flags.bridgeTrollCleared && !st.isNpcKilled('bridge_troll'),
+        condition: (st) => st.game.chapter < 3 && st.game.flags.bridgeTrollCleared && !st.isNpcKilled('bridge_troll'),
         onInteract: async ({ store, dialogue, world }) => {
           const ch = await dialogue.say([
             {
@@ -254,6 +254,69 @@ export const FIREFLY_ROOMS = {
           ]);
           if (ch === 'wand') {
             world.explodeTarget({ npcId: 'bridge_troll', name: 'Grumblegut', x: 560, y: 266, roomId: 'firefly_bridge', goldDrop: 40, wantedDelta: 1 });
+          }
+        },
+      },
+      // CHAPTER III MANDATORY RECRUITMENT: BEFRIEND GRUMBLEGUT THE BRIDGE TROLL (INSANELY STRONG TANK!)
+      {
+        id: 'bridge_troll_ch3_recruit',
+        sprite: 'bridge_troll',
+        x: 560,
+        y: 266,
+        prompt: 'BEFRIEND GRUMBLEGUT (CH III TANK!)',
+        condition: (st) => st.game.chapter >= 3 && !st.game.flags.trollJoined && !st.hasFriend('ff_troll'),
+        onInteract: async ({ store, dialogue, world }) => {
+          const wasHurt = store.isNpcKilled('bridge_troll');
+          const ch = await dialogue.say([
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'neutral',
+              voice: 'troll',
+              text: wasHurt
+                ? 'HARR!! Thought you blew me to bits back in Chapter II?! Thick moss-troll hide grows right back, kid! And I heard you’re marching into {magenta}THE SUNKEN CITADEL{/}!'
+                : 'WHOA—the crazy kids who wrecked Mayor Vane are back! Heard the {magenta}SUNKEN CITADEL{/} north of the Lantern Spire just tore open!',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'We’ve got {magenta}Livy{/}, and now we need a powerhouse who can literally carry our squad through the Citadel. What do you say, big guy?',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'neutral',
+              voice: 'troll',
+              text: 'HEH! Collecting toll coins is boring as hell anyway! Let me swing this spiked timber club for your squad—I’m {gold}INSANELY STRONG{/}, I’ll carry your whole damn team!',
+              choices: [
+                { label: '★ BEFRIEND GRUMBLEGUT (ADD TO CREW — +20 ATK!)', value: 'recruit' },
+                { label: 'Hold on a second', value: 'later' },
+              ],
+            },
+          ]);
+
+          if (ch === 'recruit') {
+            store.game.flags.trollJoined = true;
+            store.game.flags.bridgeTrollCleared = true;
+            await recruitFriend({
+              friend: {
+                id: 'ff_troll',
+                name: 'Grumblegut',
+                sprite: 'bridge_troll',
+                portrait: 'bridge_troll',
+                voice: 'troll',
+                atk: 20,
+                moveName: 'Titan Timber Smash',
+                color: '#63e6a8',
+                joinLine: 'BOOYAH!! Grumblegut’s officially on the team! Head east through Firefly City to the {gold}Lantern Spire’s North Gate{/}—let’s crush the {magenta}Sunken Citadel{/}!',
+              },
+              store,
+              dialogue,
+              world,
+            });
+            store.addJournal('CHAPTER III: Backtracked to the Toll Bridge and befriended GRUMBLEGUT THE BRIDGE TROLL (+20 ATK Tank)! The North Gate at Lantern Spire into THE SUNKEN CITADEL is now OPEN!');
           }
         },
       },
@@ -1054,27 +1117,37 @@ export const FIREFLY_ROOMS = {
       },
     ],
     interactables: [
-      // North Rift Seal reminder until Chapter III & Livy joins!
+      // North Citadel Gate reminder until Chapter III + Livy + Grumblegut join!
       {
         x: 620,
         y: 115,
-        prompt: 'SEALED EMERALD RIFT GATE',
-        condition: (st) => !st.game.flags.livyJoined,
+        prompt: 'SEALED SUNKEN CITADEL GATE',
+        condition: (st) => !(st.game.chapter >= 3 && st.game.flags.livyJoined && st.game.flags.trollJoined),
         onInteract: async ({ store, dialogue }) => {
           if (!store.game.flags.chapter2Complete && store.game.chapter < 3) {
             await dialogue.say([
               {
-                text: 'A towering emerald seal blocks the northern Rift. Defeat {gold}THE GILDED MAYOR{/} to the east first to unlock Chapter III!',
+                text: 'A towering emerald seal blocks the northern road. Defeat {gold}THE GILDED MAYOR{/} to the east first to unlock Chapter III!',
               },
             ]);
-          } else {
+          } else if (!store.game.flags.livyJoined) {
             await dialogue.say([
               {
                 speaker: 'MARLOWE',
                 portrait: 'marlowe',
                 mood: 'shocked',
                 voice: 'marlowe',
-                text: 'The {magenta}Emerald Rift{/} is wide open—and whatever’s howling inside will shred us unless we have {magenta}LIVY{/}! Head back to Firefly City, ask {cyan}Flick{/} or {gold}Granny Wick{/} for her recommendation, and find her mansion behind the north-east trees!',
+                text: 'The {magenta}Sunken Citadel{/} is wide open—and whatever’s howling inside will shred us unless we recruit {magenta}LIVY{/} first! Head back to Firefly City, ask {cyan}Flick{/} or {gold}Granny Wick{/} for her recommendation, and find her mansion behind the north-east trees!',
+              },
+            ]);
+          } else {
+            await dialogue.say([
+              {
+                speaker: 'LIVY',
+                portrait: 'livy',
+                mood: 'angry',
+                voice: 'rowan',
+                text: 'Hold up! Before we march into {magenta}THE SUNKEN CITADEL{/}, we need serious heavy muscle to carry our team! Head back west across Firefly City to the {gold}RICKETY TOLL BRIDGE{/} and {cyan}BEFRIEND GRUMBLEGUT THE BRIDGE TROLL{/}!',
               },
             ]);
           }
@@ -1139,7 +1212,7 @@ export const FIREFLY_ROOMS = {
               portrait: 'gilded_mayor',
               mood: 'angry',
               voice: 'sovereign',
-              text: 'SO YOU’RE THE LITTLE PESTS STIRRING UP MY FOREST CITY! I built these golden walls to keep the {magenta}Emerald Rift{/} sealed—and I won’t let some stray outsiders ruin my crown!',
+              text: 'SO YOU’RE THE LITTLE PESTS STIRRING UP MY FOREST CITY! I built these golden walls to keep the {magenta}Sunken Citadel & Emerald Rift{/} sealed—and I won’t let some stray outsiders ruin my crown!',
             },
             {
               speaker: 'MARLOWE',
@@ -1155,6 +1228,7 @@ export const FIREFLY_ROOMS = {
             store.game.flags.mayorDefeated = true;
             store.game.flags.chapter2Complete = true;
             store.game.chapter = 3;
+            store.markPreviousChapterBossesCleared(3);
             store.unlockChapter(3);
             audio.playSaveChime();
             store.addJournal('CHAPTER II COMPLETE: Defeated The Gilded Mayor at the Lantern Spire! Unlocked Chapter III!');
@@ -1166,7 +1240,7 @@ export const FIREFLY_ROOMS = {
                 portrait: 'gilded_mayor',
                 mood: 'shocked',
                 voice: 'sovereign',
-                text: '...Fools... now that my spire-lock is broken, the {magenta}Emerald Rift{/} north of here is waking up... if you want to survive {gold}Chapter III{/}, ask Flick about {magenta}Livy{/}...',
+                text: '...Fools... now that my spire-lock is broken, the {magenta}Sunken Citadel{/} north of here is waking up... if you want to survive {gold}Chapter III{/}, ask Flick about {magenta}Livy{/}...',
               },
             ]);
 
@@ -1186,7 +1260,7 @@ export const FIREFLY_ROOMS = {
     colliders: [
       { x: 0, y: 0, w: 530, h: 215 },
       { x: 710, y: 0, w: 530, h: 215 },
-      { x: 530, y: 0, w: 180, h: 120, condition: (st) => !st.game.flags.livyJoined },
+      { x: 530, y: 0, w: 180, h: 120, condition: (st) => !(st.game.chapter >= 3 && st.game.flags.livyJoined && st.game.flags.trollJoined) },
       // South wall splits cleanly around the South Trail back to Firefly City!
       { x: 0, y: 540, w: 240, h: 220 },
       { x: 400, y: 540, w: 840, h: 220 },
@@ -1217,18 +1291,18 @@ export const FIREFLY_ROOMS = {
         color: '#63e6a8',
         label: '▼ FIREFLY CITY (SOUTH TRAIL)',
       },
-      // CHAPTER III FINAL BOSS PORTAL -> EMERALD RIFT (ONLY OPENS ONCE LIVY JOINS!)
+      // CHAPTER III BIG ZONE PORTAL -> THE SUNKEN CITADEL (OPENS AFTER RECRUITING LIVY + GRUMBLEGUT!)
       {
         x: 555,
         y: 18,
         w: 130,
         h: 64,
-        toRoom: 'ch3_emerald_rift',
-        toX: 460,
-        toY: 590,
-        color: '#ff2ebd',
-        label: '▲ CH III: THE EMERALD RIFT',
-        condition: (st) => st.game.chapter >= 3 && st.game.flags.livyJoined,
+        toRoom: 'ch3_sunken_citadel',
+        toX: 840,
+        toY: 1160,
+        color: '#63e6a8',
+        label: '▲ CH III: THE SUNKEN CITADEL',
+        condition: (st) => st.game.chapter >= 3 && st.game.flags.livyJoined && st.game.flags.trollJoined,
       },
     ],
   },
@@ -1747,7 +1821,7 @@ export const FIREFLY_ROOMS = {
               portrait: 'livy',
               mood: 'neutral',
               voice: 'rowan',
-              text: 'Heh. Damn right they did. Pack your potions, stash your Magic Wands, and let’s go kick open the {magenta}Emerald Rift{/} north of the Lantern Spire!',
+              text: 'Heh. Damn right they did. Hold up though—we’re NOT rushing straight at the Root Queen yet! There’s a massive ruined citadel crawling with monsters between us and her!',
             },
           ]);
 
@@ -1762,13 +1836,19 @@ export const FIREFLY_ROOMS = {
               atk: 15,
               moveName: 'Twin-Blade Crimson Rush',
               color: '#ff2442',
-              joinLine: 'Try not to explode TOO many innocent bystanders without warning me first. Head to the Lantern Spire’s north gate—let’s hunt the Root Queen!',
+              joinLine: store.game.flags.trollJoined
+                ? 'Hell yeah—you already recruited Grumblegut too?! Let’s march north past the Lantern Spire into THE SUNKEN CITADEL!'
+                : 'Before we storm THE SUNKEN CITADEL north of the Lantern Spire, we need an insanely strong tank to carry our team! Head back west across Firefly City to the RICKETY TOLL BRIDGE and BEFRIEND GRUMBLEGUT THE BRIDGE TROLL!',
             },
             store,
             dialogue,
             world,
           });
-          store.addJournal('CHAPTER III: Recruited Livy in her hidden mansion! The Emerald Rift north of the Lantern Spire is now OPEN!');
+          store.addJournal(
+            store.game.flags.trollJoined
+              ? 'CHAPTER III: Recruited Livy! Both Livy & Grumblegut are ready—head north of Lantern Spire into THE SUNKEN CITADEL!'
+              : 'CHAPTER III: Recruited Livy! Next job: backtrack west across Firefly City to the Rickety Toll Bridge and befriend GRUMBLEGUT THE BRIDGE TROLL!'
+          );
         },
       },
     ],
@@ -1792,7 +1872,441 @@ export const FIREFLY_ROOMS = {
   },
 
   // ==========================================================================
-  // ZONE 10: CHAPTER III FINAL ARENA — THE EMERALD RIFT (Boss: THE ROOT QUEEN!)
+  // ZONE 10: CHAPTER III MASSIVE ZONE — THE SUNKEN CITADEL (1680x1260!)
+  //   • Huge Ancient Emerald Woodland Ruins BEFORE The Root Queen!
+  //   • Beat 1: Vine-Reaper Ambush -> Marlowe Stabbed Through The Heart
+  //     (blood hits camera screen + 10s silence + "Oh shit... I forgot.")
+  //   • Beat 2: Gameplay-Style God-Blessed Backstory Flashback!
+  //   • Beat 3: Two Terrifying Mini-Bosses -> Marlowe steps in:
+  //     "I got this." -> "You don't exist." -> THEY DISAPPEAR!
+  // ==========================================================================
+  ch3_sunken_citadel: {
+    id: 'ch3_sunken_citadel',
+    name: 'CH III — THE SUNKEN CITADEL',
+    width: 1680,
+    height: 1260,
+    floorStyle: 'forest_city',
+    musicMood: 'canopy',
+    ambientTint: { r: 16, g: 58, b: 42 },
+    sporePalette: ['#63e6a8', '#ffcf56', '#2cf4ff', '#ff2ebd'],
+    paths: [
+      // Grand North-South Temple Promenade
+      { x: 730, y: 50, w: 220, h: 1190, r: 28, color: 'rgba(34, 38, 46, 0.94)', edgeColor: 'rgba(99, 230, 168, 0.48)' },
+      // Lower East-West Sanctuary Courtyard (Ambush Arena & Side Wings!)
+      { x: 180, y: 740, w: 1320, h: 190, r: 26, color: 'rgba(36, 40, 50, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.38)' },
+      // Upper East-West Reliquary Terrace (Prophecy Monoliths!)
+      { x: 250, y: 390, w: 1180, h: 155, r: 24, color: 'rgba(32, 34, 48, 0.92)', edgeColor: 'rgba(158, 91, 255, 0.4)' },
+    ],
+    ruinCircles: [
+      { x: 840, y: 840, rx: 145, ry: 92, color: 'rgba(255, 36, 66, 0.62)' },
+      { x: 840, y: 545, rx: 125, ry: 78, color: 'rgba(255, 207, 86, 0.68)' },
+      { x: 840, y: 270, rx: 135, ry: 82, color: 'rgba(158, 91, 255, 0.72)' },
+    ],
+    bloodTrails: [
+      { x: 840, y: 855, rx: 24, ry: 10, rot: 0.15, bright: true, drops: [[18, -8, 4], [-22, 10, 3]] },
+      { x: 810, y: 570, rx: 18, ry: 7, rot: -0.2, bright: true },
+    ],
+    props: [
+      { kind: 'monolith', x: 350, y: 455 },
+      { kind: 'monolith', x: 1330, y: 455 },
+      { kind: 'monolith', x: 270, y: 815 },
+      { kind: 'monolith', x: 1410, y: 815 },
+    ],
+    streetLamps: [
+      { x: 710, y: 1070 },
+      { x: 970, y: 1070 },
+      { x: 700, y: 740 },
+      { x: 980, y: 740 },
+      { x: 700, y: 440 },
+      { x: 980, y: 440 },
+      { x: 710, y: 185 },
+      { x: 970, y: 185 },
+    ],
+    trees: [
+      { x: 130, y: 180, scale: 1.45, rimColor: 'rgba(99, 230, 168, 0.5)' },
+      { x: 460, y: 180, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.45)' },
+      { x: 1220, y: 180, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.45)' },
+      { x: 1550, y: 180, scale: 1.45, rimColor: 'rgba(99, 230, 168, 0.5)' },
+      { x: 125, y: 600, scale: 1.35 },
+      { x: 1555, y: 600, scale: 1.35 },
+      { x: 135, y: 1080, scale: 1.4 },
+      { x: 480, y: 1090, scale: 1.3 },
+      { x: 1200, y: 1090, scale: 1.3 },
+      { x: 1545, y: 1080, scale: 1.4 },
+    ],
+    mushrooms: [
+      { x: 640, y: 980, color: '#63e6a8', scale: 1.25 },
+      { x: 1040, y: 980, color: '#ffcf56', scale: 1.25 },
+      { x: 520, y: 820, color: '#2cf4ff', scale: 1.15 },
+      { x: 1160, y: 820, color: '#ff2ebd', scale: 1.15 },
+      { x: 560, y: 455, color: '#ffcf56', scale: 1.2 },
+      { x: 1120, y: 455, color: '#9e5bff', scale: 1.2 },
+    ],
+    saveLanterns: [
+      {
+        x: 685,
+        y: 1095,
+        isSave: true,
+        prompt: 'CITADEL SAVE LANTERN',
+        flavor: 'Ancient golden runes pulse beneath the mossy citadel stones. {gold}(HP restored.){/}',
+      },
+    ],
+    interactables: [
+      {
+        x: 270,
+        y: 830,
+        prompt: 'ANCIENT GOD-BLESSING SHRINE',
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.player.hp = store.game.player.maxHp;
+          audio.playHeal();
+          world.updateHUD();
+          await dialogue.say([
+            {
+              text: 'Carved in gold leaf: {gold}"Long ago, the God of the Woodlands chose ONE mortal traveler to become the Almighty Guider—immortal in body, sworn to shepherd every lost soul through the dark."{/} {cyan}(HP fully restored!){/}',
+            },
+          ]);
+        },
+      },
+      {
+        x: 1410,
+        y: 830,
+        prompt: 'CITADEL RELIQUARY STASH',
+        onInteract: async ({ store, dialogue, world }) => {
+          if (!store.game.flags.lootedCitadelStash) {
+            store.game.flags.lootedCitadelStash = true;
+            store.addGold(75);
+            store.addItem('lantern_elixir', 1);
+            audio.playCoin();
+            world.updateHUD();
+            await dialogue.say([
+              { text: 'Found {gold}75 GOLD{/} and a {cyan}Grand Lantern Elixir{/} hidden inside the crumbling reliquary!' },
+            ]);
+          } else {
+            await dialogue.say([{ text: 'Just ancient carved moss and empty stone.' }]);
+          }
+        },
+      },
+      {
+        x: 350,
+        y: 470,
+        prompt: 'READ PROPHECY MONOLITH (WEST)',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              text: '{gold}"Neither blade through the ribs nor spear through the heart can slay the Guider. Only a direct strike to the skull can break the God’s blessing."{/}',
+            },
+          ]);
+        },
+      },
+      {
+        x: 1330,
+        y: 470,
+        prompt: 'READ PROPHECY MONOLITH (EAST)',
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              text: '{magenta}"When the Guider remembers their name, lesser nightmares cease to exist at a single spoken word."{/}',
+            },
+          ]);
+        },
+      },
+    ],
+    npcs: [
+      // --- BEAT 1: ROOT QUEEN'S AMBUSH MINION -> MARLOWE STABBED THROUGH HEART + 10s DEATH + "OH SHIT... I FORGOT." + GAMEPLAY FLASHBACK! ---
+      {
+        id: 'ch3_ambush_minion',
+        sprite: 'snare_maw',
+        x: 840,
+        y: 835,
+        prompt: 'CONFRONT ROOT-REAPER ASSASSIN (CH III)',
+        condition: (st) => !st.game.flags.marloweAmbushSeen,
+        onInteract: async ({ store, dialogue, world, playCinematic }) => {
+          await dialogue.say([
+            {
+              speaker: 'ROOT-REAPER ASSASSIN',
+              portrait: 'root_queen',
+              mood: 'angry',
+              voice: 'sovereign',
+              text: 'HSSSSS... THE QUEEN ORDERED THE LANTERN-BEARER’S HEART FIRST!!',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'angry',
+              voice: 'troll',
+              text: 'Hey ugly! You’re stepping in front of MY squad—WAIT, MARLOWE, BEHIND YOU!!',
+            },
+          ]);
+
+          // CINEMATIC #1: STABBED STRAIGHT THROUGH THE HEART + BLOOD ON CAMERA SCREEN + 10s SILENCE + "OH SHIT... I FORGOT."
+          if (playCinematic) {
+            await playCinematic('ch3_marlowe_death');
+          }
+
+          // SHOCKED REACTIONS FROM LIVY & GRUMBLEGUT THE BRIDGE TROLL!
+          await dialogue.say([
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: '...Oh shit... I forgot.',
+            },
+            {
+              speaker: 'LIVY',
+              portrait: 'livy',
+              mood: 'shocked',
+              voice: 'rowan',
+              text: 'WAIT WHAT THE ACTUAL FUCK?! YOU JUST GOT STABBED STRAIGHT THROUGH THE HEART!! BLOOD LITERALLY HIT THE AIR!! HOW ARE YOU STILL ALIVE?!',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'shocked',
+              voice: 'troll',
+              text: 'HOLD EVERYTHING!! I watched a jagged thorn-blade punch CLEAN through your chest! We stood over your dead body for ten whole seconds! Even a giant Bridge Troll can’t walk THAT off—HOW ARE YOU STILL ALIVE?!',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'neutral',
+              voice: 'marlowe',
+              text: 'Heh... yeah, getting impaled finally knocked my memory loose. Sit tight—let me show you what happened to me long ago...',
+            },
+          ]);
+
+          // CINEMATIC #2: GAMEPLAY-STYLE BACKSTORY FLASHBACK (BLESSED BY THE GOD -> ALMIGHTY GUIDER OF THE FOREST!)
+          if (playCinematic) {
+            await playCinematic('ch3_marlowe_flashback');
+          }
+
+          store.game.flags.marloweAmbushSeen = true;
+          store.game.flags.marloweGodAwakened = true;
+          audio.playSaveChime();
+          world.updateHUD();
+          world.autoSave(false);
+
+          await dialogue.say([
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'So yeah... long ago the {gold}God of the Woodlands{/} blessed me and made me the {cyan}Almighty Guider of the Forest{/}. That’s why I always help lost travelers—and why I found you back in Chapter I, Rowan.',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'neutral',
+              voice: 'marlowe',
+              text: 'Problem was, the darkness gave me brain-fog and I completely forgot I had {gold}crazy god-level superpowers{/} this whole time. Oh—and I literally {red}cannot die unless something hits me square in the head{/}. Heart stabs just ruin my coat.',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'angry',
+              voice: 'troll',
+              text: 'ARE YOU KIDDING ME?! You could’ve helped curb-stomp EVERYTHING this whole time and you just FORGOT?!',
+            },
+            {
+              speaker: 'LIVY',
+              portrait: 'livy',
+              mood: 'smirk',
+              voice: 'rowan',
+              text: 'Oh, you are 100% taking point on the next couple mini-bosses guarding this Citadel, Mr. Almighty.',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'Fair enough. Lead the way north, Rowan—watch what happens next.',
+            },
+          ]);
+          store.addJournal('CHAPTER III: Marlowe survived a blade straight through the heart ("Oh shit... I forgot.") and remembered being blessed by the Forest God as the Almighty Guider—immortal unless hit in the head!');
+        },
+      },
+
+      // --- BEAT 2: MINI-BOSS #1 (THE BRIAR EXECUTIONER) -> MARLOWE: "I got this." -> "You don't exist." -> DISAPPEARS! ---
+      {
+        id: 'ch3_miniboss_1',
+        sprite: 'briar_executioner',
+        x: 840,
+        y: 545,
+        prompt: 'FACE THE BRIAR EXECUTIONER (MINI-BOSS)',
+        condition: (st) => !st.game.flags.citadelMiniboss1Erased,
+        onInteract: async ({ store, dialogue, world }) => {
+          await dialogue.say([
+            {
+              speaker: 'THE BRIAR EXECUTIONER',
+              portrait: 'briar_executioner',
+              mood: 'angry',
+              voice: 'warden',
+              text: 'KNEEL, MORTALS!! I AM THE {red}BRIAR EXECUTIONER{/}—TERROR OF THE SUNKEN CITADEL! MY GREATAXE HAS CLEAVED A HUNDRED HEROES IN TWO!!',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'angry',
+              voice: 'troll',
+              text: 'Ooh, big spiky bastard! Let me smash him—',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'Hold on, guys. {gold}I got this.{/}',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'angry',
+              voice: 'marlowe',
+              text: '{gold}{shake}You don’t exist.{/}',
+            },
+          ]);
+
+          // BLINDING GOLDEN REALITY-ERASURE EFFECT -> MINI-BOSS INSTANTLY DISAPPEARS!
+          world.triggerFlash('#ffcf56', 0.65);
+          world.triggerShake(14, 0.45);
+          audio.playBodyExplosion();
+          store.game.flags.citadelMiniboss1Erased = true;
+          world.nearestInteractable = null;
+          if (world.promptEl) world.promptEl.classList.add('hidden');
+          world.autoSave(false);
+          modals.showSaveToast('✦ REALITY ERASED: THE BRIAR EXECUTIONER VANISHED!');
+
+          await dialogue.say([
+            {
+              text: 'A blinding snap of golden starlight tears across the bridge. {gold}THE BRIAR EXECUTIONER glitches into dust and completely disappears from reality!{/}',
+            },
+            {
+              speaker: 'LIVY',
+              portrait: 'livy',
+              mood: 'shocked',
+              voice: 'rowan',
+              text: '...HE JUST DELETED A GIANT ARMORED MINI-BOSS IN THREE WORDS?!',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'shocked',
+              voice: 'troll',
+              text: 'Okay, yeah, I take it back—the little hat guy is INSANE.',
+            },
+          ]);
+        },
+      },
+
+      // --- BEAT 3: MINI-BOSS #2 (THE ABYSSAL COLOSSUS) -> MARLOWE: "I got this." -> "You don't exist." -> DISAPPEARS! ---
+      {
+        id: 'ch3_miniboss_2',
+        sprite: 'abyssal_colossus',
+        x: 840,
+        y: 270,
+        prompt: 'FACE THE ABYSSAL COLOSSUS (MINI-BOSS)',
+        condition: (st) => !st.game.flags.citadelMiniboss2Erased,
+        onInteract: async ({ store, dialogue, world }) => {
+          await dialogue.say([
+            {
+              speaker: 'THE ABYSSAL COLOSSUS',
+              portrait: 'abyssal_colossus',
+              mood: 'angry',
+              voice: 'sovereign',
+              text: 'THOUSANDS OF YEARS I HAVE GUARDED THE QUEEN’S INNER GATE! NO CREATURE IN THE WOODLANDS CAN SURVIVE MY VOID-CLAWS!!',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'Yeah, yeah, real scary speech. Step aside, Rowan. {gold}I got this.{/}',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'angry',
+              voice: 'marlowe',
+              text: '{cyan}{shake}You don’t exist.{/}',
+            },
+          ]);
+
+          // BLINDING GOLDEN-CYAN REALITY-ERASURE EFFECT -> SECOND MINI-BOSS DISAPPEARS!
+          world.triggerFlash('#2cf4ff', 0.65);
+          world.triggerShake(16, 0.5);
+          audio.playBodyExplosion();
+          store.game.flags.citadelMiniboss2Erased = true;
+          world.nearestInteractable = null;
+          if (world.promptEl) world.promptEl.classList.add('hidden');
+          world.autoSave(false);
+          modals.showSaveToast('✦ REALITY ERASED: THE ABYSSAL COLOSSUS VANISHED!');
+
+          await dialogue.say([
+            {
+              text: 'With a casual flick of Marlowe’s wrist, {cyan}THE ABYSSAL COLOSSUS unravels into glowing sparks and vanishes completely!{/}',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'shocked',
+              voice: 'troll',
+              text: 'BWAHAHAHA!! NOT EVEN A SCRATCH ON US!!',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'neutral',
+              voice: 'marlowe',
+              text: 'Alright—the north portal into {magenta}THE EMERALD RIFT{/} is wide open! Fair warning though: {red}The Root Queen{/} carries ancient anti-god thorns and aims straight for the head, so I can’t just erase her. We’re taking her down as a full squad!',
+            },
+          ]);
+          store.addJournal('CHAPTER III: Marlowe casually erased both Citadel Mini-Bosses ("You don’t exist."). The portal to THE EMERALD RIFT is now open!');
+        },
+      },
+    ],
+    colliders: [
+      // Outer walls (leaving South gate from Lantern Spire & North gate to Emerald Rift open)
+      { x: 0, y: 0, w: 740, h: 120 },
+      { x: 940, y: 0, w: 740, h: 120 },
+      { x: 0, y: 0, w: 120, h: 1260 },
+      { x: 1560, y: 0, w: 120, h: 1260 },
+      { x: 0, y: 1185, w: 740, h: 75 },
+      { x: 940, y: 1185, w: 740, h: 75 },
+      // Story progression gates inside the Sunken Citadel (clear immediately as each beat finishes!)
+      { x: 700, y: 775, w: 280, h: 42, condition: (st) => !st.game.flags.marloweAmbushSeen },
+      { x: 700, y: 495, w: 280, h: 45, condition: (st) => !st.game.flags.citadelMiniboss1Erased },
+      { x: 700, y: 215, w: 280, h: 45, condition: (st) => !st.game.flags.citadelMiniboss2Erased },
+    ],
+    portals: [
+      {
+        x: 760,
+        y: 1190,
+        w: 160,
+        h: 60,
+        toRoom: 'lantern_spire',
+        toX: 620,
+        toY: 130,
+        color: '#ffcf56',
+        label: '▼ LANTERN SPIRE',
+      },
+      {
+        x: 760,
+        y: 22,
+        w: 160,
+        h: 65,
+        toRoom: 'ch3_emerald_rift',
+        toX: 460,
+        toY: 590,
+        color: '#ff2ebd',
+        label: '▲ THE EMERALD RIFT (FINAL BOSS)',
+        condition: (st) => st.game.flags.citadelMiniboss2Erased,
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // ZONE 11: CHAPTER III FINAL ARENA — THE EMERALD RIFT (Boss: THE ROOT QUEEN!)
   // ==========================================================================
   ch3_emerald_rift: {
     id: 'ch3_emerald_rift',
@@ -1847,14 +2361,21 @@ export const FIREFLY_ROOMS = {
               portrait: 'root_queen',
               mood: 'angry',
               voice: 'sovereign',
-              text: 'AT LAST... THE MANSION BLADE RETURNS WITH FRESH BLOOD! YOUR LITTLE FOREST CITY WILL ROT BENEATH MY VINES!',
+              text: 'AT LAST... THE ALMIGHTY GUIDER, THE MANSION BLADE, AND EVEN THAT BRIDGE TROLL! MY ANTI-GOD THORNS WILL PIERCE YOUR SKULLS!!',
+            },
+            {
+              speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
+              portrait: 'bridge_troll',
+              mood: 'angry',
+              voice: 'troll',
+              text: 'Try it, weed-queen! My spiked club’s got your name carved right into it!',
             },
             {
               speaker: 'LIVY',
               portrait: 'livy',
               mood: 'angry',
               voice: 'rowan',
-              text: 'Shut the hell up already! Rowan, Marlowe, Pip—EVERYBODY HIT HER AT ONCE!',
+              text: 'Shut the hell up already! Rowan, Marlowe, Pip, Grumblegut—EVERYBODY HIT HER AT ONCE!',
             },
           ]);
 
@@ -1863,7 +2384,7 @@ export const FIREFLY_ROOMS = {
             store.game.flags.rootQueenDefeated = true;
             store.game.flags.chapter3Complete = true;
             audio.playSaveChime();
-            store.addJournal('CHAPTER III COMPLETE: Rowan, Marlowe, Pip, and Livy conquered The Root Queen in the Emerald Rift!');
+            store.addJournal('CHAPTER III COMPLETE: Rowan, Marlowe, Pip, Livy, and Grumblegut conquered The Root Queen in the Emerald Rift!');
             world.autoSave(false);
 
             await dialogue.say([
@@ -1887,7 +2408,7 @@ export const FIREFLY_ROOMS = {
               endChapter({
                 chapter: 3,
                 title: 'END OF CHAPTER III — THE EMERALD RIFT',
-                body: `Together with Marlowe, Pip, and Livy, you ${
+                body: `Together with the awakened Marlowe, Pip, Livy, and Grumblegut the Bridge Troll, you ${
                   res.outcome === 'killed' ? 'shattered' : 'pacified'
                 } The Root Queen and saved Firefly City from the Rift! All Chapters are unlocked and saved.`,
               });
@@ -1909,11 +2430,11 @@ export const FIREFLY_ROOMS = {
         y: 635,
         w: 160,
         h: 55,
-        toRoom: 'lantern_spire',
-        toX: 620,
-        toY: 130,
-        color: '#ffcf56',
-        label: '▼ LANTERN SPIRE',
+        toRoom: 'ch3_sunken_citadel',
+        toX: 840,
+        toY: 135,
+        color: '#63e6a8',
+        label: '▼ SUNKEN CITADEL',
       },
     ],
   },

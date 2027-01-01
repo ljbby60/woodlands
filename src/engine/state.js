@@ -89,6 +89,11 @@ export function createFreshGameState() {
       ch3IntroSeen: false,
       livyRecommended: false,
       livyJoined: false,
+      trollJoined: false,
+      marloweAmbushSeen: false,
+      marloweGodAwakened: false,
+      citadelMiniboss1Erased: false,
+      citadelMiniboss2Erased: false,
       rootQueenDefeated: false,
       chapter3Complete: false,
     },
@@ -282,15 +287,40 @@ class StateStore {
     }
   }
 
+  markPreviousChapterBossesCleared(chapterNum) {
+    const f = this.game.flags;
+    if (chapterNum >= 2) {
+      f.introCutsceneSeen = true;
+      f.marloweJoined = true;
+      f.snareMawCleared = true;
+      f.wardenCleared = true;
+      f.wardenDefeated = true;
+      f.clearingCutsceneSeen = true;
+      f.duchessCleared = true;
+      f.sovereignDefeated = true;
+      f.chapter1Complete = true;
+      this.game.companion.joined = true;
+    }
+    if (chapterNum >= 3) {
+      f.bridgeTrollCleared = true;
+      f.ch2GuideIntroSeen = true;
+      f.watchmanCleared = true;
+      f.mayorDefeated = true;
+      f.chapter2Complete = true;
+    }
+  }
+
   addFriend(friend) {
     if (!Array.isArray(this.game.partyFriends)) this.game.partyFriends = [];
     if (this.game.partyFriends.some((f) => f.id === friend.id)) return false;
     // Strict rule: ONLY 1 Firefly-folk friend (Pip!) allowed in Chapter 2.
-    // The only time you can add a 2nd friend is when unlocking LIVY in Chapter 3!
-    const isLivy = friend.id === 'ff_livy';
-    if (!isLivy) {
-      const nonLivyCount = this.game.partyFriends.filter((f) => f.id !== 'ff_livy').length;
-      if (nonLivyCount >= 1) return false;
+    // Chapter 3 unlocks LIVY (ff_livy) and GRUMBLEGUT THE BRIDGE TROLL (ff_troll) in their own exclusive slots!
+    const isCh3Special = friend.id === 'ff_livy' || friend.id === 'ff_troll';
+    if (!isCh3Special) {
+      const regularCount = this.game.partyFriends.filter(
+        (f) => f.id !== 'ff_livy' && f.id !== 'ff_troll'
+      ).length;
+      if (regularCount >= 1) return false;
     }
     this.game.partyFriends.push(friend);
     return true;
