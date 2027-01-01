@@ -71,7 +71,8 @@ export class OwnerAccountController {
         this.passModal.classList.add('hidden');
         this.passError.classList.add('hidden');
         if (this.hudOwnerBtn) this.hudOwnerBtn.classList.remove('hidden');
-        modals.showSaveToast('★ OWNER ACCOUNT UNLOCKED');
+        if (this.cb.onOwnerUnlocked) this.cb.onOwnerUnlocked();
+        modals.showSaveToast('★ OWNER ACCOUNT UNLOCKED — ALL CHAPTERS OPEN');
         this.openPanel();
       } else {
         audio.playUiCancel();
@@ -146,34 +147,29 @@ export class OwnerAccountController {
         },
       },
       {
-        label: 'MAX HEAL + GUN + TURBO CAR + 500 G',
+        label: 'MAX HEAL + ELDER WAND + 500 G',
         onClick: () => {
           store.game.player.hp = store.game.player.maxHp;
           store.game.companion.joined = true;
-          store.game.hasGun = true;
-          store.game.gunName = 'Double-Barrel Boomstick';
-          store.game.ownedCar = {
-            id: 'firefly_roadster',
-            name: 'Golden Firefly Turbo Coupe',
-            speedMult: 2.75,
-            color: '#ffcf56',
-          };
+          store.addItem('elder_wand', 1);
+          store.game.wandEquipped = true;
+          store.game.wandName = 'Supernova Elder Wand';
           store.addGold(500);
           store.addItem('lantern_elixir', 3);
           store.addItem('crimson_potion', 3);
-          modals.showSaveToast('🔫 GUN + 🚗 TURBO CAR + 500 G UNLOCKED!');
+          modals.showSaveToast('🪄 ELDER WAND (IN INVENTORY) + 500 G UNLOCKED!');
         },
       },
       {
-        label: 'RECRUIT FULL SQUAD (+ LIVY!)',
+        label: 'RECRUIT PIP + LIVY (CH III CREW)',
         onClick: () => {
+          store.game.chapter = 3;
           store.game.companion.joined = true;
           store.game.flags.livyRecommended = true;
           store.game.flags.livyJoined = true;
-          store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 14, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
-          store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 8, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
-          store.addFriend({ id: 'ff_barnaby', name: 'Barnaby', sprite: 'firefly_crazy', portrait: 'firefly_crazy', voice: 'crazy', atk: 11, moveName: 'Tin-Funnel Tornado', color: '#ff2ebd' });
-          modals.showSaveToast('★ FULL SQUAD + LIVY JOINED!');
+          store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 10, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
+          store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 15, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
+          modals.showSaveToast('★ PIP + LIVY JOINED YOUR CREW!');
         },
       },
       {
@@ -184,7 +180,7 @@ export class OwnerAccountController {
         },
       },
       {
-        label: 'SKIP TO ENDING (SPARED)',
+        label: 'SKIP TO CH I ENDING (SPARED)',
         extraClass: 'active-toggle',
         onClick: () => {
           this.closePanel();
@@ -192,7 +188,7 @@ export class OwnerAccountController {
         },
       },
       {
-        label: 'SKIP TO ENDING (KILLED)',
+        label: 'SKIP TO CH I ENDING (KILLED)',
         extraClass: 'boss-btn',
         onClick: () => {
           this.closePanel();
@@ -208,28 +204,47 @@ export class OwnerAccountController {
       },
     ]);
 
-    // 2. CHAPTER II & III — FIREFLY CITY + LIVY'S MANSION
-    addSection('CHAPTER II & III — FIREFLY CITY & LIVY', [
+    // 2. CHAPTER II & III — FIREFLY CITY, LANTERN SPIRE, LIVY & EMERALD RIFT
+    addSection('CHAPTER II & III — FIREFLY CITY, LIVY & RIFT', [
       {
-        label: '★ PLAY CH II CINEMATIC INTRO (WALK-IN + TOUR + GUIDE)',
+        label: '★ PLAY CH II CINEMATIC INTRO (WALK-IN + TOUR)',
         extraClass: 'active-toggle',
         onClick: () => {
           this.closePanel();
           if (this.cb.startChapter2) this.cb.startChapter2();
         },
       },
-      { label: 'WARP: Firefly City (Green Forest Plaza)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
-      { label: 'WARP: Glimmer’s Potions, Guns & Swords', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
-      { label: 'WARP: Rickety Bridge (Bridge Troll)', onClick: () => { this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
-      { label: 'WARP: Firefly Police Precinct', onClick: () => { this.closePanel(); this.cb.warpToRoom('house_precinct', 410, 380); } },
       {
-        label: 'CH III: Unlock & Warp to Livy’s Mansion!',
+        label: '★ PLAY CH III CINEMATIC INTRO (STORM + LIVY)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.startChapter3) this.cb.startChapter3();
+        },
+      },
+      { label: 'WARP: Firefly City (Green Forest Plaza)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('firefly_city', 1050, 785); } },
+      { label: 'WARP: Glimmer’s Potions, Wands & Swords', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('firefly_shop', 380, 360); } },
+      { label: 'WARP: Rickety Bridge (Bridge Troll)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('firefly_bridge', 350, 340); } },
+      { label: 'WARP: Ch II Lantern Spire (Mayor Boss)', onClick: () => { store.game.chapter = Math.max(store.game.chapter, 2); this.closePanel(); this.cb.warpToRoom('lantern_spire', 200, 380); } },
+      {
+        label: 'CH III: Warp to Livy’s Hidden Mansion',
         extraClass: 'active-toggle',
         onClick: () => {
           store.game.chapter = 3;
           store.game.flags.livyRecommended = true;
           this.closePanel();
           this.cb.warpToRoom('livy_mansion_grounds', 460, 560);
+        },
+      },
+      {
+        label: 'CH III: Warp to Emerald Rift (Root Queen)',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          store.game.chapter = 3;
+          store.game.flags.livyRecommended = true;
+          store.game.flags.livyJoined = true;
+          this.closePanel();
+          this.cb.warpToRoom('ch3_emerald_rift', 460, 560);
         },
       },
     ]);
@@ -255,12 +270,15 @@ export class OwnerAccountController {
 
     // 5. FIGHT ANY BOSS DIRECTLY (With Live Skip Buttons Inside Battle!)
     addSection('FIGHT ANY BOSS (LIVE SKIP AVAILABLE IN BATTLE)', [
-      { label: 'Mini-Boss: Snare-Maw (Easy)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('snare_maw'); } },
-      { label: 'Ch II Mini-Boss: Grumblegut Bridge Troll', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('bridge_troll'); } },
-      { label: 'Boss I: Hollow Warden — Cards (Fair)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('hollow_warden'); } },
-      { label: 'Boss II: Briar Duchess (Medium)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('briar_duchess'); } },
-      { label: 'Ch II Police Boss: Chief Captain Brass', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('firefly_chief'); } },
-      { label: 'FINAL BOSS: Canopy Sovereign (HARD!)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('canopy_sovereign'); } },
+      { label: 'Ch I Mini-Boss: Snare-Maw', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('snare_maw'); } },
+      { label: 'Ch I Boss I: Hollow Warden (Cards)', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('hollow_warden'); } },
+      { label: 'Ch I Boss II: Briar Duchess', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('briar_duchess'); } },
+      { label: 'Ch I FINAL: Canopy Sovereign', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('canopy_sovereign'); } },
+      { label: 'Ch II Mini-Boss: Grumblegut Troll', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('bridge_troll'); } },
+      { label: 'Ch II Boss I: Ironclad Watchman', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('ironclad_watchman'); } },
+      { label: 'Ch II FINAL: The Gilded Mayor', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('gilded_mayor'); } },
+      { label: 'Ch II Police Boss: Chief Brass', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('firefly_chief'); } },
+      { label: 'Ch III FINAL: The Root Queen', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('root_queen'); } },
     ]);
   }
 }

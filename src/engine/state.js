@@ -4,6 +4,7 @@
 
 const SETTINGS_KEY = 'woodlands_settings_v1';
 const SAVES_KEY = 'woodlands_saves_v1';
+const UNLOCKS_KEY = 'woodlands_unlocks_v1';
 
 export const DEFAULT_SETTINGS = {
   musicVolume: 0.8,
@@ -50,11 +51,9 @@ export function createFreshGameState() {
       { id: 'crushed_glowcap', qty: 2 },
       { id: 'stained_bandage', qty: 1 },
     ],
-    hasGun: false,
-    gunName: null,
-    ownedCar: null,      // { id, name, speedMult, color }
-    inCar: false,
-    partyFriends: [],    // Up to 4 recruited friends who follow & fight alongside Rowan!
+    wandEquipped: false, // Activated from Inventory (MENU -> ITEMS) so HUD stays clean on mobile!
+    wandName: null,
+    partyFriends: [],    // Max 1 Firefly-folk friend (Pip!) in Ch2 + mandatory Livy slot in Ch3!
     wantedLevel: 0,      // 0..5 Police wanted stars in Firefly City
     killedNpcs: {},      // { [npcId]: { roomId, x, y, name } }
     flags: {
@@ -64,26 +63,32 @@ export function createFreshGameState() {
       foundHiddenDen: false,
       metListener: false,
       snareMawCleared: false,
-      snareMawOutcome: null, // 'spared' | 'killed'
+      snareMawOutcome: null,
       wardenCleared: false,
-      wardenOutcome: null,   // 'spared' | 'killed'
+      wardenOutcome: null,
       clearingCutsceneSeen: false,
       duchessCleared: false,
-      duchessOutcome: null,  // 'spared' | 'killed'
+      duchessOutcome: null,
       sovereignDefeated: false,
-      sovereignOutcome: null,// 'spared' | 'killed'
+      sovereignOutcome: null,
       wardenDefeated: false,
       chapter1Complete: false,
       profanityResponseChoice: null,
       bridgeTrollCleared: false,
-      bridgeTrollOutcome: null, // 'paid' | 'spared' | 'killed'
+      bridgeTrollOutcome: null,
       visitedFireflyCity: false,
       helpedCinder: false,
       robbedShop: false,
       ch2IntroSeen: false,
       ch2GuideIntroSeen: false,
+      watchmanCleared: false,
+      mayorDefeated: false,
+      chapter2Complete: false,
+      ch3IntroSeen: false,
       livyRecommended: false,
       livyJoined: false,
+      rootQueenDefeated: false,
+      chapter3Complete: false,
     },
     journal: [
       'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',
@@ -239,10 +244,52 @@ class StateStore {
     return this.game.wantedLevel;
   }
 
+  hasWand(specificId = null) {
+    const inv = this.game.inventory || [];
+    if (specificId) return inv.some((i) => i.id === specificId && i.qty > 0);
+    return inv.some((i) => (i.id === 'crimson_wand' || i.id === 'elder_wand') && i.qty > 0);
+  }
+
+  getUnlockedChapters() {
+    try {
+      const raw = localStorage.getItem(UNLOCKS_KEY);
+      if (!raw) return { ch1: true, ch2: false, ch3: false };
+      return { ch1: true, ch2: false, ch3: false, ...JSON.parse(raw) };
+    } catch {
+      return { ch1: true, ch2: false, ch3: false };
+    }
+  }
+
+  isChapterUnlocked(chNum) {
+    if (chNum <= 1) return true;
+    if (this.owner && this.owner.unlocked) return true;
+    const u = this.getUnlockedChapters();
+    if (chNum === 2) return Boolean(u.ch2 || this.game.flags?.chapter1Complete || this.game.chapter >= 2);
+    if (chNum === 3) return Boolean(u.ch3 || this.game.flags?.chapter2Complete || this.game.chapter >= 3);
+    return false;
+  }
+
+  unlockChapter(chNum) {
+    const u = this.getUnlockedChapters();
+    if (chNum >= 2) u.ch2 = true;
+    if (chNum >= 3) u.ch3 = true;
+    try {
+      localStorage.setItem(UNLOCKS_KEY, JSON.stringify(u));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   addFriend(friend) {
     if (!Array.isArray(this.game.partyFriends)) this.game.partyFriends = [];
     if (this.game.partyFriends.some((f) => f.id === friend.id)) return false;
-    if (this.game.partyFriends.length >= 4) return false;
+    // Strict rule: ONLY 1 Firefly-folk friend (Pip!) allowed in Chapter 2.
+    // The only time you can add a 2nd friend is when unlocking LIVY in Chapter 3!
+    const isLivy = friend.id === 'ff_livy';
+    if (!isLivy) {
+      const nonLivyCount = this.game.partyFriends.filter((f) => f.id !== 'ff_livy').length;
+      if (nonLivyCount >= 1) return false;
+    }
     this.game.partyFriends.push(friend);
     return true;
   }
@@ -262,10 +309,8 @@ class StateStore {
       killedNpcs: { ...(data.killedNpcs || {}) },
       partyFriends: Array.isArray(data.partyFriends) ? [...data.partyFriends] : [],
       wantedLevel: typeof data.wantedLevel === 'number' ? data.wantedLevel : 0,
-      hasGun: Boolean(data.hasGun),
-      gunName: data.gunName || null,
-      ownedCar: data.ownedCar || null,
-      inCar: false,
+      wandEquipped: Boolean(data.wandEquipped),
+      wandName: data.wandName || null,
     };
   }
 

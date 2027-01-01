@@ -13,6 +13,7 @@ import { OwnerAccountController } from './engine/owner.js';
 import { BootScene } from './scenes/boot.js';
 import { TitleScene } from './scenes/title.js';
 import { Chapter2IntroScene } from './scenes/ch2_intro.js';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js';
 import { ROOMS } from './content/chapter1/rooms.js';
 import { ENEMIES } from './content/chapter1/enemies.js';
 import { CUTSCENES } from './content/chapter1/cutscenes.js';
@@ -29,7 +30,7 @@ class WoodlandsGame {
     this.height = window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // State machine: 'unlock' -> 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro'
+    // State machine: 'unlock' -> 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro' | 'ch3_intro'
     this.mode = 'unlock';
 
     // Core subsystems
@@ -42,6 +43,7 @@ class WoodlandsGame {
       onReturnToTitle: () => this.transitionToTitle(),
       onChapterEnd: (info) => this.showChapterEnd(info),
       onStartChapter2: () => this.startChapter2(),
+      onStartChapter3: () => this.startChapter3(),
     });
 
     this.cutscenes = new CutsceneRunner(this.world, (enemyId) => this.launchBattle(enemyId));
@@ -56,10 +58,15 @@ class WoodlandsGame {
       this._enterFireflyCityAfterIntro();
     });
 
+    this.ch3Intro = new Chapter3IntroScene(() => {
+      this._enterChapter3AfterIntro();
+    });
+
     this.title = new TitleScene({
       onNewGame: () => this.startNewGame(),
       onLoadGame: () => this.startLoadedGame(),
       onStartChapter2: () => this.startChapter2(),
+      onStartChapter3: () => this.startChapter3(),
       onOpenOwner: () => {
         if (store.owner.unlocked) this.owner.openPanel();
         else this.owner.openPasscodeModal();
@@ -73,6 +80,10 @@ class WoodlandsGame {
       skipToEnding: (outcome) => this.ownerSkipToEnding(outcome),
       replayIntro: () => this.ownerReplayIntro(),
       startChapter2: () => this.startChapter2(),
+      startChapter3: () => this.startChapter3(),
+      onOwnerUnlocked: () => {
+        if (this.title) this.title._refreshLoadButton();
+      },
     });
 
     this._bindResize();
@@ -292,6 +303,8 @@ class WoodlandsGame {
       store.game.companion.joined = true;
       store.game.flags.introCutsceneSeen = true;
       store.game.flags.ch2GuideIntroSeen = false;
+      // Ensure Livy stays locked during Chapter II!
+      store.game.flags.livyRecommended = false;
       if ((store.game.player.gold || 0) < 45) {
         store.game.player.gold = 45;
       }
@@ -309,27 +322,105 @@ class WoodlandsGame {
     });
   }
 
-  showChapterEnd({ title, body }) {
+  startChapter3() {
+    this._fadeTransition(() => {
+      this.title.exit();
+      this.world.hideWorldUI();
+      this.endOverlay.classList.add('hidden');
+      input.setGameplayContext(false);
+
+      // Prepare Chapter 3 state cleanly: Pip + Marlowe already in crew, Ch2 complete!
+      store.game.chapter = 3;
+      store.game.companion.joined = true;
+      store.game.flags.introCutsceneSeen = true;
+      store.game.flags.ch2GuideIntroSeen = true;
+      store.game.flags.watchmanCleared = true;
+      store.game.flags.mayorDefeated = true;
+      store.game.flags.chapter2Complete = true;
+      store.game.flags.ch3IntroSeen = true;
+      if (!store.hasFriend('ff_pip') && (store.game.partyFriends || []).length === 0) {
+        store.addFriend({
+          id: 'ff_pip',
+          name: 'Pip',
+          sprite: 'firefly_folk',
+          portrait: 'firefly_folk',
+          voice: 'firefly',
+          atk: 10,
+          moveName: 'Firefly Spark Burst',
+          color: '#ffcf56',
+        });
+      }
+      if ((store.game.player.gold || 0) < 75) {
+        store.game.player.gold = 75;
+      }
+
+      this.mode = 'ch3_intro';
+      this.ch3Intro.start();
+    });
+  }
+
+  _enterChapter3AfterIntro() {
+    this._fadeTransition(() => {
+      this.mode = 'world';
+      // Drop Rowan, Marlowe & Pip right next to Flick in Firefly City so Flick can recommend Livy!
+      this.world.enterWorld('firefly_city', 210, 785, true);
+      setTimeout(() => {
+        dialogue.say([
+          {
+            speaker: 'MARLOWE',
+            portrait: 'marlowe',
+            mood: 'neutral',
+            voice: 'marlowe',
+            text: 'Storm’s rolling in fast, Rowan! Talk to {cyan}FLICK{/} right ahead (or Granny Wick) so they can recommend {magenta}LIVY{/} and open the hidden trail behind the north-east trees!',
+          },
+        ]);
+      }, 240);
+    });
+  }
+
+  showChapterEnd({ chapter = 1, title, body }) {
     input.setGameplayContext(false);
-    document.getElementById('end-kicker').textContent = 'CHAPTER I COMPLETE';
+    if (chapter === 1) store.unlockChapter(2);
+    if (chapter === 2) store.unlockChapter(3);
+
+    const kickerLabel =
+      chapter === 3
+        ? 'CHAPTER III COMPLETE'
+        : chapter === 2
+        ? 'CHAPTER II COMPLETE'
+        : 'CHAPTER I COMPLETE';
+    document.getElementById('end-kicker').textContent = kickerLabel;
     document.getElementById('end-title').textContent = title || 'THE ROOTS REMEMBER';
     document.getElementById('end-body').textContent = body || '';
 
     const actions = document.getElementById('end-actions');
     actions.innerHTML = '';
 
-    const ch2Btn = document.createElement('button');
-    ch2Btn.className = 'rpg-pill-btn primary';
-    ch2Btn.textContent = '▶ BEGIN CHAPTER II: FIREFLY CITY';
-    ch2Btn.addEventListener('click', () => {
-      audio.playUiConfirm();
-      this.endOverlay.classList.add('hidden');
-      this.startChapter2();
-    });
+    if (chapter === 1) {
+      const ch2Btn = document.createElement('button');
+      ch2Btn.className = 'rpg-pill-btn primary';
+      ch2Btn.textContent = '▶ BEGIN CHAPTER II: FIREFLY CITY';
+      ch2Btn.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        this.startChapter2();
+      });
+      actions.append(ch2Btn);
+    } else if (chapter === 2) {
+      const ch3Btn = document.createElement('button');
+      ch3Btn.className = 'rpg-pill-btn primary';
+      ch3Btn.textContent = '▶ BEGIN CHAPTER III: LIVY & THE RIFT';
+      ch3Btn.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        this.startChapter3();
+      });
+      actions.append(ch3Btn);
+    }
 
     const keepBtn = document.createElement('button');
     keepBtn.className = 'rpg-pill-btn';
-    keepBtn.textContent = 'EXPLORE CHAPTER I';
+    keepBtn.textContent = 'KEEP EXPLORING';
     keepBtn.addEventListener('click', () => {
       audio.playUiConfirm();
       this.endOverlay.classList.add('hidden');
@@ -344,7 +435,7 @@ class WoodlandsGame {
       this.transitionToTitle();
     });
 
-    actions.append(ch2Btn, keepBtn, titleBtn);
+    actions.append(keepBtn, titleBtn);
     this.endOverlay.classList.remove('hidden');
   }
 
@@ -362,6 +453,8 @@ class WoodlandsGame {
         this.title.update(dt);
       } else if (this.mode === 'ch2_intro') {
         this.ch2Intro.update(dt);
+      } else if (this.mode === 'ch3_intro') {
+        this.ch3Intro.update(dt);
       } else if (this.mode === 'world') {
         dialogue.update(dt);
         this.world.update(dt, this.width, this.height);
@@ -382,6 +475,8 @@ class WoodlandsGame {
         this.title.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'ch2_intro') {
         this.ch2Intro.render(this.ctx, this.width, this.height);
+      } else if (this.mode === 'ch3_intro') {
+        this.ch3Intro.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'world') {
         this.world.render(this.ctx, this.width, this.height);
       } else if (this.mode === 'battle') {

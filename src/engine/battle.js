@@ -350,8 +350,8 @@ export class BattleEngine {
     this.enemyFlash = 0.28;
     this.allyLunge = 0.48;
     this.screenShake = isCrit || squadAttackers.length > 0 ? 13 : 6;
-    if (store.game.hasGun && store.game.chapter >= 2) {
-      audio.playGunshot(Boolean(store.game.gunName && store.game.gunName.includes('Boomstick')));
+    if (store.hasWand() && store.game.chapter >= 2) {
+      audio.playGunshot(Boolean(store.game.wandName && store.game.wandName.includes('Supernova')));
     } else {
       audio.playSlashHit(isCrit);
     }

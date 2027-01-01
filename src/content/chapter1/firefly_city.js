@@ -1,17 +1,24 @@
 // ============================================================================
-// WOODLANDS — CHAPTER II & CHAPTER III: FIREFLY CITY + LIVY'S MANSION
+// WOODLANDS — CHAPTER II & CHAPTER III: FIREFLY CITY, LANTERN SPIRE,
+//             LIVY'S MANSION (STRICTLY CHAPTER III ONLY!) & EMERALD RIFT
 //   • Lush Forest-Green Woodland Background (NOT black!)
 //   • The Rickety Toll Bridge (Grumblegut the Bridge Troll!)
 //   • HUGE Firefly City (2100×1560):
-//       - Dedicated Potions, Guns & Swords Shop (Glimmer's!)
-//       - Dedicated Motor Car Shop (Buy & Drive fast pixel cars!)
+//       - Glimmer's Potions, Magic Wands & Swords Shop (NO cars, NO guns!)
 //       - 5 Walkable Old-Timey Houses + Police Precinct
-//       - Befriend Citizens (Kirby / Super Mario RPG Squad Allies!)
-//       - Shoot & Explode Anybody + Exact Friend Freakout Reactions + Police!
+//       - STRICT 1-FRIEND LIMIT in Chapter II (Guided to befriend PIP!)
+//       - Blast & Explode Anybody with your Inventory Magic Wand + Exact 6
+//         Friend Freakout Lines + Police Chase!
+//   • CHAPTER II STORYLINE FINALE — LANTERN SPIRE (East of Firefly City):
+//       - Unlocks after befriending Pip (1 friend) -> Face Boss I (Ironclad
+//         Watchman) & Ch II Final Boss (The Gilded Mayor) -> Unlocks Ch III!
 //   • CHAPTER III MANDATORY QUEST — LIVY'S MANSION BEHIND THE TREES:
-//       - Recommended by Flick or Granny Wick -> unlocks secret path behind
-//         the north-east trees of Firefly City -> Livy's Mansion -> Livy
-//         joins your crew permanently!
+//       - STRICTLY LOCKED UNTIL CHAPTER III (`store.game.chapter >= 3`)!
+//       - Recommended in Chapter III by Flick or Granny Wick -> opens secret
+//         trail behind the north-east trees -> Livy joins your crew in her
+//         exclusive 2nd friend slot!
+//   • CHAPTER III FINAL ZONE — THE EMERALD RIFT (Requires Livy!):
+//       - Full 4-person crew (Rowan + Marlowe + Pip + Livy) vs THE ROOT QUEEN!
 // ============================================================================
 
 import { audio } from '../../engine/audio.js';
@@ -19,21 +26,25 @@ import { shop } from '../../engine/shop.js';
 import { modals } from '../../engine/ui_modals.js';
 
 /**
- * Helper for recruiting a Firefly City citizen into Rowan's Kirby/Mario-RPG Squad!
+ * Helper for recruiting a crew ally!
+ * Chapter II allows ONLY 1 Firefly-folk friend (guided to PIP!).
+ * Chapter III unlocks LIVY as the exclusive mandatory 2nd friend slot!
  */
 async function recruitFriend({ friend, store, dialogue, world }) {
   if (store.hasFriend(friend.id)) {
-    await dialogue.say([{ text: `${friend.name} is already riding in your squad!` }]);
-    return;
+    await dialogue.say([{ text: `${friend.name} is already riding in your crew!` }]);
+    return false;
   }
   const ok = store.addFriend(friend);
   if (!ok) {
+    const cur = (store.game.partyFriends || []).find((f) => f.id !== 'ff_livy');
+    const curName = cur ? cur.name : 'a friend';
     await dialogue.say([
       {
-        text: `Your squad is already at maximum size (4 recruited friends + Marlowe)!`,
+        text: `You already have {gold}${curName}{/} in your 1 Firefly-folk partner slot! (Only 1 friend can join you in Chapter II—your next open slot is reserved for {magenta}Livy{/} in Chapter III!)`,
       },
     ]);
-    return;
+    return false;
   }
   audio.playSaveChime();
   world.updateHUD();
@@ -47,17 +58,18 @@ async function recruitFriend({ friend, store, dialogue, world }) {
       text: friend.joinLine || `Hell yeah! Count me in—I’ll follow right behind you and fight alongside you in every battle!`,
     },
     {
-      text: `{gold}${friend.name} joined your fighting crew!{/} (They now follow behind you and attack AT THE SAME TIME as you in battles!)`,
+      text: `{gold}${friend.name} joined your fighting crew!{/} (They follow right behind you and strike AT THE SAME TIME as you in battles!)`,
     },
   ]);
+  return true;
 }
 
 /**
- * Helper for attacking or shooting a Firefly City citizen!
- * If Rowan owns a Gun, shooting them IMMEDIATELY blows their whole body up!
+ * Helper for blasting with your Inventory Magic Wand OR fighting a Firefly City citizen!
+ * Blasting with a Magic Wand IMMEDIATELY blows their whole body up!
  */
 async function handleCitizenViolence({
-  mode, // 'shoot' | 'fight'
+  mode, // 'wand' | 'fight'
   npcId,
   displayName,
   sprite,
@@ -72,7 +84,7 @@ async function handleCitizenViolence({
   world,
   startBattle,
 }) {
-  if (mode === 'shoot') {
+  if (mode === 'wand') {
     world.explodeTarget({
       npcId,
       name: displayName,
@@ -176,7 +188,7 @@ export const FIREFLY_ROOMS = {
               text: 'HOOOOLD IT! Nobody crosses MY bridge into {gold}Firefly City{/} without coughing up {gold}15 GOLD{/}!',
               choices: [
                 { label: `Pay 15 G Toll (You have ${gold} G)`, value: 'pay' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT GRUMBLEGUT (BLOW UP!)', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST WITH WAND (EXPLODE!)', value: 'wand' }] : []),
                 { label: '⚔ Fight Bridge Troll!', value: 'fight' },
                 { label: 'Step Back', value: 'leave' },
               ],
@@ -196,7 +208,7 @@ export const FIREFLY_ROOMS = {
                   portrait: 'bridge_troll',
                   mood: 'neutral',
                   voice: 'troll',
-                  text: 'HEH! Real coin! Bridge is yours—and hey, if you ever need heavy muscle in your fighting crew, talk to me again!',
+                  text: 'HEH! Real coin! Bridge is yours—head east into Firefly City and go find {gold}Pip{/} in the Plaza!',
                 },
               ]);
             } else {
@@ -207,7 +219,7 @@ export const FIREFLY_ROOMS = {
                 if (res.outcome === 'killed') store.markNpcKilled('bridge_troll', { roomId: 'firefly_bridge', x: 560, y: 340, name: 'Grumblegut' });
               }
             }
-          } else if (choice === 'shoot') {
+          } else if (choice === 'wand') {
             world.explodeTarget({ npcId: 'bridge_troll', name: 'Grumblegut', x: 560, y: 340, roomId: 'firefly_bridge', goldDrop: 40, wantedDelta: 1 });
           } else if (choice === 'fight') {
             const res = await startBattle('bridge_troll');
@@ -225,40 +237,22 @@ export const FIREFLY_ROOMS = {
         x: 560,
         y: 266,
         prompt: 'TALK TO GRUMBLEGUT',
-        condition: (st) => st.game.flags.bridgeTrollCleared && !st.isNpcKilled('bridge_troll') && !st.hasFriend('bridge_troll'),
-        onInteract: async ({ store, dialogue, world, startBattle }) => {
+        condition: (st) => st.game.flags.bridgeTrollCleared && !st.isNpcKilled('bridge_troll'),
+        onInteract: async ({ store, dialogue, world }) => {
           const ch = await dialogue.say([
             {
               speaker: 'GRUMBLEGUT THE BRIDGE TROLL',
               portrait: 'bridge_troll',
               mood: 'neutral',
               voice: 'troll',
-              text: 'Bridge is wide open! Wanna recruit a giant club-swinging troll into your squad?',
+              text: 'Bridge is wide open! Go stock up on {cyan}Potions, Magic Wands & Swords{/} at Glimmer’s and team up with {gold}Pip{/} in Firefly Plaza!',
               choices: [
-                { label: '★ BEFRIEND GRUMBLEGUT (ADD TO SQUAD!)', value: 'friend' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT GRUMBLEGUT (BLOW UP!)', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST GRUMBLEGUT (EXPLODE!)', value: 'wand' }] : []),
                 { label: 'See ya, Big Guy', value: 'ok' },
               ],
             },
           ]);
-          if (ch === 'friend') {
-            await recruitFriend({
-              friend: {
-                id: 'bridge_troll',
-                name: 'Grumblegut',
-                sprite: 'bridge_troll',
-                portrait: 'bridge_troll',
-                voice: 'troll',
-                atk: 13,
-                moveName: 'Timber Club Smash',
-                color: '#63e6a8',
-                joinLine: 'WOOHOO!! NOBODY MESSES WITH MY NEW CREW! LET’S SMASH SOME FACES TOGETHER!',
-              },
-              store,
-              dialogue,
-              world,
-            });
-          } else if (ch === 'shoot') {
+          if (ch === 'wand') {
             world.explodeTarget({ npcId: 'bridge_troll', name: 'Grumblegut', x: 560, y: 266, roomId: 'firefly_bridge', goldDrop: 40, wantedDelta: 1 });
           }
         },
@@ -311,11 +305,11 @@ export const FIREFLY_ROOMS = {
     ambientTint: { r: 22, g: 72, b: 40 },
     sporePalette: ['#ffcf56', '#fff2a6', '#63e6a8', '#2cf4ff'],
     paths: [
-      // Main East-West Cobblestone Boulevard
+      // Main East-West Cobblestone Boulevard (leads EAST to Lantern Spire!)
       { x: 40, y: 710, w: 2020, h: 150, r: 24, color: 'rgba(46, 42, 46, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.35)' },
       // Central North-South Grand Street
       { x: 960, y: 340, w: 180, h: 1080, r: 24, color: 'rgba(46, 42, 46, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.35)' },
-      // North Market Row (Potions/Guns/Swords Shop -> Police -> Car Shop -> Clockmaker)
+      // North Market Row (Glimmer's Potions/Wands/Swords -> Police -> Hollis Clocks)
       { x: 260, y: 410, w: 1580, h: 120, r: 24, color: 'rgba(42, 39, 44, 0.9)', edgeColor: 'rgba(44, 244, 255, 0.28)' },
       // South Cottage Lane
       { x: 300, y: 1210, w: 1500, h: 125, r: 24, color: 'rgba(42, 38, 42, 0.9)', edgeColor: 'rgba(255, 160, 70, 0.28)' },
@@ -329,19 +323,19 @@ export const FIREFLY_ROOMS = {
     bloodTrails: [
       { x: 1840, y: 1015, rx: 16, ry: 7, rot: -0.25, bright: true, drops: [[14, -6, 3]] },
     ],
-    // 6 OLD-TIMEY BUILDINGS INCLUDING POTIONS/GUNS/SWORDS SHOP & MOTOR CAR SHOP!
+    // 5 WALKABLE OLD-TIMEY BUILDINGS (No Car Shop!)
     houses: [
       {
         id: 'shop_building',
         x: 455,
         y: 420,
-        w: 265,
+        w: 275,
         h: 158,
         roofColor: '#1f2d45',
         wallColor: '#3d2e24',
         trimColor: '#754e32',
         accentColor: '#2cf4ff',
-        sign: '◈ POTIONS, GUNS & SWORDS',
+        sign: '◈ POTIONS, WANDS & SWORDS',
       },
       {
         id: 'precinct_building',
@@ -357,22 +351,10 @@ export const FIREFLY_ROOMS = {
         isPolice: true,
       },
       {
-        id: 'car_shop_building',
-        x: 1385,
-        y: 420,
-        w: 225,
-        h: 152,
-        roofColor: '#4a1b24',
-        wallColor: '#3b2c22',
-        trimColor: '#704b33',
-        accentColor: '#ffcf56',
-        sign: '🚗 MOTOR CAR SHOP',
-      },
-      {
         id: 'clockmaker_building',
         x: 1705,
         y: 420,
-        w: 225,
+        w: 235,
         h: 154,
         roofColor: '#2c1c3b',
         wallColor: '#362a23',
@@ -405,11 +387,6 @@ export const FIREFLY_ROOMS = {
         sign: 'CROOKED INN',
       },
     ],
-    // Parked display pixel cars right outside the Motor Car Shop!
-    parkedCars: [
-      { x: 1315, y: 455, facing: 'right', car: { id: 'woodland_jalopy', color: '#e63946' } },
-      { x: 1455, y: 455, facing: 'left', car: { id: 'firefly_roadster', color: '#ffcf56' } },
-    ],
     streetLamps: [
       { x: 280, y: 695 },
       { x: 640, y: 695 },
@@ -422,7 +399,7 @@ export const FIREFLY_ROOMS = {
       { x: 640, y: 1210 },
       { x: 1420, y: 1210 },
       { x: 750, y: 425 },
-      { x: 1235, y: 425 },
+      { x: 1360, y: 425 },
     ],
     burnBarrels: [
       { x: 725, y: 1030 },
@@ -433,7 +410,7 @@ export const FIREFLY_ROOMS = {
       { x: 115, y: 180, scale: 1.35 },
       { x: 245, y: 155, scale: 1.25 },
       { x: 760, y: 145, scale: 1.25, rimColor: 'rgba(99, 230, 168, 0.45)' },
-      { x: 1260, y: 145, scale: 1.25, rimColor: 'rgba(99, 230, 168, 0.45)' },
+      { x: 1350, y: 145, scale: 1.25, rimColor: 'rgba(99, 230, 168, 0.45)' },
       { x: 1940, y: 170, scale: 1.35, rimColor: 'rgba(255, 46, 189, 0.45)' },
       { x: 110, y: 520, scale: 1.3 },
       { x: 1975, y: 560, scale: 1.3 },
@@ -461,147 +438,107 @@ export const FIREFLY_ROOMS = {
         flavor: 'Warm emerald breezes drift past Firefly Plaza. {gold}(HP restored.){/}',
       },
     ],
+    interactables: [
+      // East Spire Gate reminder if player hasn't befriended Pip / 1 friend yet!
+      {
+        x: 1970,
+        y: 785,
+        prompt: 'EAST GATE (LANTERN SPIRE)',
+        condition: (st) => (st.game.partyFriends || []).length === 0,
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'neutral',
+              voice: 'marlowe',
+              text: 'Hold up—Mayor Vane’s {gold}Lantern Spire{/} is just east of here, and his Watchman will flatten us without a local partner! Go befriend {gold}PIP{/} in Firefly Plaza first!',
+            },
+          ]);
+        },
+      },
+    ],
     npcs: [
-      // --- LANTERN-GUIDE FLICK (Tour Guide + Chapter 3 LIVY Recommender!) ---
+      // --- LANTERN-GUIDE FLICK (Ch II Main Quest Guide + STRICTLY Ch III Livy Recommender!) ---
       {
         id: 'ff_flick',
         sprite: 'firefly_folk',
         x: 265,
         y: 785,
         prompt: 'TALK TO FLICK (GUIDE)',
-        condition: (st) => !st.isNpcKilled('ff_flick') && !st.hasFriend('ff_flick'),
+        condition: (st) => !st.isNpcKilled('ff_flick'),
         onInteract: async ({ store, dialogue, world, runCutscene, startBattle }) => {
+          const isCh3 = store.game.chapter >= 3 || store.game.flags.chapter2Complete;
+          const hasPartner = (store.game.partyFriends || []).length > 0;
+
+          let promptText = '';
+          if (isCh3) {
+            promptText = store.game.flags.livyRecommended
+              ? 'The hidden gap behind the {magenta}north-east trees{/} is open! Go find {magenta}LIVY{/} in her hidden mansion—you MUST recruit her before entering the Emerald Rift!'
+              : 'You beat Mayor Vane and unlocked {magenta}CHAPTER III{/}!! Before you enter the Emerald Rift north of the Spire, there’s ONE fighter you {red}MUST{/} recruit!';
+          } else if (!hasPartner) {
+            promptText =
+              'Welcome to {gold}Firefly City{/}! Here’s the plan for {cyan}Chapter II{/}: stock up on Potions, Swords & Magic Wands at {cyan}Glimmer’s{/}, then go befriend {gold}PIP{/} in Firefly Plaza so you can storm the {gold}Lantern Spire{/} to the east!';
+          } else {
+            promptText =
+              'Awesome—your crew is ready! Head straight {gold}EAST{/} down Main Boulevard into the {gold}LANTERN SPIRE{/} to defeat the Watchman and {red}The Gilded Mayor{/} so you can unlock Chapter III!';
+          }
+
           const ch = await dialogue.say([
             {
               speaker: 'FLICK (CITY GUIDE)',
               portrait: 'firefly_folk',
               mood: 'neutral',
               voice: 'firefly',
-              text: store.game.flags.livyRecommended
-                ? 'Remember—the hidden gap behind the {magenta}north-east trees{/} leads straight to {gold}LIVY’S MANSION{/}! Go recruit her for Chapter III!'
-                : 'Welcome to {gold}Firefly City{/}! Need a tour, a car, a gun, or ready to hear who you {red}MUST{/} recruit for {gold}Chapter III{/}?',
+              text: promptText,
               choices: [
-                ...(!store.game.flags.livyRecommended
-                  ? [{ label: '★ Ask About Chapter III (Who Should We Find?)', value: 'livy_tip' }]
+                ...(isCh3 && !store.game.flags.livyRecommended
+                  ? [{ label: '★ Ask Who We MUST Recruit for Chapter III!', value: 'livy_tip' }]
                   : []),
-                { label: '★ BEFRIEND FLICK (ADD TO SQUAD!)', value: 'friend' },
                 { label: 'Replay Guided City Tour', value: 'tour' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT FLICK (BLOW UP!)', value: 'shoot' }] : []),
-                { label: 'Later, Flick', value: 'ok' },
+                ...(store.hasWand() ? [{ label: '🪄 BLAST FLICK WITH WAND (EXPLODE!)', value: 'wand' }] : []),
+                { label: 'Got it, Flick', value: 'ok' },
               ],
             },
           ]);
 
-          if (ch === 'livy_tip') {
-            store.game.flags.livyRecommended = true;
+          if (ch === 'livy_tip' && isCh3) {
             store.game.chapter = 3;
+            store.game.flags.livyRecommended = true;
             audio.playSaveChime();
-            modals.showSaveToast('★ CHAPTER III QUEST: FIND LIVY BEHIND THE TREES!');
+            modals.showSaveToast('★ CHAPTER III: PATH TO LIVY’S MANSION UNLOCKED!');
             await dialogue.say([
               {
                 speaker: 'FLICK (CITY GUIDE)',
                 portrait: 'firefly_folk',
                 mood: 'shocked',
                 voice: 'firefly',
-                text: 'Listen close—before you face whatever’s coming in {gold}CHAPTER III{/}, there’s ONE person you {red}HAVE{/} to find: {magenta}LIVY{/}!',
+                text: 'Listen close—for {magenta}CHAPTER III{/}, you {red}MUST{/} find {magenta}LIVY{/}! Nobody survives the Root Queen inside the Emerald Rift without her blades.',
               },
               {
                 speaker: 'FLICK (CITY GUIDE)',
                 portrait: 'firefly_folk',
                 mood: 'neutral',
                 voice: 'firefly',
-                text: 'She lives right here in Firefly City, tucked away inside a {gold}secret mansion behind the trees{/} on the {cyan}far NORTH-EAST edge{/} past Hollis’s Clock Parlor! Nobody finds it without a tip—I just cleared the trail behind the trees for you. Go get her!',
+                text: 'She lives right here in Firefly City inside a {gold}hidden mansion behind the trees{/} in the {cyan}far NORTH-EAST corner{/} past Hollis’s Clocks! Now that you’re in Chapter III and I’ve vouched for you, the secret trail behind the trees is wide open!',
               },
             ]);
             store.addJournal('CHAPTER III MANDATORY QUEST: Flick recommended finding LIVY—hidden in a mansion behind the north-east trees of Firefly City!');
-          } else if (ch === 'friend') {
-            await recruitFriend({
-              friend: {
-                id: 'ff_flick',
-                name: 'Flick',
-                sprite: 'firefly_folk',
-                portrait: 'firefly_folk',
-                voice: 'firefly',
-                atk: 9,
-                moveName: 'Tour-Bell Flashbang',
-                color: '#2cf4ff',
-                joinLine: 'AWESOME! Official City Guide joining the crew—let’s kick some ass together!',
-              },
-              store,
-              dialogue,
-              world,
-            });
           } else if (ch === 'tour') {
             await runCutscene('ch2_guide_welcome');
-          } else if (ch === 'shoot') {
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_flick', displayName: 'Flick', sprite: 'firefly_folk', x: 265, y: 785, roomId: 'firefly_city', store, dialogue, world, startBattle });
+          } else if (ch === 'wand') {
+            await handleCitizenViolence({ mode: 'wand', npcId: 'ff_flick', displayName: 'Flick', sprite: 'firefly_folk', x: 265, y: 785, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
       },
 
-      // --- GEARHEAD GUS: DEDICATED MOTOR CAR SHOP DEALER! ---
-      {
-        id: 'ff_gus_cars',
-        sprite: 'firefly_shop',
-        x: 1385,
-        y: 460,
-        prompt: 'CAR SHOP — BUY CARS!',
-        condition: (st) => !st.isNpcKilled('ff_gus_cars'),
-        onInteract: async ({ store, dialogue, world, startBattle }) => {
-          const g = store.game.player.gold || 0;
-          const ch = await dialogue.say([
-            {
-              speaker: 'GEARHEAD GUS (CAR SHOP)',
-              portrait: 'firefly_shop',
-              mood: 'neutral',
-              voice: 'shopkeeper',
-              text: `Tired of walking across this huge forest city?! Welcome to {gold}GUS’S MOTOR CAR SHOP{/}! Buy a ride and tap {cyan}[🚗 DRIVE / E]{/} anytime to tear up the streets! (You have {gold}${g} G{/})`,
-              choices: [
-                { label: '🚗 Buy Old-Timey Jalopy (40 G — 2.15x Speed)', value: 'jalopy' },
-                { label: '🏎 Buy Golden Firefly Turbo Coupe (90 G — 2.75x!)', value: 'turbo' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT GUS (BLOW UP!)', value: 'shoot' }] : []),
-                { label: 'Just Looking', value: 'ok' },
-              ],
-            },
-          ]);
-
-          if (ch === 'jalopy') {
-            if ((store.game.player.gold || 0) >= 40) {
-              store.addGold(-40);
-              store.game.ownedCar = { id: 'woodland_jalopy', name: 'Old-Timey Woodland Jalopy', speedMult: 2.15, color: '#e63946' };
-              store.game.inCar = true;
-              audio.playCoin();
-              audio.playCarHorn();
-              world.updateHUD();
-              modals.showSaveToast('🚗 BOUGHT WOODLAND JALOPY! TAP [🚗 DRIVE / E]');
-            } else {
-              await dialogue.say([{ speaker: 'GEARHEAD GUS', portrait: 'firefly_shop', voice: 'shopkeeper', text: 'Need 40 G for the Jalopy, pal!' }]);
-            }
-          } else if (ch === 'turbo') {
-            if ((store.game.player.gold || 0) >= 90) {
-              store.addGold(-90);
-              store.game.ownedCar = { id: 'firefly_roadster', name: 'Golden Firefly Turbo Coupe', speedMult: 2.75, color: '#ffcf56' };
-              store.game.inCar = true;
-              audio.playCoin();
-              audio.playCarHorn();
-              world.updateHUD();
-              modals.showSaveToast('🏎 BOUGHT FIREFLY TURBO COUPE!');
-            } else {
-              await dialogue.say([{ speaker: 'GEARHEAD GUS', portrait: 'firefly_shop', voice: 'shopkeeper', text: 'Need 90 G for the Turbo Coupe, speedster!' }]);
-            }
-          } else if (ch === 'shoot') {
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_gus_cars', displayName: 'Gearhead Gus', sprite: 'firefly_shop', goldReward: 45, wantedDelta: 2, x: 1385, y: 460, roomId: 'firefly_city', store, dialogue, world, startBattle });
-          }
-        },
-      },
-
-      // --- PIP (RECRUITABLE FIREFLY-FOLK!) ---
+      // --- PIP (THE RECOMMENDED CHAPTER II CREW PARTNER!) ---
       {
         id: 'ff_pip',
         sprite: 'firefly_folk',
         x: 920,
         y: 805,
-        prompt: 'TALK TO PIP',
+        prompt: 'TALK TO PIP (RECRUIT!)',
         condition: (st) => !st.isNpcKilled('ff_pip') && !st.hasFriend('ff_pip'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
           const ch = await dialogue.say([
@@ -610,69 +547,81 @@ export const FIREFLY_ROOMS = {
               portrait: 'firefly_folk',
               mood: 'neutral',
               voice: 'firefly',
-              text: 'Whoa, newcomers! Glimmer’s got {red}Guns{/}, {cyan}Potions & Swords{/} up northwest—and Gus sells fast {gold}Cars{/} by the Police Precinct! Wanna team up?',
+              text: 'Hey, you’re the outsiders taking on {red}The Gilded Mayor{/} at the Lantern Spire! Glimmer’s got {magenta}Magic Wands{/}, {cyan}Potions & Swords{/} up northwest—and I know every shortcut into the Spire! Let me join your crew!',
               choices: [
-                { label: '★ BEFRIEND PIP (ADD TO SQUAD!)', value: 'friend' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT PIP (BLOW UP!)', value: 'shoot' }] : []),
+                { label: '★ BEFRIEND PIP (ADD TO CREW!)', value: 'friend' },
+                ...(store.hasWand() ? [{ label: '🪄 BLAST PIP WITH WAND (EXPLODE!)', value: 'wand' }] : []),
                 { label: '⚔ Attack Pip', value: 'fight' },
-                { label: 'See ya, Pip', value: 'ok' },
+                { label: 'Maybe later, Pip', value: 'ok' },
               ],
             },
           ]);
           if (ch === 'friend') {
-            await recruitFriend({
-              friend: { id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 8, moveName: 'Firefly Spark Burst', color: '#ffcf56', joinLine: 'YAY!! I’m officially in your crew! I’ll zap enemies right beside you!' },
-              store, dialogue, world,
+            const joined = await recruitFriend({
+              friend: {
+                id: 'ff_pip',
+                name: 'Pip',
+                sprite: 'firefly_folk',
+                portrait: 'firefly_folk',
+                voice: 'firefly',
+                atk: 10,
+                moveName: 'Firefly Spark Burst',
+                color: '#ffcf56',
+                joinLine: 'YAY!! I’m officially your partner! Let’s head EAST down Main Boulevard to the Lantern Spire and take down Mayor Vane!',
+              },
+              store,
+              dialogue,
+              world,
             });
-          } else if (ch === 'shoot' || ch === 'fight') {
+            if (joined) {
+              store.addJournal('CHAPTER II: Befriended Pip! The East Gate to the Lantern Spire is now open!');
+            }
+          } else if (ch === 'wand' || ch === 'fight') {
             await handleCitizenViolence({ mode: ch, npcId: 'ff_pip', displayName: 'Pip', sprite: 'firefly_folk', goldReward: 24, x: 920, y: 805, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
       },
 
-      // --- LUMA (RECRUITABLE FIREFLY-FOLK!) ---
+      // --- LUMA (FIREFLY-FOLK RESIDENT — Hints at Spire in Ch II & Livy ONLY in Ch III!) ---
       {
         id: 'ff_luma',
         sprite: 'firefly_folk',
         x: 1185,
         y: 775,
         prompt: 'TALK TO LUMA',
-        condition: (st) => !st.isNpcKilled('ff_luma') && !st.hasFriend('ff_luma'),
+        condition: (st) => !st.isNpcKilled('ff_luma'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
+          const isCh3 = store.game.chapter >= 3 || store.game.flags.chapter2Complete;
           const ch = await dialogue.say([
             {
               speaker: 'LUMA (FIREFLY-FOLK)',
               portrait: 'firefly_folk',
               mood: 'neutral',
               voice: 'firefly',
-              text: 'I love our green forest city! Have you heard the rumors about {magenta}Livy{/} living in a hidden mansion behind the north-east trees? Ask {cyan}Flick{/} about her!',
+              text: isCh3
+                ? 'Everyone’s whispering about the {magenta}Emerald Rift{/} opening up north of the Spire! Talk to {cyan}Flick{/} or {gold}Granny Wick{/} so they recommend {magenta}Livy{/} to you!'
+                : 'I love our green forest city—except for {red}Mayor Vane{/} hoarding all the light in the east {gold}Lantern Spire{/}. Pip’s been dying to team up with someone brave enough to march in there!',
               choices: [
-                { label: '★ BEFRIEND LUMA (ADD TO SQUAD!)', value: 'friend' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT LUMA (BLOW UP!)', value: 'shoot' }] : []),
+                { label: 'Good to know', value: 'ok' },
+                ...(store.hasWand() ? [{ label: '🪄 BLAST LUMA WITH WAND (EXPLODE!)', value: 'wand' }] : []),
                 { label: '⚔ Attack Luma', value: 'fight' },
-                { label: 'Nice chatting', value: 'ok' },
               ],
             },
           ]);
-          if (ch === 'friend') {
-            await recruitFriend({
-              friend: { id: 'ff_luma', name: 'Luma', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 9, moveName: 'Golden Lantern Beam', color: '#ffcf56', joinLine: 'Ooh, an adventure! Lead the way—I’ve got your back!' },
-              store, dialogue, world,
-            });
-          } else if (ch === 'shoot' || ch === 'fight') {
+          if (ch === 'wand' || ch === 'fight') {
             await handleCitizenViolence({ mode: ch, npcId: 'ff_luma', displayName: 'Luma', sprite: 'firefly_folk', goldReward: 25, x: 1185, y: 775, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
       },
 
-      // --- TIN-HAT BARNABY (CRAZY RECRUITABLE LOCAL!) ---
+      // --- TIN-HAT BARNABY (CRAZY STREET LOCAL!) ---
       {
         id: 'ff_barnaby',
         sprite: 'firefly_crazy',
         x: 1475,
         y: 780,
         prompt: 'TALK TO TIN-HAT BARNABY',
-        condition: (st) => !st.isNpcKilled('ff_barnaby') && !st.hasFriend('ff_barnaby'),
+        condition: (st) => !st.isNpcKilled('ff_barnaby'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
           const ch = await dialogue.say([
             {
@@ -680,34 +629,28 @@ export const FIREFLY_ROOMS = {
               portrait: 'firefly_crazy',
               mood: 'angry',
               voice: 'crazy',
-              text: 'THE STREETLAMPS ARE RECORDING OUR TAX FRAUD!! MY TIN FUNNEL MAKES ME INVINCIBLE!! WANNA START A CULT OR FIGHT ME?!',
+              text: 'THE STREETLAMPS ARE RECORDING OUR TAX FRAUD!! MY TIN FUNNEL MAKES ME INVINCIBLE!! THE MAYOR HAS LASER BEANS IN HIS HAT!!',
               choices: [
-                { label: '★ BEFRIEND BARNABY (ADD TO SQUAD!)', value: 'friend' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT BARNABY (BLOW UP!)', value: 'shoot' }] : []),
-                { label: '⚔ Attack Barnaby', value: 'fight' },
                 { label: 'Sure thing, Barnaby...', value: 'ok' },
+                ...(store.hasWand() ? [{ label: '🪄 BLAST BARNABY WITH WAND (EXPLODE!)', value: 'wand' }] : []),
+                { label: '⚔ Fight Barnaby', value: 'fight' },
               ],
             },
           ]);
-          if (ch === 'friend') {
-            await recruitFriend({
-              friend: { id: 'ff_barnaby', name: 'Barnaby', sprite: 'firefly_crazy', portrait: 'firefly_crazy', voice: 'crazy', atk: 11, moveName: 'Tin-Funnel Tornado', color: '#ff2ebd', joinLine: 'HEHEHE!! FINALLY A SQUAD THAT RESPECTS THE TIN-WAVELENGTH!!' },
-              store, dialogue, world,
-            });
-          } else if (ch === 'shoot' || ch === 'fight') {
+          if (ch === 'wand' || ch === 'fight') {
             await handleCitizenViolence({ mode: ch, npcId: 'ff_barnaby', displayName: 'Tin-Hat Barnaby', sprite: 'firefly_crazy', enemyKey: 'firefly_crazy', goldReward: 30, x: 1475, y: 780, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
       },
 
-      // --- OLD CINDER (HOMELESS RECRUITABLE LOCAL!) ---
+      // --- OLD CINDER (HOMELESS STREET LOCAL!) ---
       {
         id: 'ff_cinder',
         sprite: 'firefly_homeless',
         x: 685,
         y: 1038,
         prompt: 'TALK TO OLD CINDER',
-        condition: (st) => !st.isNpcKilled('ff_cinder') && !st.hasFriend('ff_cinder'),
+        condition: (st) => !st.isNpcKilled('ff_cinder'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
           const ch = await dialogue.say([
             {
@@ -716,12 +659,11 @@ export const FIREFLY_ROOMS = {
               mood: 'neutral',
               voice: 'homeless',
               text: store.game.flags.helpedCinder
-                ? 'Bless you, kid. Need a gritty old street brawler in your squad?'
-                : 'Spare {gold}5 Gold{/} for an old bastard sleeping by a trash barrel?',
+                ? 'Bless you, kid. Spend that 35 G from Hollis’s loose plank on a {magenta}Magic Wand{/} or Sword at Glimmer’s!'
+                : 'Spare {gold}5 Gold{/} for an old bastard sleeping by a burn barrel? I’ll trade you a juicy city secret!',
               choices: [
                 ...(!store.game.flags.helpedCinder ? [{ label: 'Give 5 G to Old Cinder', value: 'give' }] : []),
-                { label: '★ BEFRIEND OLD CINDER (ADD TO SQUAD!)', value: 'friend' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT OLD CINDER (BLOW UP!)', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST OLD CINDER (EXPLODE!)', value: 'wand' }] : []),
                 { label: 'Leave Him Be', value: 'ok' },
               ],
             },
@@ -731,14 +673,9 @@ export const FIREFLY_ROOMS = {
             store.game.flags.helpedCinder = true;
             audio.playCoin();
             world.updateHUD();
-            await dialogue.say([{ speaker: 'OLD CINDER', portrait: 'firefly_homeless', voice: 'homeless', text: 'Damn, thanks! Hollis hides {gold}35 G{/} under a loose plank inside his Clock Parlor!' }]);
-          } else if (ch === 'friend') {
-            await recruitFriend({
-              friend: { id: 'ff_cinder', name: 'Old Cinder', sprite: 'firefly_homeless', portrait: 'firefly_homeless', voice: 'homeless', atk: 10, moveName: 'Burning Coal Uppercut', color: '#ff7b47', joinLine: 'Heh... ain’t nobody wanted an old alley rat on their team in years. I’ll fight like hell for ya!' },
-              store, dialogue, world,
-            });
-          } else if (ch === 'shoot') {
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_cinder', displayName: 'Old Cinder', sprite: 'firefly_homeless', goldReward: 15, x: 685, y: 1038, roomId: 'firefly_city', store, dialogue, world, startBattle });
+            await dialogue.say([{ speaker: 'OLD CINDER', portrait: 'firefly_homeless', voice: 'homeless', text: 'Damn, thanks! Hollis hides {gold}35 G{/} under a loose plank inside his Clock Parlor up northeast!' }]);
+          } else if (ch === 'wand') {
+            await handleCitizenViolence({ mode: 'wand', npcId: 'ff_cinder', displayName: 'Old Cinder', sprite: 'firefly_homeless', goldReward: 15, x: 685, y: 1038, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
       },
@@ -758,15 +695,15 @@ export const FIREFLY_ROOMS = {
               portrait: 'firefly_cop',
               mood: 'neutral',
               voice: 'cop',
-              text: 'Keep your gun holstered in Firefly City unless you want every constable in town hunting you down.',
+              text: 'Keep any {magenta}Magic Wands{/} tucked safely in your inventory unless you want every constable in Firefly City hunting you down.',
               choices: [
                 { label: 'Just Passing Through', value: 'ok' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT OFFICER SPARK!', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST OFFICER SPARK (EXPLODE!)', value: 'wand' }] : []),
                 { label: '⚔ Attack Police Officer', value: 'fight' },
               ],
             },
           ]);
-          if (ch === 'shoot' || ch === 'fight') {
+          if (ch === 'wand' || ch === 'fight') {
             await handleCitizenViolence({ mode: ch, npcId: 'ff_cop_west', displayName: 'Officer Spark', sprite: 'firefly_cop', enemyKey: 'firefly_cop', goldReward: 42, wantedDelta: 2, x: 845, y: 525, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
@@ -788,12 +725,12 @@ export const FIREFLY_ROOMS = {
               text: 'Got a bounty? Pay it at the {cyan}Police Precinct{/}—or test your luck against Chief Brass.',
               choices: [
                 { label: 'Understood', value: 'ok' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT CONSTABLE BOLT!', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST CONSTABLE BOLT (EXPLODE!)', value: 'wand' }] : []),
                 { label: '⚔ Attack Constable', value: 'fight' },
               ],
             },
           ]);
-          if (ch === 'shoot' || ch === 'fight') {
+          if (ch === 'wand' || ch === 'fight') {
             await handleCitizenViolence({ mode: ch, npcId: 'ff_cop_east', displayName: 'Constable Bolt', sprite: 'firefly_cop', enemyKey: 'firefly_cop', goldReward: 42, wantedDelta: 2, x: 1255, y: 1090, roomId: 'firefly_city', store, dialogue, world, startBattle });
           }
         },
@@ -801,18 +738,20 @@ export const FIREFLY_ROOMS = {
     ],
     colliders: [
       { x: 0, y: 0, w: 1860, h: 175 },
-      // North-east tree wall blocks hidden mansion path UNTIL someone recommends Livy!
-      { x: 1860, y: 0, w: 240, h: 175, condition: (st) => !st.game.flags.livyRecommended },
+      // North-east tree wall blocks hidden mansion path UNTIL CHAPTER III + recommendation!
+      { x: 1860, y: 0, w: 240, h: 175, condition: (st) => !(st.game.chapter >= 3 && st.game.flags.livyRecommended) },
       { x: 0, y: 1410, w: 2100, h: 150 },
       { x: 0, y: 0, w: 85, h: 705 },
       { x: 0, y: 865, w: 85, h: 695 },
-      { x: 2010, y: 310, w: 90, h: 1250 },
-      { x: 2010, y: 0, w: 90, h: 310, condition: (st) => !st.game.flags.livyRecommended },
-      // House footprints with open walkable front doors!
-      { x: 325, y: 270, w: 100, h: 148 }, { x: 485, y: 270, w: 100, h: 148 }, { x: 425, y: 270, w: 60, h: 105 },
+      // East wall leaves Main Boulevard exit open once you befriend Pip (or 1 partner)!
+      { x: 2010, y: 310, w: 90, h: 395 },
+      { x: 2010, y: 865, w: 90, h: 695 },
+      { x: 2010, y: 705, w: 90, h: 160, condition: (st) => (st.game.partyFriends || []).length === 0 },
+      { x: 2010, y: 0, w: 90, h: 310, condition: (st) => !(st.game.chapter >= 3 && st.game.flags.livyRecommended) },
+      // 5 House footprints with open walkable front doors!
+      { x: 320, y: 270, w: 105, h: 148 }, { x: 485, y: 270, w: 105, h: 148 }, { x: 425, y: 270, w: 60, h: 105 },
       { x: 917, y: 220, w: 106, h: 158 }, { x: 1077, y: 220, w: 106, h: 158 }, { x: 1020, y: 220, w: 60, h: 112 },
-      { x: 1275, y: 274, w: 220, h: 142 },
-      { x: 1592, y: 272, w: 84, h: 146 }, { x: 1734, y: 272, w: 84, h: 146 }, { x: 1676, y: 272, w: 58, h: 104 },
+      { x: 1588, y: 272, w: 88, h: 146 }, { x: 1734, y: 272, w: 88, h: 146 }, { x: 1676, y: 272, w: 58, h: 104 },
       { x: 370, y: 1072, w: 90, h: 141 }, { x: 510, y: 1072, w: 90, h: 141 }, { x: 455, y: 1072, w: 60, h: 100 },
       { x: 1502, y: 1066, w: 98, h: 147 }, { x: 1650, y: 1066, w: 98, h: 147 }, { x: 1595, y: 1066, w: 60, h: 104 },
     ],
@@ -823,7 +762,20 @@ export const FIREFLY_ROOMS = {
       { x: 1678, y: 382, w: 54, h: 48, toRoom: 'house_clockmaker', toX: 380, toY: 455, color: '#ffcf56', label: '▲ ENTER' },
       { x: 458, y: 1178, w: 54, h: 46, toRoom: 'house_granny', toX: 370, toY: 455, color: '#ffcf56', label: '▲ ENTER' },
       { x: 1598, y: 1178, w: 54, h: 46, toRoom: 'house_boarding', toX: 390, toY: 470, color: '#ff7b47', label: '▲ ENTER' },
-      // SECRET CHAPTER III TRAIL BEHIND THE TREES -> LIVY'S MANSION (ONLY APPEARS AFTER RECOMMENDATION!)
+      // CHAPTER II STORYLINE CONTINUATION -> EAST TO LANTERN SPIRE (UNLOCKS AFTER BEFRIENDING PIP!)
+      {
+        x: 2022,
+        y: 715,
+        w: 62,
+        h: 145,
+        toRoom: 'lantern_spire',
+        toX: 120,
+        toY: 380,
+        color: '#ffcf56',
+        label: '▶ LANTERN SPIRE (CH II BOSSES)',
+        condition: (st) => (st.game.partyFriends || []).length > 0,
+      },
+      // STRICTLY CHAPTER III ONLY: SECRET TRAIL BEHIND THE TREES -> LIVY'S MANSION!
       {
         x: 1875,
         y: 165,
@@ -833,31 +785,248 @@ export const FIREFLY_ROOMS = {
         toX: 460,
         toY: 605,
         color: '#ff2ebd',
-        label: '★ BEHIND TREES: LIVY’S MANSION',
-        condition: (st) => st.game.flags.livyRecommended,
+        label: '★ CH III: LIVY’S MANSION',
+        condition: (st) => st.game.chapter >= 3 && st.game.flags.livyRecommended,
       },
     ],
     onEnter: ({ store, runCutscene }) => {
       if (store.game.chapter < 2) store.game.chapter = 2;
       store.game.flags.visitedFireflyCity = true;
-      if (!store.game.flags.ch2GuideIntroSeen) {
+      if (!store.game.flags.ch2GuideIntroSeen && store.game.chapter === 2) {
         runCutscene('ch2_guide_welcome');
       }
     },
   },
 
   // ==========================================================================
-  // INTERIOR 1: GLIMMER'S POTIONS, GUNS & SWORDS SHOP
+  // ZONE 9: CHAPTER II STORYLINE FINALE — THE LANTERN SPIRE (Bosses I & II!)
+  // ==========================================================================
+  lantern_spire: {
+    id: 'lantern_spire',
+    name: 'CH II — THE LANTERN SPIRE',
+    width: 1240,
+    height: 760,
+    floorStyle: 'forest_city',
+    musicMood: 'shrine',
+    ambientTint: { r: 28, g: 52, b: 36 },
+    sporePalette: ['#ffcf56', '#2cf4ff', '#ff2442'],
+    paths: [
+      { x: 40, y: 310, w: 1140, h: 140, r: 28, color: 'rgba(42, 38, 48, 0.94)', edgeColor: 'rgba(255, 207, 86, 0.45)' },
+      { x: 540, y: 40, w: 160, h: 310, r: 24, color: 'rgba(32, 46, 40, 0.92)', edgeColor: 'rgba(99, 230, 168, 0.45)' },
+    ],
+    ruinCircles: [
+      { x: 960, y: 380, rx: 140, ry: 95, color: 'rgba(255, 207, 86, 0.72)' },
+    ],
+    bloodTrails: [
+      { x: 515, y: 360, rx: 16, ry: 7, rot: 0.25, bright: true },
+    ],
+    streetLamps: [
+      { x: 320, y: 300 },
+      { x: 640, y: 300 },
+      { x: 840, y: 290 },
+      { x: 1080, y: 290 },
+    ],
+    trees: [
+      { x: 150, y: 150, scale: 1.3 },
+      { x: 360, y: 155, scale: 1.25 },
+      { x: 880, y: 145, scale: 1.3, rimColor: 'rgba(255, 207, 86, 0.5)' },
+      { x: 1100, y: 160, scale: 1.3 },
+      { x: 180, y: 610, scale: 1.3 },
+      { x: 520, y: 625, scale: 1.25 },
+      { x: 920, y: 615, scale: 1.3 },
+    ],
+    mushrooms: [
+      { x: 260, y: 485, color: '#2cf4ff', scale: 1.15 },
+      { x: 760, y: 490, color: '#ffcf56', scale: 1.2 },
+    ],
+    saveLanterns: [
+      {
+        x: 240,
+        y: 335,
+        isSave: true,
+        prompt: 'SPIRE SAVE LANTERN',
+        flavor: 'The Lantern Spire thrums with golden lightning ahead. {gold}(HP fully restored.){/}',
+      },
+    ],
+    interactables: [
+      // North Rift Seal reminder until Chapter III & Livy joins!
+      {
+        x: 620,
+        y: 115,
+        prompt: 'SEALED EMERALD RIFT GATE',
+        condition: (st) => !st.game.flags.livyJoined,
+        onInteract: async ({ store, dialogue }) => {
+          if (!store.game.flags.chapter2Complete && store.game.chapter < 3) {
+            await dialogue.say([
+              {
+                text: 'A towering emerald seal blocks the northern Rift. Defeat {gold}THE GILDED MAYOR{/} to the east first to unlock Chapter III!',
+              },
+            ]);
+          } else {
+            await dialogue.say([
+              {
+                speaker: 'MARLOWE',
+                portrait: 'marlowe',
+                mood: 'shocked',
+                voice: 'marlowe',
+                text: 'The {magenta}Emerald Rift{/} is wide open—and whatever’s howling inside will shred us unless we have {magenta}LIVY{/}! Head back to Firefly City, ask {cyan}Flick{/} or {gold}Granny Wick{/} for her recommendation, and find her mansion behind the north-east trees!',
+              },
+            ]);
+          }
+        },
+      },
+    ],
+    npcs: [
+      // CHAPTER II BOSS I: IRONCLAD WATCHMAN
+      {
+        id: 'ch2_watchman',
+        sprite: 'watchman',
+        x: 540,
+        y: 380,
+        prompt: 'FACE IRONCLAD WATCHMAN (BOSS)',
+        condition: (st) => !st.game.flags.watchmanCleared,
+        onInteract: async ({ store, dialogue, world, startBattle }) => {
+          await dialogue.say([
+            {
+              speaker: 'IRONCLAD WATCHMAN',
+              portrait: 'watchman',
+              mood: 'angry',
+              voice: 'warden',
+              text: 'HALT, TRESPASSERS! By order of {gold}The Gilded Mayor{/}, nobody climbs the Lantern Spire!',
+            },
+            {
+              speaker: 'PIP',
+              portrait: 'firefly_folk',
+              mood: 'neutral',
+              voice: 'firefly',
+              text: 'Don’t sweat it, Rowan! Attack together—our squad combo will crack his brass armor clean open!',
+            },
+          ]);
+          const res = await startBattle('ironclad_watchman');
+          if (res.outcome === 'killed' || res.outcome === 'spared') {
+            store.game.flags.watchmanCleared = true;
+            world.updateHUD();
+            await dialogue.say([
+              {
+                speaker: 'MARLOWE',
+                portrait: 'marlowe',
+                mood: 'smirk',
+                voice: 'marlowe',
+                text: 'One down! {gold}The Gilded Mayor{/} is waiting straight ahead at the Spire Plaza!',
+              },
+            ]);
+          }
+        },
+      },
+
+      // CHAPTER II FINAL BOSS: THE GILDED MAYOR!
+      {
+        id: 'ch2_gilded_mayor',
+        sprite: 'gilded_mayor',
+        x: 960,
+        y: 380,
+        prompt: 'FACE THE GILDED MAYOR (CH II BOSS)',
+        condition: (st) => !st.game.flags.mayorDefeated,
+        onInteract: async ({ store, dialogue, world, startBattle, endChapter }) => {
+          await dialogue.say([
+            {
+              speaker: 'THE GILDED MAYOR',
+              portrait: 'gilded_mayor',
+              mood: 'angry',
+              voice: 'sovereign',
+              text: 'SO YOU’RE THE LITTLE PESTS STIRRING UP MY FOREST CITY! I built these golden walls to keep the {magenta}Emerald Rift{/} sealed—and I won’t let some stray outsiders ruin my crown!',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'angry',
+              voice: 'marlowe',
+              text: 'You’ve been bleeding Firefly City dry for years, you masked bastard! Rowan—Pip—FINISH HIM!',
+            },
+          ]);
+
+          const res = await startBattle('gilded_mayor');
+          if (res.outcome === 'killed' || res.outcome === 'spared') {
+            store.game.flags.mayorDefeated = true;
+            store.game.flags.chapter2Complete = true;
+            store.game.chapter = 3;
+            store.unlockChapter(3);
+            audio.playSaveChime();
+            store.addJournal('CHAPTER II COMPLETE: Defeated The Gilded Mayor at the Lantern Spire! Unlocked Chapter III!');
+            world.autoSave(false);
+
+            await dialogue.say([
+              {
+                speaker: 'THE GILDED MAYOR',
+                portrait: 'gilded_mayor',
+                mood: 'shocked',
+                voice: 'sovereign',
+                text: '...Fools... now that my spire-lock is broken, the {magenta}Emerald Rift{/} north of here is waking up... if you want to survive {gold}Chapter III{/}, ask Flick about {magenta}Livy{/}...',
+              },
+            ]);
+
+            if (endChapter) {
+              endChapter({
+                chapter: 2,
+                title: 'END OF CHAPTER II — FIREFLY CITY',
+                body: `You and your crew conquered the Lantern Spire and ${
+                  res.outcome === 'killed' ? 'shattered' : 'humbled'
+                } The Gilded Mayor! Chapter III ("The Shadow Behind the Pines") is now PERMANENTLY UNLOCKED!`,
+              });
+            }
+          }
+        },
+      },
+    ],
+    colliders: [
+      { x: 0, y: 0, w: 530, h: 215 },
+      { x: 710, y: 0, w: 530, h: 215 },
+      { x: 530, y: 0, w: 180, h: 120, condition: (st) => !st.game.flags.livyJoined },
+      { x: 0, y: 540, w: 1240, h: 220 },
+      { x: 1170, y: 0, w: 70, h: 760 },
+      // Watchman blocks eastern plaza until defeated/spared!
+      { x: 525, y: 270, w: 55, h: 220, condition: (st) => !st.game.flags.watchmanCleared },
+    ],
+    portals: [
+      {
+        x: 16,
+        y: 315,
+        w: 58,
+        h: 130,
+        toRoom: 'firefly_city',
+        toX: 1945,
+        toY: 785,
+        color: '#2cf4ff',
+        label: '◀ FIREFLY CITY',
+      },
+      // CHAPTER III FINAL BOSS PORTAL -> EMERALD RIFT (ONLY OPENS ONCE LIVY JOINS!)
+      {
+        x: 555,
+        y: 18,
+        w: 130,
+        h: 64,
+        toRoom: 'ch3_emerald_rift',
+        toX: 460,
+        toY: 590,
+        color: '#ff2ebd',
+        label: '▲ CH III: THE EMERALD RIFT',
+        condition: (st) => st.game.chapter >= 3 && st.game.flags.livyJoined,
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // INTERIOR 1: GLIMMER'S POTIONS, MAGIC WANDS & SWORDS SHOP
   // ==========================================================================
   firefly_shop: {
     id: 'firefly_shop',
-    name: 'GLIMMER’S POTIONS, GUNS & SWORDS',
+    name: 'GLIMMER’S POTIONS, WANDS & SWORDS',
     width: 760,
     height: 560,
     floorStyle: 'wood',
     musicMood: 'interior',
     ambientTint: { r: 28, g: 22, b: 14 },
-    sporePalette: ['#ffcf56', '#2cf4ff'],
+    sporePalette: ['#ffcf56', '#2cf4ff', '#ff2ebd'],
     props: [
       { kind: 'shop_counter', x: 380, y: 235 },
       { kind: 'shop_shelf', x: 185, y: 150 },
@@ -870,7 +1039,7 @@ export const FIREFLY_ROOMS = {
         sprite: 'firefly_shop',
         x: 380,
         y: 205,
-        prompt: 'SHOP — GUNS, POTIONS & SWORDS',
+        prompt: 'SHOP — POTIONS, WANDS & SWORDS',
         condition: (st) => !st.isNpcKilled('ff_glimmer'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
           const ch = await dialogue.say([
@@ -879,19 +1048,19 @@ export const FIREFLY_ROOMS = {
               portrait: 'firefly_shop',
               mood: 'neutral',
               voice: 'shopkeeper',
-              text: 'Welcome to {cyan}Glimmer’s{/}! Got loaded {red}Guns{/} (blows people right up outside!), bubbling {red}Potions{/}, forged {cyan}Swords{/}, and armor!',
+              text: 'Welcome to {cyan}Glimmer’s{/}! Stock up on bubbling {red}Potions{/}, explosive {magenta}Magic Wands{/} (stored cleanly inside your Inventory!), forged {cyan}Swords{/}, and armor!',
               choices: [
-                { label: '◈ BUY GUNS, POTIONS & SWORDS', value: 'shop' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT GLIMMER (BLOW UP!)', value: 'shoot' }] : []),
+                { label: '◈ BUY POTIONS, WANDS & SWORDS', value: 'shop' },
+                ...(store.hasWand() ? [{ label: '🪄 BLAST GLIMMER WITH WAND (EXPLODE!)', value: 'wand' }] : []),
                 { label: 'Leave', value: 'ok' },
               ],
             },
           ]);
           if (ch === 'shop') {
             shop.open({ onClose: () => world.updateHUD() });
-          } else if (ch === 'shoot') {
+          } else if (ch === 'wand') {
             store.game.flags.robbedShop = true;
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_glimmer', displayName: 'Glimmer', sprite: 'firefly_shop', goldReward: 65, wantedDelta: 2, x: 380, y: 205, roomId: 'firefly_shop', store, dialogue, world, startBattle });
+            await handleCitizenViolence({ mode: 'wand', npcId: 'ff_glimmer', displayName: 'Glimmer', sprite: 'firefly_shop', goldReward: 65, wantedDelta: 2, x: 380, y: 205, roomId: 'firefly_shop', store, dialogue, world, startBattle });
           }
         },
       },
@@ -917,7 +1086,7 @@ export const FIREFLY_ROOMS = {
   },
 
   // ==========================================================================
-  // INTERIOR 2: GRANNY WICK'S COTTAGE (Also Recommends LIVY for Chapter III!)
+  // INTERIOR 2: GRANNY WICK'S COTTAGE (Recommends LIVY STRICTLY in Chapter III!)
   // ==========================================================================
   house_granny: {
     id: 'house_granny',
@@ -942,17 +1111,22 @@ export const FIREFLY_ROOMS = {
         prompt: 'TALK TO GRANNY WICK',
         condition: (st) => !st.isNpcKilled('ff_granny'),
         onInteract: async ({ store, dialogue, world, startBattle }) => {
+          const isCh3 = store.game.chapter >= 3 || store.game.flags.chapter2Complete;
           const ch = await dialogue.say([
             {
               speaker: 'GRANNY WICK',
               portrait: 'firefly_elder',
               mood: 'neutral',
               voice: 'firefly',
-              text: 'Come right in, dears! Want hot mushroom stew—or want me to tell you where my granddaughter’s old friend {magenta}LIVY{/} lives behind the trees?',
+              text: isCh3
+                ? 'You beat Mayor Vane and made it to {magenta}Chapter III{/}! Want hot stew—or ready for me to recommend {magenta}LIVY{/} and show you her hidden mansion behind the trees?'
+                : 'Come right in, dears! Want a hot bowl of mushroom stew before you head east to the {gold}Lantern Spire{/}?',
               choices: [
                 { label: 'Eat Hot Stew (Full HP)', value: 'heal' },
-                ...(!store.game.flags.livyRecommended ? [{ label: '★ Ask Where Livy Lives (Unlock Ch III!)', value: 'livy_tip' }] : []),
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT GRANNY WICK!', value: 'shoot' }] : []),
+                ...(isCh3 && !store.game.flags.livyRecommended
+                  ? [{ label: '★ Ask Where Livy Lives (Ch III Quest!)', value: 'livy_tip' }]
+                  : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST GRANNY WICK (EXPLODE!)', value: 'wand' }] : []),
                 { label: 'Thanks, Granny', value: 'ok' },
               ],
             },
@@ -962,9 +1136,9 @@ export const FIREFLY_ROOMS = {
             audio.playHeal();
             world.updateHUD();
             await dialogue.say([{ text: 'Warm stew fills your belly. {gold}HP fully restored!{/}' }]);
-          } else if (ch === 'livy_tip') {
-            store.game.flags.livyRecommended = true;
+          } else if (ch === 'livy_tip' && isCh3) {
             store.game.chapter = 3;
+            store.game.flags.livyRecommended = true;
             audio.playSaveChime();
             modals.showSaveToast('★ SECRET PATH TO LIVY’S MANSION UNLOCKED!');
             await dialogue.say([
@@ -972,11 +1146,12 @@ export const FIREFLY_ROOMS = {
                 speaker: 'GRANNY WICK',
                 portrait: 'firefly_elder',
                 voice: 'firefly',
-                text: 'You MUST recruit {magenta}LIVY{/} before Chapter III gets ugly! Slip behind the trees in the {cyan}far NORTH-EAST corner{/} of Firefly City—you’ll find her hidden mansion right behind the pines!',
+                text: 'You MUST recruit {magenta}LIVY{/} for Chapter III! Slip behind the trees in the {cyan}far NORTH-EAST corner{/} of Firefly City—tell her Granny Wick sent you and her mansion doors will open right up!',
               },
             ]);
-          } else if (ch === 'shoot') {
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_granny', displayName: 'Granny Wick', sprite: 'firefly_elder', goldReward: 26, wantedDelta: 2, x: 385, y: 250, roomId: 'house_granny', store, dialogue, world, startBattle });
+            store.addJournal('CHAPTER III MANDATORY QUEST: Granny Wick recommended LIVY—hidden in a mansion behind the north-east trees of Firefly City!');
+          } else if (ch === 'wand') {
+            await handleCitizenViolence({ mode: 'wand', npcId: 'ff_granny', displayName: 'Granny Wick', sprite: 'firefly_elder', goldReward: 26, wantedDelta: 2, x: 385, y: 250, roomId: 'house_granny', store, dialogue, world, startBattle });
           }
         },
       },
@@ -1044,12 +1219,12 @@ export const FIREFLY_ROOMS = {
               text: 'Tick... tock... every clock in Firefly City froze at {gold}11:47 PM{/}.',
               choices: [
                 { label: 'Spooky...', value: 'ok' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT HOLLIS!', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST HOLLIS (EXPLODE!)', value: 'wand' }] : []),
               ],
             },
           ]);
-          if (ch === 'shoot') {
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_hollis', displayName: 'Clockmaker Hollis', sprite: 'firefly_folk', goldReward: 32, x: 390, y: 255, roomId: 'house_clockmaker', store, dialogue, world, startBattle });
+          if (ch === 'wand') {
+            await handleCitizenViolence({ mode: 'wand', npcId: 'ff_hollis', displayName: 'Clockmaker Hollis', sprite: 'firefly_folk', goldReward: 32, x: 390, y: 255, roomId: 'house_clockmaker', store, dialogue, world, startBattle });
           }
         },
       },
@@ -1117,12 +1292,12 @@ export const FIREFLY_ROOMS = {
               text: 'HEHEHE!! THE WALLPAPER TOLD ME YOU WERE COMING WITHOUT KNOCKING!!',
               choices: [
                 { label: 'Slowly Back Away', value: 'ok' },
-                ...(store.game.hasGun ? [{ label: '🔫 SHOOT MAGS!', value: 'shoot' }] : []),
+                ...(store.hasWand() ? [{ label: '🪄 BLAST MAGS (EXPLODE!)', value: 'wand' }] : []),
               ],
             },
           ]);
-          if (ch === 'shoot') {
-            await handleCitizenViolence({ mode: 'shoot', npcId: 'ff_mags', displayName: 'Cackling Mags', sprite: 'firefly_crazy', goldReward: 28, x: 245, y: 310, roomId: 'house_boarding', store, dialogue, world, startBattle });
+          if (ch === 'wand') {
+            await handleCitizenViolence({ mode: 'wand', npcId: 'ff_mags', displayName: 'Cackling Mags', sprite: 'firefly_crazy', goldReward: 28, x: 245, y: 310, roomId: 'house_boarding', store, dialogue, world, startBattle });
           }
         },
       },
@@ -1172,7 +1347,7 @@ export const FIREFLY_ROOMS = {
               voice: 'cop',
               text: stars > 0
                 ? `You walked into my Precinct with {red}${stars} WANTED STARS{/}! Pay {gold}${fine} G{/} right now or fight me!`
-                : 'Welcome to the Firefly Precinct. Keep your gun holstered and we won’t have a problem.',
+                : 'Welcome to the Firefly Precinct. Keep your Magic Wands packed away and we won’t have a problem.',
               choices: [
                 ...(stars > 0 ? [{ label: `Pay ${fine} G Bounty (Clear Police)`, value: 'pay' }] : []),
                 { label: '⚔ FIGHT CHIEF CAPTAIN BRASS!', value: 'fight' },
@@ -1206,7 +1381,7 @@ export const FIREFLY_ROOMS = {
 
   // ==========================================================================
   // CHAPTER III SECRET AREA: BEHIND THE TREES — LIVY'S MANSION GROUNDS!
-  // (Only unlocked after getting the recommendation from Flick or Granny Wick!)
+  // (STRICTLY LOCKED UNTIL CHAPTER III! Mansion door won't open in Ch II!)
   // ==========================================================================
   livy_mansion_grounds: {
     id: 'livy_mansion_grounds',
@@ -1250,16 +1425,33 @@ export const FIREFLY_ROOMS = {
       { x: 280, y: 455, color: '#ff2ebd', scale: 1.25 },
       { x: 640, y: 455, color: '#ffcf56', scale: 1.25 },
     ],
+    interactables: [
+      // Hard safety lock on Livy's front door if somehow visited before Chapter III!
+      {
+        x: 460,
+        y: 365,
+        prompt: 'LOCKED MANSION DOOR (CH III)',
+        condition: (st) => st.game.chapter < 3,
+        onInteract: async ({ dialogue }) => {
+          await dialogue.say([
+            {
+              text: 'The heavy mahogany doors are bolted shut from inside. {magenta}(You cannot enter Livy’s Mansion until you reach Chapter III!){/}',
+            },
+          ]);
+        },
+      },
+    ],
     colliders: [
       { x: 0, y: 0, w: 920, h: 145 },
       { x: 0, y: 0, w: 85, h: 700 },
       { x: 835, y: 0, w: 85, h: 700 },
       { x: 0, y: 635, w: 380, h: 65 },
       { x: 540, y: 635, w: 380, h: 65 },
-      // Mansion footprint leaving grand front doorway open!
+      // Mansion footprint (door stays sealed if chapter < 3!)
       { x: 280, y: 145, w: 150, h: 205 },
       { x: 490, y: 145, w: 150, h: 205 },
       { x: 430, y: 145, w: 60, h: 155 },
+      { x: 430, y: 300, w: 60, h: 55, condition: (st) => st.game.chapter < 3 },
     ],
     portals: [
       {
@@ -1272,6 +1464,7 @@ export const FIREFLY_ROOMS = {
         toY: 485,
         color: '#ff2ebd',
         label: '▲ ENTER LIVY’S MANSION',
+        condition: (st) => st.game.chapter >= 3,
       },
       {
         x: 385,
@@ -1313,7 +1506,7 @@ export const FIREFLY_ROOMS = {
         x: 420,
         y: 255,
         prompt: 'TALK TO LIVY (CH III)',
-        condition: (st) => !st.game.flags.livyJoined && !st.hasFriend('ff_livy'),
+        condition: (st) => st.game.chapter >= 3 && !st.game.flags.livyJoined && !st.hasFriend('ff_livy'),
         onInteract: async ({ store, dialogue, world }) => {
           store.game.chapter = 3;
           await dialogue.say([
@@ -1322,29 +1515,25 @@ export const FIREFLY_ROOMS = {
               portrait: 'livy',
               mood: 'neutral',
               voice: 'rowan',
-              text: '...Well damn. Somebody actually found my mansion behind the trees. Who sent you—Flick or Granny Wick?',
+              text: '...Well damn. Somebody actually made it to Chapter III and found my mansion behind the trees. Who sent you—Flick or Granny Wick?',
             },
             {
               speaker: 'MARLOWE',
               portrait: 'marlowe',
               mood: 'smirk',
               voice: 'marlowe',
-              text: 'They said you’re the baddest fighter in the whole valley and that we’re dead meat in Chapter III without you.',
+              text: 'They said you’re the baddest fighter in the whole valley and that the {magenta}Root Queen{/} inside the Emerald Rift will shred us without you.',
             },
             {
               speaker: 'LIVY',
               portrait: 'livy',
               mood: 'neutral',
               voice: 'rowan',
-              text: 'Heh. Damn right they did. Pack your potions, load your guns, and clear a spot in your crew—I’m rolling with you guys from here on out!',
+              text: 'Heh. Damn right they did. Pack your potions, stash your Magic Wands, and let’s go kick open the {magenta}Emerald Rift{/} north of the Lantern Spire!',
             },
           ]);
 
           store.game.flags.livyJoined = true;
-          // Ensure Livy ALWAYS fits in the crew even if 4 friends were already recruited!
-          if ((store.game.partyFriends || []).length >= 4 && !store.hasFriend('ff_livy')) {
-            store.game.partyFriends.pop();
-          }
           await recruitFriend({
             friend: {
               id: 'ff_livy',
@@ -1352,16 +1541,16 @@ export const FIREFLY_ROOMS = {
               sprite: 'livy',
               portrait: 'livy',
               voice: 'rowan',
-              atk: 14,
+              atk: 15,
               moveName: 'Twin-Blade Crimson Rush',
               color: '#ff2442',
-              joinLine: 'Try not to blow up TOO many innocent bystanders without warning me first. Let’s roll!',
+              joinLine: 'Try not to explode TOO many innocent bystanders without warning me first. Head to the Lantern Spire’s north gate—let’s hunt the Root Queen!',
             },
             store,
             dialogue,
             world,
           });
-          store.addJournal('CHAPTER III: Found Livy in her hidden mansion behind the trees of Firefly City! She permanently joined my crew.');
+          store.addJournal('CHAPTER III: Recruited Livy in her hidden mansion! The Emerald Rift north of the Lantern Spire is now OPEN!');
         },
       },
     ],
@@ -1380,6 +1569,133 @@ export const FIREFLY_ROOMS = {
         toY: 390,
         color: '#ff2ebd',
         label: '▼ MANSION GROUNDS',
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // ZONE 10: CHAPTER III FINAL ARENA — THE EMERALD RIFT (Boss: THE ROOT QUEEN!)
+  // ==========================================================================
+  ch3_emerald_rift: {
+    id: 'ch3_emerald_rift',
+    name: 'CH III — THE EMERALD RIFT',
+    width: 920,
+    height: 700,
+    floorStyle: 'forest_city',
+    musicMood: 'shrine',
+    ambientTint: { r: 16, g: 54, b: 36 },
+    sporePalette: ['#63e6a8', '#ff2ebd', '#ff2442'],
+    paths: [
+      { x: 370, y: 150, w: 180, h: 520, r: 30, color: 'rgba(26, 20, 34, 0.94)', edgeColor: 'rgba(255, 46, 189, 0.55)' },
+    ],
+    ruinCircles: [
+      { x: 460, y: 260, rx: 165, ry: 105, color: 'rgba(99, 230, 168, 0.78)' },
+    ],
+    bloodTrails: [
+      { x: 410, y: 390, rx: 22, ry: 9, rot: -0.2, bright: true },
+      { x: 520, y: 350, rx: 16, ry: 7, rot: 0.3, bright: true },
+    ],
+    trees: [
+      { x: 140, y: 170, scale: 1.45, rimColor: 'rgba(255, 46, 189, 0.55)' },
+      { x: 780, y: 170, scale: 1.45, rimColor: 'rgba(255, 46, 189, 0.55)' },
+      { x: 140, y: 480, scale: 1.35, rimColor: 'rgba(99, 230, 168, 0.5)' },
+      { x: 780, y: 480, scale: 1.35, rimColor: 'rgba(99, 230, 168, 0.5)' },
+    ],
+    mushrooms: [
+      { x: 260, y: 340, color: '#ff2ebd', scale: 1.3 },
+      { x: 660, y: 340, color: '#63e6a8', scale: 1.3 },
+    ],
+    saveLanterns: [
+      {
+        x: 320,
+        y: 530,
+        isSave: true,
+        prompt: 'RIFT SAVE LANTERN',
+        flavor: 'Emerald lightning crackles above the Rift altar. {gold}(HP restored.){/}',
+      },
+    ],
+    npcs: [
+      {
+        id: 'ch3_root_queen',
+        sprite: 'root_queen',
+        x: 460,
+        y: 255,
+        prompt: 'FACE THE ROOT QUEEN (CH III BOSS)',
+        condition: (st) => !st.game.flags.rootQueenDefeated,
+        onInteract: async ({ store, dialogue, world, startBattle, endChapter }) => {
+          await dialogue.say([
+            {
+              speaker: 'THE ROOT QUEEN',
+              portrait: 'root_queen',
+              mood: 'angry',
+              voice: 'sovereign',
+              text: 'AT LAST... THE MANSION BLADE RETURNS WITH FRESH BLOOD! YOUR LITTLE FOREST CITY WILL ROT BENEATH MY VINES!',
+            },
+            {
+              speaker: 'LIVY',
+              portrait: 'livy',
+              mood: 'angry',
+              voice: 'rowan',
+              text: 'Shut the hell up already! Rowan, Marlowe, Pip—EVERYBODY HIT HER AT ONCE!',
+            },
+          ]);
+
+          const res = await startBattle('root_queen');
+          if (res.outcome === 'killed' || res.outcome === 'spared') {
+            store.game.flags.rootQueenDefeated = true;
+            store.game.flags.chapter3Complete = true;
+            audio.playSaveChime();
+            store.addJournal('CHAPTER III COMPLETE: Rowan, Marlowe, Pip, and Livy conquered The Root Queen in the Emerald Rift!');
+            world.autoSave(false);
+
+            await dialogue.say([
+              {
+                speaker: 'LIVY',
+                portrait: 'livy',
+                mood: 'neutral',
+                voice: 'rowan',
+                text: '...Damn. We actually pulled it off. Best goddamn crew in the Woodlands.',
+              },
+              {
+                speaker: 'MARLOWE',
+                portrait: 'marlowe',
+                mood: 'smirk',
+                voice: 'marlowe',
+                text: 'Sun’s finally breaking through the canopy. Come on, Rowan—let’s see what’s next.',
+              },
+            ]);
+
+            if (endChapter) {
+              endChapter({
+                chapter: 3,
+                title: 'END OF CHAPTER III — THE EMERALD RIFT',
+                body: `Together with Marlowe, Pip, and Livy, you ${
+                  res.outcome === 'killed' ? 'shattered' : 'pacified'
+                } The Root Queen and saved Firefly City from the Rift! All Chapters are unlocked and saved.`,
+              });
+            }
+          }
+        },
+      },
+    ],
+    colliders: [
+      { x: 0, y: 0, w: 920, h: 125 },
+      { x: 0, y: 0, w: 125, h: 700 },
+      { x: 795, y: 0, w: 125, h: 700 },
+      { x: 0, y: 635, w: 375, h: 65 },
+      { x: 545, y: 635, w: 375, h: 65 },
+    ],
+    portals: [
+      {
+        x: 380,
+        y: 635,
+        w: 160,
+        h: 55,
+        toRoom: 'lantern_spire',
+        toX: 620,
+        toY: 130,
+        color: '#ffcf56',
+        label: '▼ LANTERN SPIRE',
       },
     ],
   },

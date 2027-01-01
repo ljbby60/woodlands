@@ -631,6 +631,78 @@ const LIVY_STEP2 = [
   '..................',
 ];
 
+// CH2 BOSS I: IRONCLAD WATCHMAN (Heavy brass-armored Lantern Spire sentinel w/ cyan visor & halberd)
+const WATCHMAN_SPRITE = [
+  '.........kkkkkk.........',
+  '.......kkSSSSSSkk.......',
+  '......kSSmmGGmmSSk......',
+  '.....kSSmddddddmSSk.....',
+  '.....kSmdCCCCCCdmSk.....',
+  '.....kSmdCwwwwCdmSk.....',
+  '......kSSddddddSSk......',
+  '....kkkGGSSSSSSGGkkk....',
+  '...kSSmGGmSSSSmGGmSSk...',
+  '..kSSmdmSSGGGGSSmdmSSk..',
+  '..kSmdmSSSGGGGSSSmmdSk.k',
+  '..kSmk.kSSSSSSSSk.kmSkCk',
+  '...kk..kSSmmmmSSk..kkCCk',
+  '.......kSSmGGmSSk....kSk',
+  '......kSSmddddmSSk...kSk',
+  '......kSSmdkkdmSSk...kSk',
+  '......kSSmk..kmSSk...kSk',
+  '......kddmk..kmddk...kSk',
+  '.....kSSSk....kSSSk..kkk',
+  '.....kkkkk....kkkkk.....',
+];
+
+// CH2 FINAL BOSS: THE GILDED MAYOR (Tall golden mask, velvet crimson cape, lantern staff & crown!)
+const GILDED_MAYOR_SPRITE = [
+  '........kG.kGGk.Gk........',
+  '........kGGGGGGGGk........',
+  '.......kkggGGGGggkk.......',
+  '......kggGGGGGGGGggk......',
+  '......kgGGkoookoGGgk......',
+  '......kgGkRRokRRkGgk......',
+  '......kgGGGGGGGGGGgk......',
+  '.......kggGkkkkGggk.......',
+  '.....kkkrrGGGGGGrrkkk.....',
+  '...kkRRRRrrrrrrrrRRRRkk...',
+  '..kRRxxRRrGGGGGGrrRRxxRk..',
+  '.kRRxxRRrrGGGGGGrrrRRxxRk.',
+  '.kRxxRRrkkppppppkkrRRxxRk.',
+  '.kRxRRr.kppGGGGppk.rRRxRk.',
+  '.kRxRr..kppGyyGppk..rRxRk.',
+  '..krr...kppGGGGppk...rrk..',
+  '........kppppppppk........',
+  '.......kpppk..kpppk.......',
+  '.......kbbk....kbbk.......',
+  '.......kkkk....kkkk.......',
+];
+
+// CH3 FINAL BOSS: THE ROOT QUEEN (Towering emerald-thorn sovereign w/ 5 glowing eyes & magenta crown!)
+const ROOT_QUEEN_SPRITE = [
+  '..kE....kM....kGGk....Mk....Ek..',
+  '...kEL..kML..kGGGGk..LMk..LEk...',
+  '....kEELkMLLkGMMMMGkLLMkLEEk....',
+  '.....kkEEkkkkMMMMMMkkkkEEkk.....',
+  '.......kkEEkkooooookkEEkk.......',
+  '......kEEkkoooRRooookkEEk.......',
+  '.....kEEkkoLLooooLLookkEEk......',
+  '.....kEkkooGGooooGGookkkEk......',
+  '....kEEkkooooRwwRoooookkEEk.....',
+  '....kEkkEEkkoooooookkEEkkEk.....',
+  '...kEEkEELLkkGGGGkkLLEEkEEk.....',
+  '..kEELkEELkEEMMMMEEkLEEkLEEk....',
+  '..kELkEELkEEEMRRMEEEkLEEkLEk....',
+  '.kELk.kEkEEEMRRRRMEEEkEk.kLEk...',
+  '.kEk..kEkEEEMRRRRMEEEkEk..kEk...',
+  '..k...kEkEEEEMMMMEEEEkEk...k....',
+  '.....kEEkEEEEkkkkEEEEkEEk.......',
+  '....kEEkEEEk......kEEEkEEk......',
+  '....kEkEEk..........kEEkEk......',
+  '....kkkEkk..........kkEkkk......',
+];
+
 // ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
@@ -974,6 +1046,37 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(8, 22, 16, 4, '#ff2442');
     put(11, 25, 10, 7, '#1d2336');
     put(14, 26, 4, 3, '#ffcf56');
+  } else if (who === 'watchman') {
+    // IRONCLAD WATCHMAN — Heavy brass/steel knight visor with glowing cyan eye slit
+    put(7, 4, 18, 18, '#6e7a91');
+    put(9, 6, 14, 14, '#8d99b0');
+    put(11, 4, 10, 3, '#ffcf56');
+    put(9, 12, 14, 4, '#121521');
+    put(10, 13, 12, 2, '#2cf4ff');
+    put(13, 13, 6, 1, '#ffffff');
+    put(5, 22, 22, 10, '#495366');
+    put(9, 23, 14, 4, '#ffcf56');
+  } else if (who === 'gilded_mayor') {
+    // THE GILDED MAYOR — Golden crown & mask with glowing crimson eyes and velvet cape
+    put(8, 2, 3, 5, '#ffcf56'); put(14, 1, 4, 6, '#ffcf56'); put(21, 2, 3, 5, '#ffcf56');
+    put(8, 6, 16, 16, '#d4962a');
+    put(10, 7, 12, 14, '#ffcf56');
+    put(11, 12, 4, 3, '#121521'); put(12, 13, 2, 1, '#ff2442');
+    put(17, 12, 4, 3, '#121521'); put(18, 13, 2, 1, '#ff2442');
+    put(12, 18, 8, talkOpen ? 3 : 1, '#121521');
+    put(4, 22, 24, 10, '#b80f2a');
+    put(10, 22, 12, 10, '#342254');
+    put(14, 24, 4, 4, '#ffcf56');
+  } else if (who === 'root_queen') {
+    // THE ROOT QUEEN — Emerald thorn crown, obsidian veil, 5 glowing eyes
+    put(6, 2, 3, 7, '#63e6a8'); put(14, 1, 4, 7, '#ff2ebd'); put(23, 2, 3, 7, '#63e6a8');
+    put(8, 7, 16, 16, '#0b1410');
+    put(14, 10, 4, 3, '#ff2442');
+    put(10, 14, 3, 2, '#63e6a8'); put(19, 14, 3, 2, '#63e6a8');
+    put(11, 18, 3, 2, '#ffcf56'); put(18, 18, 3, 2, '#ffcf56');
+    if (talkOpen) put(13, 20, 6, 2, '#ff2ebd');
+    put(4, 23, 24, 9, '#203d31');
+    put(11, 23, 10, 9, '#a81475');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -999,7 +1102,13 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
   ctx.translate(ent.x, ent.y);
 
   // Ground shadow
-  const isBig = sprite === 'warden' || sprite === 'duchess' || sprite === 'sovereign';
+  const isBig =
+    sprite === 'warden' ||
+    sprite === 'duchess' ||
+    sprite === 'sovereign' ||
+    sprite === 'watchman' ||
+    sprite === 'gilded_mayor' ||
+    sprite === 'root_queen';
   ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
   ctx.beginPath();
   ctx.ellipse(0, 8, isBig ? 30 : 16, isBig ? 10 : 6, 0, 0, Math.PI * 2);
@@ -1060,6 +1169,18 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
   } else if (sprite === 'sovereign') {
     const bob = Math.round(Math.sin(time * 2.2) * 4);
     const c = bakePixelGrid('sovereign_boss', SOVEREIGN_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.8, false);
+  } else if (sprite === 'watchman') {
+    const bob = Math.round(Math.sin(time * 2.4) * 2);
+    const c = bakePixelGrid('watchman_boss', WATCHMAN_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.4, flipX);
+  } else if (sprite === 'gilded_mayor') {
+    const bob = Math.round(Math.sin(time * 2.6) * 3);
+    const c = bakePixelGrid('gilded_mayor_boss', GILDED_MAYOR_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.5, flipX);
+  } else if (sprite === 'root_queen') {
+    const bob = Math.round(Math.sin(time * 2.2) * 4);
+    const c = bakePixelGrid('root_queen_boss', ROOT_QUEEN_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 10 + bob, 3.8, false);
   } else if (sprite === 'firefly_folk' || sprite === 'firefly_elder') {
     const bob = Math.round(Math.sin(time * 3.8 + ent.x * 0.05) * 2);
@@ -1140,18 +1261,21 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
 // ============================================================================
 export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, injured, mercy) {
   const map = {
-    warden:           { key: 'warden_boss',      grid: WARDEN_SPRITE,           baseScale: 5.8 },
-    duchess:          { key: 'duchess_boss',     grid: DUCHESS_SPRITE,          baseScale: 6.2 },
-    sovereign:        { key: 'sovereign_boss',   grid: SOVEREIGN_SPRITE,        baseScale: 6.6 },
-    snare_maw:        { key: 'snaremaw_idle',    grid: SNAREMAW_IDLE,           baseScale: 6.4 },
-    bridge_troll:     { key: 'bridge_troll',     grid: BRIDGE_TROLL_SPRITE,     baseScale: 7.4 },
-    firefly_folk:     { key: 'firefly_folk',     grid: FIREFLY_FOLK_SPRITE,     baseScale: 7.8 },
-    firefly_elder:    { key: 'firefly_elder',    grid: FIREFLY_ELDER_SPRITE,    baseScale: 7.8 },
-    firefly_shop:     { key: 'firefly_shop',     grid: FIREFLY_SHOP_SPRITE,     baseScale: 7.8 },
-    firefly_crazy:    { key: 'firefly_crazy',    grid: FIREFLY_CRAZY_SPRITE,    baseScale: 8.0 },
-    firefly_homeless: { key: 'firefly_homeless', grid: FIREFLY_HOMELESS_SPRITE, baseScale: 7.8 },
-    firefly_cop:      { key: 'firefly_cop',      grid: FIREFLY_COP_SPRITE,      baseScale: 8.2 },
-    firefly_chief:    { key: 'firefly_cop',      grid: FIREFLY_COP_SPRITE,      baseScale: 9.2 },
+    warden:           { key: 'warden_boss',       grid: WARDEN_SPRITE,           baseScale: 5.8 },
+    duchess:          { key: 'duchess_boss',      grid: DUCHESS_SPRITE,          baseScale: 6.2 },
+    sovereign:        { key: 'sovereign_boss',    grid: SOVEREIGN_SPRITE,        baseScale: 6.6 },
+    watchman:         { key: 'watchman_boss',     grid: WATCHMAN_SPRITE,         baseScale: 6.8 },
+    gilded_mayor:     { key: 'gilded_mayor_boss', grid: GILDED_MAYOR_SPRITE,     baseScale: 7.0 },
+    root_queen:       { key: 'root_queen_boss',   grid: ROOT_QUEEN_SPRITE,       baseScale: 6.6 },
+    snare_maw:        { key: 'snaremaw_idle',     grid: SNAREMAW_IDLE,           baseScale: 6.4 },
+    bridge_troll:     { key: 'bridge_troll',      grid: BRIDGE_TROLL_SPRITE,     baseScale: 7.4 },
+    firefly_folk:     { key: 'firefly_folk',      grid: FIREFLY_FOLK_SPRITE,     baseScale: 7.8 },
+    firefly_elder:    { key: 'firefly_elder',     grid: FIREFLY_ELDER_SPRITE,    baseScale: 7.8 },
+    firefly_shop:     { key: 'firefly_shop',      grid: FIREFLY_SHOP_SPRITE,     baseScale: 7.8 },
+    firefly_crazy:    { key: 'firefly_crazy',     grid: FIREFLY_CRAZY_SPRITE,    baseScale: 8.0 },
+    firefly_homeless: { key: 'firefly_homeless',  grid: FIREFLY_HOMELESS_SPRITE, baseScale: 7.8 },
+    firefly_cop:      { key: 'firefly_cop',       grid: FIREFLY_COP_SPRITE,      baseScale: 8.2 },
+    firefly_chief:    { key: 'firefly_cop',       grid: FIREFLY_COP_SPRITE,      baseScale: 9.2 },
   };
   const cfg = map[spriteKey] || map.warden;
   const pxCanvas = bakePixelGrid(cfg.key, cfg.grid, P);
@@ -1181,8 +1305,12 @@ export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, in
       ? copFlash
       : injured
       ? 'rgba(255, 36, 66, 0.7)'
-      : spriteKey === 'duchess'
-      ? 'rgba(255, 46, 189, 0.55)'
+      : spriteKey === 'duchess' || spriteKey === 'root_queen'
+      ? 'rgba(255, 46, 189, 0.58)'
+      : spriteKey === 'gilded_mayor'
+      ? 'rgba(255, 207, 86, 0.62)'
+      : spriteKey === 'watchman'
+      ? 'rgba(44, 244, 255, 0.58)'
       : spriteKey === 'bridge_troll'
       ? 'rgba(99, 230, 168, 0.5)'
       : 'rgba(158, 91, 255, 0.5)';

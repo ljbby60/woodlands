@@ -518,7 +518,7 @@ export const CUTSCENES = {
     ]);
 
     if (takeTour === 'tour') {
-      // Stop 1: Glimmer's Potions & Swords Shop!
+      // Stop 1: Glimmer's Potions, Magic Wands & Swords Shop!
       await cs.panCamera(455, 420, 1.15);
       cs.sparks(455, 400, '#2cf4ff', 28);
       await cs.say([
@@ -527,7 +527,7 @@ export const CUTSCENES = {
           portrait: 'firefly_folk',
           mood: 'neutral',
           voice: 'firefly',
-          text: 'First stop: {cyan}GLIMMER’S POTIONS & SWORDS{/}! Walk right through that glowing front door to buy healing {red}Potions{/}, forged {cyan}Swords{/}, and heavy coats!',
+          text: 'First stop: {cyan}GLIMMER’S POTIONS, WANDS & SWORDS{/}! Walk right through that glowing front door to buy healing {red}Potions{/}, explosive {magenta}Magic Wands{/} (stored in your Inventory!), and forged {cyan}Swords{/}!',
         },
       ]);
 
@@ -539,7 +539,7 @@ export const CUTSCENES = {
           portrait: 'firefly_folk',
           mood: 'neutral',
           voice: 'firefly',
-          text: 'Dead north is the {cyan}FIREFLY POLICE PRECINCT{/}. Fair warning: every citizen and house in this city is open—you {red}can{/} attack anybody you see... but kill someone and the Police will come tearing down the street after you!',
+          text: 'Dead north is the {cyan}FIREFLY POLICE PRECINCT{/}. Fair warning: every citizen and house in this city is open—you {red}can{/} attack or wand-blast anybody you see... but blow someone up and the Police will come tearing down the street after you!',
         },
       ]);
 
@@ -555,7 +555,7 @@ export const CUTSCENES = {
         },
       ]);
 
-      // Stop 4: Return to player + mention Toll Bridge & hand welcome gold!
+      // Stop 4: Return to player + mention Pip & Lantern Spire main quest + hand welcome gold!
       await cs.panCamera(store.game.player.x, store.game.player.y, 1.0);
       cs.releaseCamera();
       store.addGold(25);
@@ -567,7 +567,7 @@ export const CUTSCENES = {
           portrait: 'firefly_folk',
           mood: 'neutral',
           voice: 'firefly',
-          text: 'Oh—and if you head back west out the gate, watch out for {gold}Grumblegut the Bridge Troll{/} on the toll bridge! Here’s {gold}25 GOLD{/} on the house so you can grab a Potion or Sword at Glimmer’s right away. Enjoy Firefly City!',
+          text: 'Here’s {gold}25 GOLD{/} to get started! When you’re ready for the {cyan}Chapter II Main Quest{/}, go befriend {gold}PIP{/} right in Firefly Plaza—then march {gold}EAST{/} into the {gold}LANTERN SPIRE{/} to defeat The Gilded Mayor and unlock Chapter III!',
         },
       ]);
     } else {
@@ -579,13 +579,13 @@ export const CUTSCENES = {
           portrait: 'firefly_folk',
           mood: 'neutral',
           voice: 'firefly',
-          text: 'Suit yourself! Here’s {gold}25 GOLD{/} to get started. {cyan}Glimmer’s Potions & Swords{/} is straight north-east up the lane—holler if you need directions!',
+          text: 'Suit yourself! Here’s {gold}25 GOLD{/} to get started. Stock up at {cyan}Glimmer’s{/}, befriend {gold}PIP{/} in Firefly Plaza, then head {gold}EAST{/} to the {gold}LANTERN SPIRE{/} to challenge The Gilded Mayor!',
         },
       ]);
     }
 
     store.addJournal(
-      'Arrived in Chapter II — Firefly City! Flick the City Guide showed me Glimmer’s Potions & Swords, the walkable old-timey houses, and warned me about the Firefly Police.'
+      'CHAPTER II: Arrived in Firefly City! Stock up at Glimmer’s (Potions, Magic Wands & Swords), befriend Pip in Firefly Plaza, and march east to the Lantern Spire.'
     );
     cs.releaseCamera();
   },

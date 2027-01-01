@@ -15,7 +15,7 @@
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json?v=20261231ch3" />
+  <link rel="manifest" href="./manifest.json?v=20261231ch3b" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20261231ch3" />
+  <link rel="stylesheet" href="./styles.css?v=20261231ch3b" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
@@ -69,7 +69,7 @@
             draggable="false"
           />
           <h1 class="title-wordmark" id="title-wordmark">WOODLANDS</h1>
-          <p class="title-chapter-tag" id="title-chapter-tag">CHAPTER I &amp; II — FIREFLY CITY</p>
+          <p class="title-chapter-tag" id="title-chapter-tag">CHAPTERS I · II · III</p>
         </div>
 
         <nav class="title-menu hidden-menu" id="title-menu" aria-label="Main Menu">
@@ -85,7 +85,12 @@
           <button class="rpg-menu-btn" data-action="chapter2" id="btn-chapter2">
             <span class="cursor-heart" aria-hidden="true">✦</span>
             <span class="btn-text">CHAPTER II — FIREFLY CITY</span>
-            <span class="btn-sub">NEW!</span>
+            <span class="btn-sub" id="btn-ch2-sub">🔒 LOCKED</span>
+          </button>
+          <button class="rpg-menu-btn" data-action="chapter3" id="btn-chapter3">
+            <span class="cursor-heart" aria-hidden="true">✦</span>
+            <span class="btn-text">CHAPTER III — LIVY &amp; RIFT</span>
+            <span class="btn-sub" id="btn-ch3-sub">🔒 LOCKED</span>
           </button>
           <button class="rpg-menu-btn" data-action="load-game" id="btn-load-game">
             <span class="cursor-heart" aria-hidden="true">◆</span>
@@ -102,6 +107,20 @@
             <span class="btn-sub">PASSCODE</span>
           </button>
         </nav>
+      </div>
+    </section>
+
+    <!-- CHAPTER UNLOCK / STORY KNOWLEDGE TEST MODAL -->
+    <section id="quiz-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Chapter Unlock Test">
+      <div class="rpg-panel quiz-panel">
+        <header class="panel-header">
+          <h2 id="quiz-modal-title">🔒 CHAPTER UNLOCK TEST</h2>
+          <button class="icon-close-btn" id="btn-close-quiz" aria-label="Close">✕</button>
+        </header>
+        <div class="quiz-body" id="quiz-modal-body"></div>
+        <footer class="panel-footer">
+          <button class="rpg-pill-btn" id="btn-quiz-cancel">CLOSE</button>
+        </footer>
       </div>
     </section>
 
@@ -166,7 +185,7 @@
           </div>
           <div class="controls-guide">
             <h3>CONTROLS</h3>
-            <p><strong>iPad / Touch:</strong> Drag left joystick to move &amp; dodge. Tap <strong>A</strong> to interact/confirm, <strong>B</strong> to cancel/sprint, <strong>MENU</strong> for party &amp; items. Tap dialogue boxes &amp; battle buttons directly.</p>
+            <p><strong>iPad / Touch:</strong> Drag left joystick to move &amp; dodge. Tap <strong>A</strong> to interact/confirm, <strong>B</strong> to cancel/sprint, <strong>MENU</strong> for party, items &amp; wands. Tap dialogue boxes &amp; battle buttons directly.</p>
             <p><strong>Keyboard:</strong> Arrow Keys / WASD to move · <strong>Z / Enter / Space</strong> Interact · <strong>X / Shift</strong> Run / Cancel · <strong>C / Esc</strong> Menu.</p>
           </div>
         </div>
@@ -176,7 +195,7 @@
       </div>
     </section>
 
-    <!-- IN-GAME HUD (Zone Banner + Gold + Wanted Stars + Squad + Gun/Car Actions) -->
+    <!-- IN-GAME HUD (Clean Mobile-First Zone Banner + Gold + Wanted + Squad) -->
     <div id="world-hud" class="hidden">
       <div class="hud-top-left-wrap">
         <div class="hud-top-left" id="hud-zone-badge">
@@ -207,9 +226,9 @@
         <button class="hud-save-chip" id="btn-hud-save" aria-label="Save Game">SAVE</button>
         <button class="hud-menu-chip" id="btn-hud-menu" aria-label="Open Menu">MENU</button>
       </div>
+      <!-- Wand cast button ONLY appears when you actively equip a Wand from MENU -> ITEMS -->
       <div class="hud-quick-actions" id="hud-quick-actions">
-        <button class="hud-action-pill shoot-pill hidden" id="btn-hud-shoot" aria-label="Shoot Gun">🔫 SHOOT [F]</button>
-        <button class="hud-action-pill car-pill hidden" id="btn-hud-car" aria-label="Drive or Exit Car">🚗 DRIVE [E]</button>
+        <button class="hud-action-pill shoot-pill hidden" id="btn-hud-wand" aria-label="Cast Magic Wand">🪄 CAST WAND</button>
       </div>
       <div id="interact-prompt" class="interact-prompt hidden">
         <span class="prompt-key">A</span>
@@ -221,7 +240,7 @@
     <section id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Firefly City Shop">
       <div class="rpg-panel shop-panel">
         <header class="panel-header">
-          <h2>◈ GLIMMER’S POTIONS &amp; SWORDS</h2>
+          <h2>◈ GLIMMER’S POTIONS, WANDS &amp; SWORDS</h2>
           <button class="icon-close-btn" id="btn-close-shop" aria-label="Close">✕</button>
         </header>
         <div class="shop-keeper-bar">
@@ -410,6 +429,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js?v=20261231ch3"></script>
+  <script type="module" src="./src/main.js?v=20261231ch3b"></script>
 </body>
 </html>

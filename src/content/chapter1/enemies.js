@@ -535,5 +535,188 @@ export const ENEMIES = {
       },
     ],
   },
+
+  // ==========================================================================
+  // CHAPTER II BOSS I: IRONCLAD WATCHMAN (Lantern Spire Gatekeeper)
+  // ==========================================================================
+  ironclad_watchman: {
+    id: 'ironclad_watchman',
+    name: 'IRONCLAD WATCHMAN',
+    subtitle: 'Ch II Boss I — Sentinel of the Lantern Spire',
+    sprite: 'watchman',
+    isBoss: true,
+    difficulty: 1.05,
+    maxHp: 125,
+    atk: 6,
+    xpReward: 60,
+    goldReward: 55,
+    introText: 'THE IRONCLAD WATCHMAN slams a glowing cyan halberd across the spire steps! "MAYOR’S ORDERS: NO OUTSIDERS PASS!"',
+    idleLines: [
+      'Steam hisses from the Watchman’s heavy brass pauldrons.',
+      'Pip bounces beside you: "Watch that shock-halberd sweep! Together we’ve got him!"',
+      'The Lantern Spire hums overhead with golden static.',
+    ],
+    taunts: [
+      'UNAUTHORIZED CREW DETECTED!',
+      'THE GILDED MAYOR FORBIDS ENTRY!',
+      'DROP YOUR WANDS AND KNEEL!',
+      'THIS SPIRE BELONGS TO THE CROWN!',
+    ],
+    patterns: ['siren_sweep', 'card_sweep', 'aimed_lanterns'],
+    killLine: 'The Watchman’s brass helm cracks wide open in a blast of cyan sparks and crimson mist! The Spire doors groan open.',
+    spareLine: 'The Ironclad Watchman salutes stiffly and steps aside, clearing the path to the Gilded Mayor.',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'IRONCLAD WATCHMAN — CH II BOSS I (ATK 6 / HP 125). Heavy armored Spire sentinel. Built to test your new Firefly City crew!',
+      },
+      {
+        label: 'Pip Flank Distraction',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(40);
+          breakDef();
+          return 'Pip darts behind the Watchman flashing a blinding lantern flare! Its armored guard drops wide open!';
+        },
+      },
+      {
+        label: 'Show City Guide Pass',
+        run: ({ addMercy }) => {
+          addMercy(45);
+          return 'You flash Flick’s scuffed visitor pass. The Watchman squints through its visor—"...Hmph. Technically valid."';
+        },
+      },
+      {
+        label: 'Call Out Mayor Vane',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'You ask why the Mayor is locking up the whole forest city. The Watchman hesitates: "...Even I have questions."';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // CHAPTER II FINAL BOSS: THE GILDED MAYOR (Ruler of Firefly City!)
+  // ==========================================================================
+  gilded_mayor: {
+    id: 'gilded_mayor',
+    name: 'THE GILDED MAYOR',
+    subtitle: 'Ch II FINAL BOSS — Tyrant of the Lantern Spire',
+    sprite: 'gilded_mayor',
+    isBoss: true,
+    isFinalBoss: true,
+    difficulty: 1.25,
+    maxHp: 185,
+    atk: 7,
+    xpReward: 115,
+    goldReward: 110,
+    introText: 'THE GILDED MAYOR sweeps his crimson cape aside, golden mask burning red! "YOU THINK YOU CAN JUST WALK OUT OF MY CITY?!"',
+    idleLines: [
+      'Molten gold sparks rain down from the Mayor’s velvet sleeves.',
+      'Marlowe grins fiercely: "Take this pompous bastard down, Rowan! Pip—on my signal!"',
+      'The golden crown on the Mayor’s mask glows hotter with every turn.',
+    ],
+    taunts: [
+      'I KEEP THE DARK AT BAY WITH GOLD AND BLOOD!',
+      'FIREFLY CITY DOES NOT NEED OUTSIDERS!',
+      'YOUR LITTLE CREW ENDS ON MY FLOOR!',
+      'EVERY SOUL IN THIS FOREST OWES ME RENT!',
+    ],
+    patterns: ['crimson_ring', 'card_fan', 'siren_sweep', 'aimed_lanterns'],
+    killLine: 'The Gilded Mayor’s golden mask splits in two with a deafening chime, spilling crimson embers across the Spire floor!',
+    spareLine: 'Mayor Vane rips off his cracked golden mask, trembling: "...Fine. Take the Eastern Key. See what waits behind the pines."',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'THE GILDED MAYOR — CH II FINAL BOSS (ATK 7 / HP 185). Hoards Firefly City’s light to wall off the Eastern Rift. Defeat or spare him to unlock Chapter III!',
+      },
+      {
+        label: 'Expose His Hoarded Light',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(35);
+          breakDef();
+          return 'You shatter a decoy gold lantern on his desk! Enraged, Mayor Vane drops his velvet guard wide open!';
+        },
+      },
+      {
+        label: 'Squad Rally (Marlowe + Pip)',
+        run: ({ addMercy }) => {
+          addMercy(40);
+          return 'Marlowe and Pip raise their lanterns in unison—blinding the Mayor’s golden mask and forcing him back!';
+        },
+      },
+      {
+        label: 'Demand the Rift Key',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'You tell him Firefly City deserves freedom, not a gilded cage. For a split second, his smug grin falters.';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // CHAPTER III FINAL BOSS: THE ROOT QUEEN (Lord of the Emerald Rift!)
+  // ==========================================================================
+  root_queen: {
+    id: 'root_queen',
+    name: 'THE ROOT QUEEN',
+    subtitle: 'Ch III FINAL BOSS — Sovereign of the Emerald Rift',
+    sprite: 'root_queen',
+    isBoss: true,
+    isFinalBoss: true,
+    difficulty: 1.52,
+    maxHp: 245,
+    atk: 8,
+    xpReward: 210,
+    goldReward: 180,
+    introText: 'THE EMERALD RIFT SHATTERS! THE ROOT QUEEN rises on writhing crimson vines—all five burning eyes locked onto your 4-person crew!',
+    idleLines: [
+      'Thorned emerald tendrils tear across the black void around the dodging box!',
+      'Livy spins her twin crimson blades: "Stay sharp! Rowan, Marlowe, Pip—let’s carve this bitch in half!"',
+      'Neon magenta spores detonate like fireworks above the Queen’s crown!',
+    ],
+    taunts: [
+      'SO LIVY FINALLY BROUGHT ME FRESH BLOOD!',
+      'THE WOODLANDS WILL SWALLOW FIREFLY CITY WHOLE!',
+      'FOUR LITTLE SPARKS AGAINST AN ANCIENT FOREST!',
+      'FEED MY ROOTS, TRAVELERS!',
+    ],
+    patterns: ['sovereign_storm', 'crimson_ring', 'root_spears', 'crazy_spiral', 'aimed_lanterns'],
+    killLine: 'THE ROOT QUEEN shrieks as Livy’s twin blades and your final strike sever her crimson core—shattering the Emerald Rift into blinding green starlight!',
+    spareLine: 'The Root Queen’s five eyes dim to soft emerald embers. Her thorned vines retract into the earth, leaving the forest finally at peace.',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'THE ROOT QUEEN — CH III FINAL BOSS (ATK 8 / HP 245). Ancient nightmare behind the Emerald Rift. Bring Livy and your full crew for maximum Super Mario RPG squad strikes!',
+      },
+      {
+        label: 'Livy Twin-Blade Cross',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(30);
+          breakDef();
+          return 'Livy vaults straight off Marlowe’s shoulder and slices the Queen’s thorn armor clean open! DEF SHATTERED!';
+        },
+      },
+      {
+        label: 'Full Crew Lantern Flare',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Rowan, Marlowe, Pip, and Livy stand shoulder-to-shoulder! A wave of golden-cyan light pushes the Rift darkness back!';
+        },
+      },
+      {
+        label: 'Sever the Fear',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'You refuse to flinch beneath her five staring eyes. The Root Queen hisses—her ancient curse loses its grip!';
+        },
+      },
+    ],
+  },
 };
+
 

@@ -153,14 +153,14 @@ class ShopController {
         const ownedEquip =
           (item.equipSlot === 'weapon' && p.weapon === item.name) ||
           (item.equipSlot === 'armor' && p.armor === item.name) ||
-          (item.isGun && store.game.gunName === item.name);
+          (item.isWand && store.hasWand(item.id));
         const invSlot = store.game.inventory.find((i) => i.id === itemId);
         const ownedQty = invSlot ? invSlot.qty : 0;
 
         const statTag = item.heal
           ? `+${item.heal} HP`
-          : item.isGun
-          ? `OVERWORLD SHOOT +${item.atkBonus} ATK`
+          : item.isWand
+          ? `INVENTORY WAND +${item.atkBonus} ATK`
           : item.atkBonus
           ? `+${item.atkBonus} ATK`
           : item.defBonus
@@ -173,8 +173,8 @@ class ShopController {
           <div class="shop-item-info">
             <div class="shop-item-head">
               <strong>${item.name}</strong>
-              <span class="shop-badge${item.isGun ? ' crime' : ''}">${item.category || 'ITEM'} ${statTag}</span>
-              ${ownedQty > 0 ? `<span class="shop-owned">OWNED x${ownedQty}</span>` : ''}
+              <span class="shop-badge${item.isWand ? ' crime' : ''}">${item.category || 'ITEM'} ${statTag}</span>
+              ${ownedQty > 0 && !item.isWand ? `<span class="shop-owned">OWNED x${ownedQty}</span>` : ''}
             </div>
             <p>${item.desc}</p>
           </div>
@@ -183,7 +183,7 @@ class ShopController {
         const btn = document.createElement('button');
         btn.className = 'shop-buy-btn';
         if (ownedEquip) {
-          btn.textContent = 'EQUIPPED';
+          btn.textContent = item.isWand ? 'IN PACK' : 'EQUIPPED';
           btn.disabled = true;
         } else {
           btn.textContent = `BUY · ${item.price} G`;
@@ -236,22 +236,22 @@ class ShopController {
     const p = store.game.player;
     if ((p.gold || 0) < item.price) {
       audio.playUiCancel();
-      this._setKeeperLine(`"Short on coin, kid! Go shake down a monster—or mug someone if you’ve got the guts."`);
+      this._setKeeperLine(`"Short on coin, kid! Go fight a monster or check loose floorboards."`);
       return;
     }
 
     store.addGold(-item.price);
     audio.playCoin();
 
-    if (item.isGun) {
-      store.game.hasGun = true;
-      store.game.gunName = item.name;
+    if (item.isWand) {
+      store.addItem(item.id, 1);
+      store.game.wandName = item.name;
       const baseAtk = 8 + Math.max(0, (p.lv || 1) - 1) * 3;
       p.atk = Math.max(p.atk, baseAtk + (item.atkBonus || 7));
       p.weapon = item.name;
-      audio.playGunshot(item.id === 'double_shotgun');
-      this._setKeeperLine(`"WHOA! Loaded and hot! Press [🔫 SHOOT] or [F] outside—one shot blows someone clean to pieces!"`);
-      modals.showSaveToast(`🔫 UNLOCKED ${item.name.toUpperCase()}!`);
+      audio.playGunshot(item.id === 'elder_wand');
+      this._setKeeperLine(`"Whoa—careful with that ${item.name}! It’s tucked in your ITEMS pack—cast it from ITEMS or up close and their whole body’ll explode!"`);
+      modals.showSaveToast(`🪄 ${item.name.toUpperCase()} ADDED TO ITEMS!`);
     } else if (item.equipSlot === 'weapon') {
       const baseAtk = 8 + Math.max(0, (p.lv || 1) - 1) * 3;
       p.atk = Math.max(p.atk, baseAtk + item.atkBonus);

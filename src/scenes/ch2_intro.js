@@ -478,7 +478,7 @@ export class Chapter2IntroScene {
   }
 
   // ==========================================================================
-  // SHOT 2B: GLIMMER'S POTIONS, GUNS & SWORDS SHOP ROW (Forest-Green City!)
+  // SHOT 2B: GLIMMER'S POTIONS, WANDS & SWORDS SHOP ROW (Forest-Green City!)
   // ==========================================================================
   _renderShot2BShopRow(ctx, w, h, lt) {
     const panX = 50 - lt * 42;
@@ -510,7 +510,7 @@ export class Chapter2IntroScene {
       wallColor: '#3d2e24',
       trimColor: '#754e32',
       accentColor: '#2cf4ff',
-      sign: '◈ GLIMMER’S POTIONS, GUNS & SWORDS',
+      sign: '◈ GLIMMER’S POTIONS, WANDS & SWORDS',
     }, this.time);
 
     renderOldTimeyHouse(ctx, {
@@ -522,7 +522,7 @@ export class Chapter2IntroScene {
       wallColor: '#382c25',
       trimColor: '#66432e',
       accentColor: '#ffcf56',
-      sign: '🚗 MOTOR CAR SHOP',
+      sign: 'HOLLIS CLOCKS',
     }, this.time);
 
     renderStreetLamp(ctx, cx - 200, cy + 28, this.time);

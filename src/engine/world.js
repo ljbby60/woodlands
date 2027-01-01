@@ -9,6 +9,7 @@ import { dialogue } from './dialogue.js';
 import { ParticleSystem } from './particles.js';
 import { modals } from './ui_modals.js';
 import { shop } from './shop.js';
+import { chapterGate } from './chapter_gate.js';
 import {
   renderDetailedOverworldSprite,
   renderPixelTree,
@@ -16,14 +17,13 @@ import {
   renderOldTimeyHouse,
   renderStreetLamp,
   renderBurnBarrel,
-  renderPixelCar,
 } from './characters.js';
 import { ITEMS } from '../content/chapter1/items.js';
 
 const shrineArchImg = new Image();
 shrineArchImg.src = './assets/logo.png';
 
-// Exact separate freakout reactions when you shoot & explode someone in front of your friends!
+// Exact separate freakout reactions when you blast & explode someone in front of your friends!
 export const FRIEND_MURDER_LINES = [
   'WHAT THE FUCK! Are you OuTta your FUCKING MIND!!!',
   'YOU ASSHOLE!!!',
@@ -110,13 +110,14 @@ function createForestGreenGrassTile() {
 }
 
 export class WorldEngine {
-  constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd, onStartChapter2 }) {
+  constructor({ rooms, cutscenes, onLaunchBattle, onReturnToTitle, onChapterEnd, onStartChapter2, onStartChapter3 }) {
     this.rooms = rooms;
     this.cutscenes = cutscenes;
     this.onLaunchBattle = onLaunchBattle;
     this.onReturnToTitle = onReturnToTitle;
     this.onChapterEnd = onChapterEnd;
     this.onStartChapter2 = onStartChapter2;
+    this.onStartChapter3 = onStartChapter3;
 
     this.particles = new ParticleSystem();
     this.floorTile = createForestFloorTile();
@@ -144,10 +145,10 @@ export class WorldEngine {
     this.companionPos = { x: 340, y: 400, facing: 'down' };
     this.friendPositions = [];
 
-    // Overworld Gun Bullets, Body Explosions & Floating Friend Reaction Bubble
+    // Overworld Magic Wand Bolts, Body Explosions & Floating Friend Reaction Bubble
     this.overworldBullets = [];
     this.explosions = [];
-    this.gunCooldown = 0;
+    this.wandCooldown = 0;
     this.friendBubble = null; // { x, y, speaker, text, timer }
 
     // Dynamic cutscene actors & move tasks
@@ -177,8 +178,7 @@ export class WorldEngine {
     this.wantedStarsEl = document.getElementById('hud-wanted-stars');
     this.squadPillEl = document.getElementById('hud-squad-pill');
     this.squadTextEl = document.getElementById('hud-squad-text');
-    this.shootBtnEl = document.getElementById('btn-hud-shoot');
-    this.carBtnEl = document.getElementById('btn-hud-car');
+    this.wandBtnEl = document.getElementById('btn-hud-wand');
     this.promptEl = document.getElementById('interact-prompt');
     this.promptLabelEl = document.getElementById('interact-prompt-label');
     this.pauseModal = document.getElementById('pause-modal');
@@ -210,27 +210,20 @@ export class WorldEngine {
       this.closePauseMenu();
     });
 
-    if (this.shootBtnEl) {
-      this.shootBtnEl.addEventListener('click', (e) => {
+    // Clean optional touch button ONLY shown when a Magic Wand is actively equipped from Inventory!
+    if (this.wandBtnEl) {
+      this.wandBtnEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (!this.isBusy()) this.fireOverworldGun();
-      });
-    }
-    if (this.carBtnEl) {
-      this.carBtnEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!this.isBusy()) this.toggleCar();
+        if (!this.isBusy()) this.castOverworldWand();
       });
     }
 
+    // Optional keyboard shortcut ONLY when wand is equipped from Inventory (no permanent HUD clutter!)
     window.addEventListener('keydown', (e) => {
       if (!this.currentRoom || this.hudEl.classList.contains('hidden') || this.isBusy()) return;
-      if (e.code === 'KeyF' && store.game.hasGun) {
+      if (e.code === 'KeyF' && store.game.wandEquipped && store.hasWand()) {
         e.preventDefault();
-        this.fireOverworldGun();
-      } else if (e.code === 'KeyE' && store.game.ownedCar) {
-        e.preventDefault();
-        this.toggleCar();
+        this.castOverworldWand();
       }
     });
 
@@ -266,6 +259,7 @@ export class WorldEngine {
       this.paused ||
       modals.isOpen() ||
       shop.isOpen() ||
+      chapterGate.isOpen() ||
       dialogue.isActive() ||
       this.policeAmbushPending ||
       (this.cutsceneRunner && this.cutsceneRunner.isRunning())
@@ -277,6 +271,7 @@ export class WorldEngine {
       !this.paused &&
       !modals.isOpen() &&
       !shop.isOpen() &&
+      !chapterGate.isOpen() &&
       !dialogue.isActive() &&
       !this.policeAmbushPending &&
       !(this.cutsceneRunner && this.cutsceneRunner.isRunning())
@@ -302,11 +297,6 @@ export class WorldEngine {
     if (!room) return;
     this.currentRoom = room;
     store.game.roomId = roomId;
-
-    // Auto-exit car when walking into indoor wooden houses!
-    if (room.floorStyle === 'wood' && store.game.inCar) {
-      store.game.inCar = false;
-    }
 
     if (spawnX !== null && spawnY !== null) {
       store.game.player.x = spawnX;
@@ -403,15 +393,9 @@ export class WorldEngine {
         this.squadTextEl.textContent = `SQUAD (${friends.length}): ${friends.map((f) => f.name.split(' ')[0]).join(', ')}`;
       }
     }
-    if (this.shootBtnEl) {
-      this.shootBtnEl.classList.toggle('hidden', !store.game.hasGun);
-    }
-    if (this.carBtnEl) {
-      const canCar = Boolean(store.game.ownedCar) && this.currentRoom?.floorStyle !== 'wood';
-      this.carBtnEl.classList.toggle('hidden', !canCar);
-      if (canCar) {
-        this.carBtnEl.textContent = store.game.inCar ? '🚶 EXIT CAR [E]' : '🚗 DRIVE [E]';
-      }
+    if (this.wandBtnEl) {
+      const showWand = Boolean(store.game.wandEquipped && store.hasWand());
+      this.wandBtnEl.classList.toggle('hidden', !showWand);
     }
   }
 
@@ -574,6 +558,41 @@ export class WorldEngine {
             this._renderPauseTab();
           });
           row.appendChild(useBtn);
+        } else if (def.isWand) {
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.gap = '6px';
+          actions.style.flexWrap = 'wrap';
+
+          const isEq = Boolean(store.game.wandEquipped && store.game.wandName === def.name);
+          const eqBtn = document.createElement('button');
+          eqBtn.className = `rpg-pill-btn ${isEq ? 'danger' : 'primary'}`;
+          eqBtn.textContent = isEq ? 'STASH WAND' : 'EQUIP WAND';
+          eqBtn.addEventListener('click', () => {
+            audio.playUiConfirm();
+            if (isEq) {
+              store.game.wandEquipped = false;
+            } else {
+              store.game.wandEquipped = true;
+              store.game.wandName = def.name;
+            }
+            this.updateHUD();
+            this._renderPauseTab();
+          });
+
+          const castBtn = document.createElement('button');
+          castBtn.className = 'rpg-pill-btn';
+          castBtn.textContent = '🪄 CAST NOW';
+          castBtn.addEventListener('click', () => {
+            store.game.wandEquipped = true;
+            store.game.wandName = def.name;
+            this.closePauseMenu();
+            this.updateHUD();
+            setTimeout(() => this.castOverworldWand(), 80);
+          });
+
+          actions.append(eqBtn, castBtn);
+          row.appendChild(actions);
         }
         this.pauseBody.appendChild(row);
       });
@@ -696,7 +715,7 @@ export class WorldEngine {
     }
     this.particles.update(dt);
     shop.update(dt);
-    if (this.gunCooldown > 0) this.gunCooldown = Math.max(0, this.gunCooldown - dt);
+    if (this.wandCooldown > 0) this.wandCooldown = Math.max(0, this.wandCooldown - dt);
     if (this.friendBubble) {
       this.friendBubble.timer -= dt;
       if (this.friendBubble.timer <= 0) this.friendBubble = null;
@@ -734,25 +753,12 @@ export class WorldEngine {
   }
 
   // ==========================================================================
-  // DRIVEABLE CAR TOGGLE & OVERWORLD GUN SHOOTING + BODY EXPLOSIONS!
+  // INVENTORY MAGIC WAND CASTING + BODY EXPLOSIONS!
   // ==========================================================================
-  toggleCar() {
-    if (!store.game.ownedCar) return;
-    if (this.currentRoom?.floorStyle === 'wood') {
-      audio.playUiCancel();
-      modals.showSaveToast('CAN’T DRIVE INDOORS!');
-      return;
-    }
-    store.game.inCar = !store.game.inCar;
-    audio.playCarHorn();
-    this.updateHUD();
-    modals.showSaveToast(store.game.inCar ? `🚗 DRIVING ${store.game.ownedCar.name.toUpperCase()}` : '🚶 EXITED CAR');
-  }
-
-  fireOverworldGun() {
-    if (!store.game.hasGun || this.gunCooldown > 0) return;
-    const isShotgun = store.game.gunName && store.game.gunName.includes('Boomstick');
-    this.gunCooldown = isShotgun ? 0.38 : 0.22;
+  castOverworldWand() {
+    if (!store.hasWand() || this.wandCooldown > 0) return;
+    const isElder = Boolean(store.game.wandName && store.game.wandName.includes('Supernova'));
+    this.wandCooldown = isElder ? 0.36 : 0.24;
 
     const p = store.game.player;
     let dx = 0;
@@ -763,8 +769,8 @@ export class WorldEngine {
     else dy = 1;
 
     const baseAng = Math.atan2(dy, dx);
-    const spreads = isShotgun ? [-0.22, 0, 0.22] : [0];
-    const spd = 620;
+    const spreads = isElder ? [-0.22, 0, 0.22] : [0];
+    const spd = 610;
 
     spreads.forEach((off) => {
       const ang = baseAng + off;
@@ -774,12 +780,13 @@ export class WorldEngine {
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         life: 0.72,
+        color: isElder ? '#ff2ebd' : '#ff2442',
       });
     });
 
-    audio.playGunshot(isShotgun);
-    this.triggerShake(isShotgun ? 8 : 4.5, 0.14);
-    this.particles.spawnSparkBurst(p.x + dx * 22, p.y - 12 + dy * 14, '#ffcf56', isShotgun ? 16 : 9);
+    audio.playGunshot(isElder);
+    this.triggerShake(isElder ? 7 : 4, 0.14);
+    this.particles.spawnSparkBurst(p.x + dx * 22, p.y - 12 + dy * 14, isElder ? '#ff2ebd' : '#ff2442', isElder ? 18 : 10);
   }
 
   _updateOverworldBullets(dt) {
@@ -1016,8 +1023,7 @@ export class WorldEngine {
 
   _updatePlayerMovement(dt) {
     const vec = input.getMoveVector();
-    const carMult = store.game.inCar && store.game.ownedCar ? store.game.ownedCar.speedMult || 2.15 : 1.0;
-    const speed = (input.isRunning() ? 255 : 165) * carMult;
+    const speed = input.isRunning() ? 255 : 165;
     const p = store.game.player;
 
     if (Math.hypot(vec.x, vec.y) > 0.08) {
@@ -1044,13 +1050,11 @@ export class WorldEngine {
         if (this.trail.length > 96) this.trail.pop();
       }
 
-      // Subtle footsteps (only when not in car)
-      if (!store.game.inCar) {
-        this.footstepAccum += Math.hypot(vec.x, vec.y) * speed * dt;
-        if (this.footstepAccum > 58) {
-          this.footstepAccum = 0;
-          audio.playFootstep();
-        }
+      // Subtle footsteps
+      this.footstepAccum += Math.hypot(vec.x, vec.y) * speed * dt;
+      if (this.footstepAccum > 58) {
+        this.footstepAccum = 0;
+        audio.playFootstep();
       }
     }
 
@@ -1261,17 +1265,11 @@ export class WorldEngine {
       this._renderRootEyes(ctx, eye);
     }
 
-    // 6. Y-sorted entities (Houses, Parked Cars, Streetlamps, Barrels, Trees, Mushrooms, Props, NPCs, Police, Squad Friends, Marlowe, Rowan/Car)
+    // 6. Y-sorted entities (Houses, Streetlamps, Barrels, Trees, Mushrooms, Props, NPCs, Police, Squad Friends, Marlowe, Rowan)
     const drawList = [];
 
     for (const house of room.houses || []) {
       drawList.push({ y: house.y, fn: () => renderOldTimeyHouse(ctx, house, this.time) });
-    }
-    for (const pc of room.parkedCars || []) {
-      drawList.push({
-        y: pc.y,
-        fn: () => renderPixelCar(ctx, pc.x, pc.y, pc.facing || 'right', pc.car, this.time, false),
-      });
     }
     for (const lamp of room.streetLamps || []) {
       drawList.push({ y: lamp.y, fn: () => renderStreetLamp(ctx, lamp.x, lamp.y, this.time) });
@@ -1328,40 +1326,29 @@ export class WorldEngine {
       });
     }
 
-    // Player (on foot OR driving their pixel car!)
-    if (store.game.inCar && store.game.ownedCar && room.floorStyle !== 'wood') {
-      drawList.push({
-        y: store.game.player.y,
-        fn: () =>
-          renderPixelCar(
-            ctx,
-            store.game.player.x,
-            store.game.player.y,
-            store.game.player.facing,
-            store.game.ownedCar,
-            this.time,
-            playerMoving
-          ),
-      });
-    } else {
-      drawList.push({
-        y: store.game.player.y,
-        fn: () => this._renderCharacter(ctx, store.game.player, 'rowan'),
-      });
-    }
+    drawList.push({
+      y: store.game.player.y,
+      fn: () => this._renderCharacter(ctx, store.game.player, 'rowan'),
+    });
 
     drawList.sort((a, b) => a.y - b.y);
     for (const item of drawList) item.fn();
 
-    // 7. Overworld Gun Bullets & Fiery Body Explosion Shockwaves!
+    // 7. Overworld Magic Wand Bolts & Fiery Body Explosion Shockwaves!
     for (const b of this.overworldBullets) {
+      const col = b.color || '#ff2ebd';
       ctx.save();
-      ctx.fillStyle = '#fff4b5';
-      ctx.shadowColor = '#ffcf56';
-      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 18;
       ctx.beginPath();
-      ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 8, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
     for (const ex of this.explosions) {

@@ -1967,5 +1967,84 @@ body {
   box-shadow: 0 0 18px rgba(255, 207, 86, 0.35);
 }
 
+/* CHAPTER UNLOCK & STORY KNOWLEDGE TEST MODAL */
+.quiz-panel {
+  width: min(560px, 94vw);
+  max-height: min(86dvh, 640px);
+}
+
+.quiz-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-intro-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #e4e9f5;
+}
+
+.quiz-progress {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.quiz-question {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.quiz-options-list,
+.quiz-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.quiz-option-btn {
+  text-align: left;
+  padding: 12px 14px;
+  background: rgba(16, 20, 32, 0.9);
+  border: 1.5px solid rgba(44, 244, 255, 0.45);
+  border-radius: 8px;
+  color: #f3f5fa;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz-option-btn:hover,
+.quiz-option-btn:active {
+  border-color: var(--gold);
+  background: rgba(255, 207, 86, 0.14);
+}
+
+.quiz-result {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.quiz-result.pass {
+  color: #63e6a8;
+}
+
+.quiz-result.fail {
+  color: #ff5c72;
+}
+
+
 
 

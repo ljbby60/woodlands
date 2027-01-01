@@ -6,12 +6,14 @@ import { audio } from '../engine/audio.js';
 import { input } from '../engine/input.js';
 import { store } from '../engine/state.js';
 import { modals } from '../engine/ui_modals.js';
+import { chapterGate } from '../engine/chapter_gate.js';
 
 export class TitleScene {
-  constructor({ onNewGame, onLoadGame, onStartChapter2, onOpenOwner }) {
+  constructor({ onNewGame, onLoadGame, onStartChapter2, onStartChapter3, onOpenOwner }) {
     this.onNewGame = onNewGame;
     this.onLoadGame = onLoadGame;
     this.onStartChapter2 = onStartChapter2;
+    this.onStartChapter3 = onStartChapter3;
     this.onOpenOwner = onOpenOwner;
 
     this.overlay = document.getElementById('title-overlay');
@@ -20,6 +22,8 @@ export class TitleScene {
     this.menuEl = document.getElementById('title-menu');
     this.btnContinue = document.getElementById('btn-continue-game');
     this.btnContinueSub = document.getElementById('btn-continue-sub');
+    this.btnCh2Sub = document.getElementById('btn-ch2-sub');
+    this.btnCh3Sub = document.getElementById('btn-ch3-sub');
     this.btnLoad = document.getElementById('btn-load-game');
     this.btnLoadSub = document.getElementById('btn-load-sub');
     this.allButtons = Array.from(this.menuEl.querySelectorAll('.rpg-menu-btn'));
@@ -73,7 +77,7 @@ export class TitleScene {
   _bindMenuEvents() {
     this.allButtons.forEach((btn) => {
       btn.addEventListener('pointerenter', () => {
-        if (!this.active || !this.menuReady || modals.isOpen()) return;
+        if (!this.active || !this.menuReady || modals.isOpen() || chapterGate.isOpen()) return;
         const idx = this.buttons.indexOf(btn);
         if (idx !== -1 && this.selectedIndex !== idx) {
           this.selectedIndex = idx;
@@ -83,7 +87,7 @@ export class TitleScene {
       });
 
       btn.addEventListener('click', () => {
-        if (!this.active || !this.menuReady || modals.isOpen()) return;
+        if (!this.active || !this.menuReady || modals.isOpen() || chapterGate.isOpen()) return;
         const idx = this.buttons.indexOf(btn);
         if (idx !== -1) {
           this.selectedIndex = idx;
@@ -136,6 +140,16 @@ export class TitleScene {
     }
     this.btnLoad.classList.toggle('muted-slot', !hasSave);
     this.btnLoadSub.textContent = hasSave ? 'SAVES READY' : 'NO SAVE DATA';
+
+    if (this.btnCh2Sub) {
+      const ch2Ok = store.isChapterUnlocked(2);
+      this.btnCh2Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch2Ok ? 'UNLOCKED' : '🔒 LOCKED';
+    }
+    if (this.btnCh3Sub) {
+      const ch3Ok = store.isChapterUnlocked(3);
+      this.btnCh3Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch3Ok ? 'UNLOCKED' : '🔒 LOCKED';
+    }
+
     this.buttons = this.allButtons.filter((b) => !b.classList.contains('hidden'));
     if (this.selectedIndex >= this.buttons.length) this.selectedIndex = 0;
     this.fitStage();
@@ -161,9 +175,31 @@ export class TitleScene {
       this.exit();
       this.onNewGame();
     } else if (action === 'chapter2') {
-      audio.playUiConfirm();
-      this.exit();
-      if (this.onStartChapter2) this.onStartChapter2();
+      if (store.isChapterUnlocked(2)) {
+        audio.playUiConfirm();
+        this.exit();
+        if (this.onStartChapter2) this.onStartChapter2();
+      } else {
+        audio.playUiCancel();
+        chapterGate.openForChapter(2, () => {
+          this._refreshLoadButton();
+          this.exit();
+          if (this.onStartChapter2) this.onStartChapter2();
+        });
+      }
+    } else if (action === 'chapter3') {
+      if (store.isChapterUnlocked(3)) {
+        audio.playUiConfirm();
+        this.exit();
+        if (this.onStartChapter3) this.onStartChapter3();
+      } else {
+        audio.playUiCancel();
+        chapterGate.openForChapter(3, () => {
+          this._refreshLoadButton();
+          this.exit();
+          if (this.onStartChapter3) this.onStartChapter3();
+        });
+      }
     } else if (action === 'load-game') {
       if (!store.hasAnySave()) {
         audio.playUiCancel();
@@ -216,7 +252,7 @@ export class TitleScene {
     }
 
     // Keyboard / Touch A/B menu navigation
-    if (this.menuReady && !modals.isOpen()) {
+    if (this.menuReady && !modals.isOpen() && !chapterGate.isOpen()) {
       if (input.consumeUp()) {
         this.selectedIndex = (this.selectedIndex + this.buttons.length - 1) % this.buttons.length;
         this._syncSelection();
