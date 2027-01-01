@@ -20,8 +20,8 @@ import {
   renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v11';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v11';
+} from './characters.js?v=20270101v12';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v12';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
@@ -1474,6 +1474,109 @@ export class WorldEngine {
   }
 
   _renderGround(ctx, room) {
+    if (room.floorStyle === 'eclipse_city') {
+      // CHAPTER V: ECLIPSE CITY — Floating Neon Violet-Gold Astral Casino Metropolis above the Clouds!
+      const bg = ctx.createLinearGradient(0, 0, 0, room.height);
+      bg.addColorStop(0, '#090618');
+      bg.addColorStop(0.5, '#150b2e');
+      bg.addColorStop(1, '#0c071f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, room.width, room.height);
+
+      // Twinkling astral stars & slow rotating giant golden clockwork gears under the glass sky!
+      for (let i = 0; i < 120; i++) {
+        const sx = (i * 197 + 41) % room.width;
+        const sy = (i * 131 + 29) % room.height;
+        const tw = 0.35 + 0.65 * Math.sin(this.time * 2.5 + i);
+        ctx.fillStyle = i % 3 === 0 ? `rgba(255, 207, 86, ${tw * 0.65})` : `rgba(44, 244, 255, ${tw * 0.55})`;
+        ctx.fillRect(sx, sy, 3, 3);
+      }
+
+      // Giant slowly turning clockwork gears beneath the floating city
+      const gearSpots = [
+        [room.width * 0.25, room.height * 0.3, 130, 0.25],
+        [room.width * 0.75, room.height * 0.3, 145, -0.2],
+        [room.width * 0.5, room.height * 0.65, 180, 0.18],
+      ];
+      for (const [gx, gy, gr, spd] of gearSpots) {
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(this.time * spd);
+        ctx.strokeStyle = 'rgba(255, 207, 86, 0.18)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(0, 0, gr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, gr * 0.58, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let t = 0; t < 12; t++) {
+          const a = (t / 12) * Math.PI * 2;
+          ctx.fillStyle = 'rgba(255, 207, 86, 0.18)';
+          ctx.fillRect(Math.cos(a) * gr - 10, Math.sin(a) * gr - 10, 20, 20);
+        }
+        ctx.restore();
+      }
+
+      // Gleaming neon-trimmed obsidian & velvet walkways (room.paths)
+      for (const path of room.paths || []) {
+        ctx.save();
+        ctx.fillStyle = path.color || 'rgba(28, 16, 48, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(path.x, path.y, path.w, path.h, path.r || 18);
+        ctx.fill();
+        ctx.strokeStyle = path.edgeColor || 'rgba(255, 46, 189, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
+      return;
+    }
+
+    if (room.floorStyle === 'shattered_heavens') {
+      // CHAPTER VI: THE SHATTERED HEAVENS — Cosmic Nebula, Floating Obsidian-Gold Sky Islands & Starlight Bridges!
+      const neb = ctx.createRadialGradient(
+        room.width * 0.5,
+        room.height * 0.25,
+        60,
+        room.width * 0.5,
+        room.height * 0.5,
+        room.width * 0.72
+      );
+      neb.addColorStop(0, '#361133');
+      neb.addColorStop(0.45, '#190b30');
+      neb.addColorStop(1, '#060412');
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, room.width, room.height);
+
+      // Blazing cosmic eclipse corona & floating stars in the sky void
+      for (let i = 0; i < 150; i++) {
+        const sx = (i * 223 + 17) % room.width;
+        const sy = (i * 157 + 53) % room.height;
+        const tw = 0.4 + 0.6 * Math.sin(this.time * 3.1 + i * 0.7);
+        ctx.fillStyle = i % 4 === 0 ? `rgba(255, 224, 120, ${tw * 0.85})` : `rgba(255, 180, 240, ${tw * 0.55})`;
+        ctx.fillRect(sx, sy, i % 5 === 0 ? 4 : 2, i % 5 === 0 ? 4 : 2);
+      }
+
+      // Floating Golden-Marble Sky Islands & Blazing Starlight Bridges (room.paths)
+      for (const path of room.paths || []) {
+        ctx.save();
+        // Radiant under-glow beneath every floating island/bridge!
+        ctx.shadowColor = path.glowColor || '#ffcf56';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = path.color || 'rgba(34, 24, 56, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(path.x, path.y, path.w, path.h, path.r || 22);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = path.edgeColor || '#ffcf56';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
+      return;
+    }
+
     if (room.floorStyle === 'royal_sewer') {
       // THE ROYAL GOLDEN SEWERS — Emerald-Turquoise Underground Canals, Brick Walkways & Glinting Sunken Gold!
       ctx.fillStyle = '#071c1b';
@@ -2371,6 +2474,95 @@ export class WorldEngine {
       ctx.fill();
       ctx.fillStyle = '#63e6a8';
       ctx.fillRect(-3, -8, 6, 6);
+    } else if (prop.kind === 'slot_machine') {
+      // Blinking Golden-Neon Eclipse Casino Slot Machine!
+      const blink = Math.floor(this.time * 5 + prop.x) % 2 === 0;
+      ctx.fillStyle = '#241136';
+      ctx.strokeStyle = '#ffcf56';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-26, -64, 52, 68);
+      ctx.strokeRect(-26, -64, 52, 68);
+      // Glowing reel window
+      ctx.fillStyle = '#fff8e2';
+      ctx.fillRect(-18, -46, 36, 20);
+      ctx.fillStyle = blink ? '#ff2442' : '#ff2ebd';
+      ctx.fillRect(-14, -40, 8, 8);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(-4, -40, 8, 8);
+      ctx.fillStyle = blink ? '#2cf4ff' : '#63e6a8';
+      ctx.fillRect(6, -40, 8, 8);
+      // Neon jackpot topper & pull lever
+      ctx.fillStyle = blink ? '#ffcf56' : '#ff2ebd';
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 14;
+      ctx.fillRect(-16, -72, 32, 8);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ff2442';
+      ctx.fillRect(26, -46, 8, 18);
+      ctx.beginPath();
+      ctx.arc(30, -48, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (prop.kind === 'memory_crystal') {
+      // Levitating Cyan-Gold Memory Hologram Crystal!
+      const bob = Math.sin(this.time * 3 + prop.x) * 5;
+      const g = ctx.createRadialGradient(0, -34 + bob, 4, 0, -34 + bob, 48);
+      g.addColorStop(0, 'rgba(44, 244, 255, 0.55)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, -34 + bob, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2cf4ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -64 + bob);
+      ctx.lineTo(18, -34 + bob);
+      ctx.lineTo(0, -6 + bob);
+      ctx.lineTo(-18, -34 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffcf56';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (prop.kind === 'celestial_campfire') {
+      // Blazing Golden Angelic Reunion Campfire!
+      const fl = 0.85 + 0.15 * Math.sin(this.time * 10);
+      const glow = ctx.createRadialGradient(0, -18, 6, 0, -18, 92 * fl);
+      glow.addColorStop(0, 'rgba(255, 224, 120, 0.72)');
+      glow.addColorStop(0.55, 'rgba(255, 130, 56, 0.25)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -18, 92 * fl, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#472d1c';
+      ctx.fillRect(-20, -4, 40, 10);
+      ctx.fillStyle = '#ffcf56';
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(0, -38 * fl);
+      ctx.lineTo(16, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff8d4';
+      ctx.beginPath();
+      ctx.moveTo(-8, 0);
+      ctx.lineTo(0, -24 * fl);
+      ctx.lineTo(8, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else if (prop.kind === 'sun_anvil') {
+      // Glowing Golden Sun-Forge Anvil!
+      const glow = ctx.createRadialGradient(0, -20, 4, 0, -20, 56);
+      glow.addColorStop(0, 'rgba(255, 207, 86, 0.55)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -20, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2d2638';
+      ctx.fillRect(-24, -18, 48, 22);
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(-30, -28, 60, 12);
     } else if (prop.kind === 'grandfather_clock') {
       ctx.fillStyle = '#3b2416';
       ctx.strokeStyle = '#0a0706';
@@ -2427,12 +2619,15 @@ export class WorldEngine {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Keep Forest-Green City, Fancy Royal Palace & Royal Golden Sewers clearly lit!
+    // Keep Forest-Green City, Royal Palace, Golden Sewers, Eclipse City & Shattered Heavens vivid and bright!
     const isGreenCity = this.currentRoom?.floorStyle === 'forest_city';
     const isRoyalPalace = this.currentRoom?.floorStyle === 'royal_palace';
     const isRoyalSewer = this.currentRoom?.floorStyle === 'royal_sewer';
-    const isBrightZone = isGreenCity || isRoyalPalace || isRoyalSewer || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
-    const lightR = isGreenCity || isRoyalPalace || isRoyalSewer
+    const isAstral =
+      this.currentRoom?.floorStyle === 'eclipse_city' ||
+      this.currentRoom?.floorStyle === 'shattered_heavens';
+    const isBrightZone = isGreenCity || isRoyalPalace || isRoyalSewer || isAstral || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
+    const lightR = isGreenCity || isRoyalPalace || isRoyalSewer || isAstral
       ? Math.max(w, h) * 0.98
       : isBrightZone
       ? Math.min(w, h) * 0.85
@@ -2443,8 +2638,8 @@ export class WorldEngine {
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)');
     darkness.addColorStop(
       0.62,
-      isRoyalPalace
-        ? 'rgba(40, 32, 16, 0.04)'
+      isRoyalPalace || isAstral
+        ? 'rgba(32, 18, 48, 0.05)'
         : isRoyalSewer
         ? 'rgba(10, 44, 38, 0.10)'
         : isGreenCity
@@ -2453,8 +2648,8 @@ export class WorldEngine {
     );
     darkness.addColorStop(
       1,
-      isRoyalPalace
-        ? 'rgba(16, 14, 28, 0.20)'
+      isRoyalPalace || isAstral
+        ? 'rgba(14, 8, 28, 0.24)'
         : isRoyalSewer
         ? 'rgba(4, 24, 22, 0.38)'
         : isGreenCity

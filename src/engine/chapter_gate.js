@@ -91,6 +91,60 @@ const CHAPTER_QUIZZES = {
       },
     ],
   },
+  5: {
+    title: 'CHAPTER V UNLOCK TEST',
+    intro:
+      'Chapter V (Eclipse City: Neon Casino & Clocktower) is LOCKED! Beat Chapter IV to unlock it—OR prove what happened in Chapter IV (answer at least 3 of 4 correctly):',
+    questions: [
+      {
+        q: '1. What is the secret password to open the outer golden gate of King Ribbert IV’s Mega-Castle?',
+        options: ['Marlowe', 'Livy', 'Simmils', 'Chronos'],
+        correct: 1,
+      },
+      {
+        q: '2. How much does a single basic potion cost at Lord Hopper’s Gilded Apothecary Castle?',
+        options: ['10 Gold', '100 Gold', '9,999 Gold', '50 Gold'],
+        correct: 2,
+      },
+      {
+        q: '3. Which colossal Titan Bullfrog (even bigger than Grumblegut!) quits the Frog Gang and joins your crew?',
+        options: ['Big Ribba', 'Slick Toady', 'Sir Squelch', 'Chief Brass'],
+        correct: 0,
+      },
+      {
+        q: '4. Who is the anti-god Chapter IV Final Boss inside The Void-Eater’s Sanctum?',
+        options: ['The Root Queen', 'The Gilded Mayor', 'The Null Knight', 'The Hollow Warden'],
+        correct: 2,
+      },
+    ],
+  },
+  6: {
+    title: 'CHAPTER VI UNLOCK TEST',
+    intro:
+      'Chapter VI (The Shattered Heavens — Grand Finale) is LOCKED! Beat Chapter V to unlock it—OR prove what happened in Chapter V (answer at least 3 of 4 correctly):',
+    questions: [
+      {
+        q: '1. What floating neon metropolis above the clouds do you explore in Chapter V?',
+        options: ['Firefly City', 'Eclipse City', 'Hollow Shrine', 'Sunken Citadel'],
+        correct: 1,
+      },
+      {
+        q: '2. Which teammate does Lord Chronos hijack through their twin crimson blades?',
+        options: ['Livy', 'Big Ribba', 'Pip', 'Lord Hopper'],
+        correct: 0,
+      },
+      {
+        q: '3. What dark deal did Lord Chronos make 100 years ago?',
+        options: ['Sold the Woodlands’ Sun to the Eclipse God', 'Stole King Ribbert’s crown', 'Closed the toll bridge', 'Banned Simmils'],
+        correct: 0,
+      },
+      {
+        q: '4. Who is the Chapter V Final Boss atop the Shattered Clocktower?',
+        options: ['Pit Boss Vesper', 'Ironjaw', 'Lord Chronos', 'The Null Knight'],
+        correct: 2,
+      },
+    ],
+  },
 };
 
 class ChapterGateController {

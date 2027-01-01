@@ -9,12 +9,23 @@ import { modals } from '../engine/ui_modals.js';
 import { chapterGate } from '../engine/chapter_gate.js';
 
 export class TitleScene {
-  constructor({ onNewGame, onLoadGame, onStartChapter2, onStartChapter3, onStartChapter4, onOpenOwner }) {
+  constructor({
+    onNewGame,
+    onLoadGame,
+    onStartChapter2,
+    onStartChapter3,
+    onStartChapter4,
+    onStartChapter5,
+    onStartChapter6,
+    onOpenOwner,
+  }) {
     this.onNewGame = onNewGame;
     this.onLoadGame = onLoadGame;
     this.onStartChapter2 = onStartChapter2;
     this.onStartChapter3 = onStartChapter3;
     this.onStartChapter4 = onStartChapter4;
+    this.onStartChapter5 = onStartChapter5;
+    this.onStartChapter6 = onStartChapter6;
     this.onOpenOwner = onOpenOwner;
 
     this.overlay = document.getElementById('title-overlay');
@@ -26,6 +37,8 @@ export class TitleScene {
     this.btnCh2Sub = document.getElementById('btn-ch2-sub');
     this.btnCh3Sub = document.getElementById('btn-ch3-sub');
     this.btnCh4Sub = document.getElementById('btn-ch4-sub');
+    this.btnCh5Sub = document.getElementById('btn-ch5-sub');
+    this.btnCh6Sub = document.getElementById('btn-ch6-sub');
     this.btnLoad = document.getElementById('btn-load-game');
     this.btnLoadSub = document.getElementById('btn-load-sub');
     this.versionPicker = document.getElementById('title-version-picker');
@@ -187,6 +200,14 @@ export class TitleScene {
       const ch4Ok = store.isChapterUnlocked(4);
       this.btnCh4Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch4Ok ? 'UNLOCKED' : '🔒 LOCKED';
     }
+    if (this.btnCh5Sub) {
+      const ch5Ok = store.isChapterUnlocked(5);
+      this.btnCh5Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch5Ok ? 'UNLOCKED' : '🔒 LOCKED';
+    }
+    if (this.btnCh6Sub) {
+      const ch6Ok = store.isChapterUnlocked(6);
+      this.btnCh6Sub.textContent = store.owner.unlocked ? '★ OWNER' : ch6Ok ? 'UNLOCKED' : '🔒 LOCKED';
+    }
 
     this.buttons = this.allButtons.filter((b) => !b.classList.contains('hidden'));
     if (this.selectedIndex >= this.buttons.length) this.selectedIndex = 0;
@@ -249,6 +270,32 @@ export class TitleScene {
           this._refreshLoadButton();
           this.exit();
           if (this.onStartChapter4) this.onStartChapter4();
+        });
+      }
+    } else if (action === 'chapter5') {
+      if (store.isChapterUnlocked(5)) {
+        audio.playUiConfirm();
+        this.exit();
+        if (this.onStartChapter5) this.onStartChapter5();
+      } else {
+        audio.playUiCancel();
+        chapterGate.openForChapter(5, () => {
+          this._refreshLoadButton();
+          this.exit();
+          if (this.onStartChapter5) this.onStartChapter5();
+        });
+      }
+    } else if (action === 'chapter6') {
+      if (store.isChapterUnlocked(6)) {
+        audio.playUiConfirm();
+        this.exit();
+        if (this.onStartChapter6) this.onStartChapter6();
+      } else {
+        audio.playUiCancel();
+        chapterGate.openForChapter(6, () => {
+          this._refreshLoadButton();
+          this.exit();
+          if (this.onStartChapter6) this.onStartChapter6();
         });
       }
     } else if (action === 'load-game') {

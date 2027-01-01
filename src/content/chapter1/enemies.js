@@ -831,6 +831,247 @@ export const ENEMIES = {
       },
     ],
   },
+
+  // ==========================================================================
+  // CHAPTER V BOSS I: CORRUPTED LIVY (ECLIPSE-BOUND BETRAYAL DUEL!)
+  // ==========================================================================
+  corrupted_livy: {
+    id: 'corrupted_livy',
+    name: 'CORRUPTED LIVY',
+    subtitle: 'Ch V BOSS I — Hijacked by the Eclipse Core',
+    sprite: 'corrupted_livy',
+    isBoss: true,
+    difficulty: 1.62,
+    maxHp: 260,
+    atk: 9,
+    xpReward: 240,
+    goldReward: 2000,
+    introText: 'LIVY’S eyes burn violet-crimson under Lord Chronos’s mind-control! She draws her twin Eclipse blades directly at Rowan!',
+    idleLines: [
+      'Violet clockwork chains coil around Livy’s wrists—she is fighting the curse from inside!',
+      'Big Ribba steps forward flexing: "Easy, little twin-blades! We ain’t lettin’ that clock-freak puppet you!"',
+      'Marlowe clutches his slashed shoulder: "Call out to her, Rowan! Shatter the Eclipse link!"',
+    ],
+    taunts: [
+      'THE CLOCKTOWER... COMMANDS... MY BLADES...',
+      'GET OUT OF MY WAY, ROWAN!!',
+      'THE ECLIPSE OWNS THE SKY—AND IT OWNS ME!!',
+      '...HELP... NO—SUBMIT TO CHRONOS!!',
+    ],
+    patterns: ['crimson_ring', 'card_fan', 'siren_sweep', 'aimed_lanterns'],
+    killLine: 'Your final strike shatters the violet Eclipse seal across Livy’s blades! She drops to her knees gasping—free at last!',
+    spareLine: 'Your voice breaks right through Lord Chronos’s mind-control! The violet chains shatter into blinding starlight—Livy is FREE!',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'CORRUPTED LIVY — CH V BOSS I (ATK 9 / HP 260). Hijacked by Lord Chronos through her twin Eclipse blades. Break the mind-control via ACT or battle to awaken her Starlight Twin-Blades!',
+      },
+      {
+        label: 'Scream Her Name',
+        run: ({ addMercy }) => {
+          addMercy(40);
+          return 'You shout "LIVY—YOU’RE OUR CREW, NOT HIS WEAPON!" Livy’s glowing crimson eye flickers back to human for a second!';
+        },
+      },
+      {
+        label: 'Big Ribba Bear-Hug Shield',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(35);
+          breakDef();
+          return 'Big Ribba absorbs her blade combo with his giant bullfrog belly and cracks the violet chains wide open! DEF SHATTERED!';
+        },
+      },
+      {
+        label: 'Remind Her of the Fallen',
+        run: ({ addMercy }) => {
+          addMercy(40);
+          return 'You remind her of the promise you all made at the Ashen Threshold! Tears spill down Livy’s cheeks as Chronos’s grip snaps!';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // CHAPTER V FINAL BOSS: LORD CHRONOS — THE CLOCKWORK ARCHITECT!
+  // ==========================================================================
+  lord_chronos: {
+    id: 'lord_chronos',
+    name: 'LORD CHRONOS',
+    subtitle: 'Ch V FINAL BOSS — The Clockwork Architect',
+    sprite: 'lord_chronos',
+    isBoss: true,
+    isFinalBoss: true,
+    difficulty: 1.72,
+    maxHp: 340,
+    atk: 10,
+    xpReward: 340,
+    goldReward: 8500,
+    introText: 'THE SHATTERED CLOCKTOWER TOLLS THIRTEEN! LORD CHRONOS spins a colossal golden clockface—rewinding time itself around your squad!',
+    idleLines: [
+      'Giant golden clock gears grind across the neon astral sky!',
+      'Awakened Livy ignites her Starlight Twin-Blades: "I owe you payback for hijacking my head, clock-face!"',
+      'Big Ribba cracks his massive knuckles: "Time’s up, tin-man!"',
+    ],
+    taunts: [
+      'I SOLD THE SUN SO ECLIPSE CITY COULD SHINE FOREVER!',
+      'REWINDING YOUR PATHETIC VICTORY IN 3... 2... 1!',
+      'YOUR FALLEN FRIEND IS JUST A BROKEN SECOND HAND!',
+      'THE ECLIPSE GOD ABOVE THE CLOUDS WILL DEVOUR YOU ALL!',
+    ],
+    patterns: ['sovereign_storm', 'card_fan', 'crimson_ring', 'crazy_spiral', 'aimed_lanterns'],
+    killLine: 'LORD CHRONOS’S golden clockface explodes into a million burning gears—SHATTERING THE PITCH-BLACK SKY ABOVE THE WOODLANDS!',
+    spareLine: 'Lord Chronos’s pendulum freezes forever. "Look up..." he whispers. "You broke the clock—now face the God who bought the Sun."',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'LORD CHRONOS — CH V FINAL BOSS (ATK 10 / HP 340). The Clockwork Architect who built Eclipse City and sold the Woodlands’ sun 100 years ago!',
+      },
+      {
+        label: 'Jam the Clock Gears',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(35);
+          breakDef();
+          return 'Awakened Livy jams a Starlight blade straight into Chronos’s golden pendulum! His time-shield shatters! DEF BROKEN!';
+        },
+      },
+      {
+        label: 'Big Ribba Bell-Ringer',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Big Ribba leaps forty feet in the air and body-slams the Clocktower bell—sending Chronos spinning off-beat!';
+        },
+      },
+      {
+        label: 'Reject His Stolen Sky',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Your whole crew stands united against his rigged world. The Clocktower’s golden glass cracks overhead!';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // CHAPTER VI OPTIONAL BOSS: THE ECLIPSE SERAPH (SUN-FORGE GUARDIAN!)
+  // ==========================================================================
+  eclipse_seraph: {
+    id: 'eclipse_seraph',
+    name: 'THE ECLIPSE SERAPH',
+    subtitle: 'Ch VI OPTIONAL GUARDIAN — Keeper of the Sun-Forge',
+    sprite: 'eclipse_seraph',
+    isBoss: true,
+    difficulty: 1.78,
+    maxHp: 360,
+    atk: 11,
+    xpReward: 380,
+    goldReward: 15000,
+    introText: 'SIX BLAZING WINGS UNFOLD! THE ECLIPSE SERAPH tests whether your crew is worthy of claiming the legendary Aegis of the Dawn!',
+    idleLines: [
+      'Blinding golden-crimson feathers rain down across the floating starlight forge!',
+      'Your Angelic Spirit Friend hovers glowing beside you: "Don’t hold back—let’s show this angel what we’re made of!"',
+      'Marlowe’s unsealed Sunfire Lantern blazes like a miniature star!',
+    ],
+    taunts: [
+      'PROVE YOUR HEARTS CAN WITHSTAND THE ECLIPSE GOD!',
+      'SIX WINGS OF JUDGEMENT—SHOW ME YOUR RESOLVE!',
+      'ONLY LEGENDS CLAIM THE AEGIS OF THE DAWN!',
+    ],
+    patterns: ['sovereign_storm', 'crimson_ring', 'root_spears', 'aimed_lanterns'],
+    killLine: 'The Eclipse Seraph bows in golden flame: "Worthy... take the Aegis of the Dawn and bring back the Sun!"',
+    spareLine: 'The Eclipse Seraph folds its six blazing wings in respect and unlocks the legendary Sun-Forge vault!',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'THE ECLIPSE SERAPH — CH VI OPTIONAL GUARDIAN (ATK 11 / HP 360). Protects the legendary Aegis of the Dawn (+18 Max HP, +12 DEF).',
+      },
+      {
+        label: 'Angelic Resonance',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(40);
+          breakDef();
+          return 'Your returned Angelic Spirit Friend shines with pure golden light—causing the Seraph to lower its spear in awe! DEF BROKEN!';
+        },
+      },
+      {
+        label: 'Stand Unafraid',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'You face all six burning wings without stepping back a single inch. The Seraph nods solemnly.';
+        },
+      },
+      {
+        label: 'Marlowe Sunfire Salute',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Marlowe flares the First Lantern—recognizing an ancient guardian of the lost sun!';
+        },
+      },
+    ],
+  },
+
+  // ==========================================================================
+  // CHAPTER VI GRAND FINALE FINAL BOSS: THE ECLIPSE GOD (DEVOURER OF THE SUN!)
+  // ==========================================================================
+  eclipse_god: {
+    id: 'eclipse_god',
+    name: 'THE ECLIPSE GOD',
+    subtitle: 'GRAND FINALE BOSS — Devourer of the Sun',
+    sprite: 'eclipse_god',
+    isBoss: true,
+    isFinalBoss: true,
+    difficulty: 1.92,
+    maxHp: 480,
+    atk: 12,
+    xpReward: 999,
+    goldReward: 50000,
+    introText: 'THE HEAVENS SPLIT IN BLINDING GOLD AND CRIMSON! THE ECLIPSE GOD opens its burning sun-swallowing eye—your ENTIRE squad from Chapters 1–6 stands together for the FINAL BATTLE OF WOODLANDS!!',
+    idleLines: [
+      'A colossal black-and-gold solar eclipse roars overhead as constellations shatter!',
+      'Your Angelic Fallen Friend glows beside Rowan: "Every chapter led to this! Let’s bring back the sunrise!!"',
+      'Marlowe, Awakened Livy, Big Ribba, and your reunited crew charge in unstoppable harmony!',
+    ],
+    taunts: [
+      'I SWALLOWED YOUR SUN A CENTURY AGO—AND I WILL SWALLOW YOU NOW!',
+      'MORTALS, TROLLS, FROGS, AND GHOSTS?! NOTHING SURVIVES THE ECLIPSE!',
+      'EVEN HEAVEN CANNOT SAVE THE WOODLANDS FROM ETERNAL NIGHT!',
+      'BOW BEFORE THE END OF LIGHT!!',
+    ],
+    patterns: ['sovereign_storm', 'crimson_ring', 'card_fan', 'root_spears', 'crazy_spiral', 'aimed_lanterns'],
+    killLine: 'EVERY CREW MEMBER STRIKES AS ONE!! THE ECLIPSE GOD SHATTERS INTO A BILLION GOLDEN SUNBEAMS—RESTORING DAYLIGHT TO THE ENTIRE WOODLANDS FOREVER!!',
+    spareLine: 'Blinded by the united love and courage of your whole crew, the Eclipse God cracks open—releasing the trapped Golden Sun back into the Woodlands sky!!',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'THE ECLIPSE GOD — FINAL BOSS OF WOODLANDS (ATK 12 / HP 480). The cosmic entity that swallowed the sun and plunged the Woodlands into pitch-black night. Unleash your full 6-chapter squad!',
+      },
+      {
+        label: '★ ULTIMATE SQUAD UNISON',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(35);
+          breakDef();
+          return 'Rowan, Marlowe, Awakened Livy, Big Ribba, Grumblegut, AND Pip strike simultaneously in a blinding golden shockwave! ECLIPSE SHELL SHATTERED!';
+        },
+      },
+      {
+        label: 'Ignite the First Lantern',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Marlowe unleashes the full Almighty Sunfire Blessing—tearing a massive hole of pure daylight through the Eclipse sky!';
+        },
+      },
+      {
+        label: 'Promise to the Woodlands',
+        run: ({ addMercy }) => {
+          addMercy(35);
+          return 'Voices from Firefly City, the Royal Frog Kingdom, and Eclipse City echo up through the clouds! Your SOUL blazes with unstoppable golden fire!';
+        },
+      },
+    ],
+  },
 };
 
 

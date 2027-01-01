@@ -400,6 +400,63 @@ export class OwnerAccountController {
       },
     ]);
 
+    // 2C. CHAPTER V — ECLIPSE CITY (NEON CASINO & SHATTERED CLOCKTOWER!)
+    addSection('CHAPTER V — ECLIPSE CITY (CASINO & LIVY TWIST)', [
+      {
+        label: '🎰 START CHAPTER V: ECLIPSE CITY (FULL SQUAD)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.startChapter5) this.cb.startChapter5();
+        },
+      },
+      {
+        label: '🎬 PLAY: CORRUPTED LIVY BETRAYAL CINEMATIC',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch5_livy_twist');
+        },
+      },
+      { label: '🎰 WARP: Golden Roulette Casino (Slots + Heist)', onClick: () => { store.game.chapter = 5; store.markPreviousChapterBossesCleared(5); this.closePanel(); this.cb.warpToRoom('ch5_casino_floor', 460, 440); } },
+      { label: '💎 WARP: Memory Archive Gallery (Sun Truth)', onClick: () => { store.game.chapter = 5; store.markPreviousChapterBossesCleared(5); this.closePanel(); this.cb.warpToRoom('ch5_memory_vault', 460, 440); } },
+      { label: '⚔ WARP: Clockwork Black Market', onClick: () => { store.game.chapter = 5; store.markPreviousChapterBossesCleared(5); this.closePanel(); this.cb.warpToRoom('ch5_black_market', 380, 380); } },
+      { label: '⏰ WARP: Clocktower Summit (Livy Twist + Chronos)', extraClass: 'boss-btn', onClick: () => { store.game.chapter = 5; store.markPreviousChapterBossesCleared(5); store.game.flags.ch5KeyCasino = true; store.game.flags.ch5KeyMemory = true; this.closePanel(); this.cb.warpToRoom('ch5_clocktower_summit', 460, 490); } },
+    ]);
+
+    // 2D. CHAPTER VI — THE SHATTERED HEAVENS & GRAND FINALE!
+    addSection('CHAPTER VI — SHATTERED HEAVENS (GRAND FINALE!)', [
+      {
+        label: '☀️ START CHAPTER VI (HEAVEN SHATTERS + ANGEL RETURN!)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.startChapter6) this.cb.startChapter6();
+        },
+      },
+      {
+        label: '👼 PLAY: ANGELIC RETURN CINEMATIC',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch6_heavens_shatter');
+        },
+      },
+      {
+        label: '🌅 PLAY: GRAND FINALE SUNRISE ENDING CINEMATIC',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          this.closePanel();
+          if (this.cb.playCinematic) this.cb.playCinematic('ch6_grand_finale');
+        },
+      },
+      { label: '✨ WARP: Shattered Heavens Hub', onClick: () => { store.game.chapter = 6; store.markPreviousChapterBossesCleared(6); this.closePanel(); this.cb.warpToRoom('ch6_shattered_heavens', 1050, 920); } },
+      { label: '☀️ WARP: Island of First Lantern (Unseal Marlowe)', onClick: () => { store.game.chapter = 6; store.markPreviousChapterBossesCleared(6); this.closePanel(); this.cb.warpToRoom('ch6_first_lantern_shrine', 620, 350); } },
+      { label: '🔥 WARP: Final Campfire Reunion (All Friends!)', onClick: () => { store.game.chapter = 6; store.markPreviousChapterBossesCleared(6); this.closePanel(); this.cb.warpToRoom('ch6_reunion_sanctuary', 320, 350); } },
+      { label: '🛡 WARP: Sun-Forge Armory (Eclipse Seraph Boss)', onClick: () => { store.game.chapter = 6; store.markPreviousChapterBossesCleared(6); this.closePanel(); this.cb.warpToRoom('ch6_sun_forge', 310, 350); } },
+      { label: '👑 WARP: Eclipse God-Throne (FINAL BOSS!)', extraClass: 'boss-btn', onClick: () => { store.game.chapter = 6; store.markPreviousChapterBossesCleared(6); this.closePanel(); this.cb.warpToRoom('ch6_eclipse_throne', 460, 520); } },
+    ]);
+
     // 3. WARP TO CHAPTER I ZONES
     addSection('WARP TO CHAPTER I ZONES', [
       { label: '1. Pitch-Black Thicket', onClick: () => { this.closePanel(); this.cb.warpToRoom('thicket_awakening', 440, 420); } },
@@ -430,6 +487,10 @@ export class OwnerAccountController {
       { label: 'Ch II FINAL: The Gilded Mayor', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('gilded_mayor'); } },
       { label: 'Ch II Police Boss: Chief Brass', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('firefly_chief'); } },
       { label: 'Ch III FINAL: The Root Queen', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('root_queen'); } },
+      { label: 'Ch V Boss I: Corrupted Livy', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('corrupted_livy'); } },
+      { label: 'Ch V FINAL: Lord Chronos', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('lord_chronos'); } },
+      { label: 'Ch VI Optional: Eclipse Seraph', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('eclipse_seraph'); } },
+      { label: 'Ch VI FINAL BOSS: THE ECLIPSE GOD', extraClass: 'boss-btn', onClick: () => { this.closePanel(); this.cb.launchBoss('eclipse_god'); } },
     ]);
   }
 }

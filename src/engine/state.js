@@ -120,6 +120,27 @@ export function createFreshGameState() {
       ch4NullKnightDefeated: false,
       chapter4Complete: false,
       lootedFrogGardens: false,
+      // Chapter V — Eclipse City: Neon Astral Casino & Shattered Clocktower
+      ch5IntroSeen: false,
+      ch5KeyMemory: false,
+      ch5KeyCasino: false,
+      ch5CasinoHeistDone: false,
+      ch5ClockHeartStarted: false,
+      ch5ClockHeartFound: false,
+      ch5ClockHeartReturned: false,
+      ch5RibbaUpgraded: false,
+      ch5LivyTwistSeen: false,
+      ch5LivyFreed: false,
+      ch5ChronosDefeated: false,
+      chapter5Complete: false,
+      // Chapter VI — The Shattered Heavens & Eclipse God-Throne
+      ch6IntroSeen: false,
+      ch6AngelRejoined: false,
+      ch6MarloweUnsealed: false,
+      ch6ReunionVisited: false,
+      ch6SeraphDefeated: false,
+      ch6EclipseGodDefeated: false,
+      chapter6Complete: false,
     },
     journal: [
       'Woke up face-down in a pitch-black forest. No sky. No stars. Only glowing moss and a smear of blood on my sleeve.',
@@ -345,20 +366,44 @@ class StateStore {
       f.rootQueenDefeated = true;
       f.chapter3Complete = true;
     }
+    if (chapterNum >= 5) {
+      f.ch4TragedySeen = true;
+      f.ch4CastleGateUnlocked = true;
+      f.ch4PalaceSearched = true;
+      f.ch4RoyalBlessing = true;
+      f.ch4FrogGangCleared = true;
+      f.bigRibbaJoined = true;
+      f.ch4NullKnightDefeated = true;
+      f.chapter4Complete = true;
+    }
+    if (chapterNum >= 6) {
+      f.ch5IntroSeen = true;
+      f.ch5KeyMemory = true;
+      f.ch5KeyCasino = true;
+      f.ch5LivyTwistSeen = true;
+      f.ch5LivyFreed = true;
+      f.ch5ChronosDefeated = true;
+      f.chapter5Complete = true;
+    }
   }
 
   addFriend(friend) {
     if (!Array.isArray(this.game.partyFriends)) this.game.partyFriends = [];
     if (this.game.partyFriends.some((f) => f.id === friend.id)) return false;
     // Strict rule: ONLY 1 Firefly-folk friend (Pip!) allowed in Chapter 2.
-    // Chapter 3 unlocks LIVY (ff_livy) and GRUMBLEGUT (ff_troll); Chapter 4 unlocks BIG RIBBA (ff_big_ribba)!
+    // Chapters 3-6 unlock LIVY, GRUMBLEGUT, BIG RIBBA, and your ANGELIC SPIRIT FRIEND in exclusive slots!
     const isStorySpecial =
       friend.id === 'ff_livy' ||
       friend.id === 'ff_troll' ||
-      friend.id === 'ff_big_ribba';
+      friend.id === 'ff_big_ribba' ||
+      friend.id === 'ff_angel_ally';
     if (!isStorySpecial) {
       const regularCount = this.game.partyFriends.filter(
-        (f) => f.id !== 'ff_livy' && f.id !== 'ff_troll' && f.id !== 'ff_big_ribba'
+        (f) =>
+          f.id !== 'ff_livy' &&
+          f.id !== 'ff_troll' &&
+          f.id !== 'ff_big_ribba' &&
+          f.id !== 'ff_angel_ally'
       ).length;
       if (regularCount >= 1) return false;
     }

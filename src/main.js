@@ -7,20 +7,24 @@ import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v11';
-import { BattleEngine } from './engine/battle.js?v=20270101v11';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v11';
-import { BootScene } from './scenes/boot.js?v=20270101v11';
-import { TitleScene } from './scenes/title.js?v=20270101v11';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v11';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v11';
-import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v11';
-import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v11';
-import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v11';
-import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v11';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v11';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v11';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v11';
+import { WorldEngine } from './engine/world.js?v=20270101v12';
+import { BattleEngine } from './engine/battle.js?v=20270101v12';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v12';
+import { BootScene } from './scenes/boot.js?v=20270101v12';
+import { TitleScene } from './scenes/title.js?v=20270101v12';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v12';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v12';
+import { Chapter3MarloweDeathScene } from './scenes/ch3_marlowe_death.js?v=20270101v12';
+import { Chapter3MarloweFlashbackScene } from './scenes/ch3_marlowe_flashback.js?v=20270101v12';
+import { Chapter4TragedyScene } from './scenes/ch4_tragedy.js?v=20270101v12';
+import { Chapter4AscensionScene } from './scenes/ch4_ascension.js?v=20270101v12';
+import { Ch5LivyTwistScene } from './scenes/ch5_livy_twist.js?v=20270101v12';
+import { Ch6HeavensShatterScene } from './scenes/ch6_heavens_shatter.js?v=20270101v12';
+import { Ch6GrandFinaleScene } from './scenes/ch6_grand_finale.js?v=20270101v12';
+import { ensureAngelicAllyJoined } from './content/chapter1/chapter6_heavens.js?v=20270101v12';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v12';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v12';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v12';
 
 class WoodlandsGame {
   constructor() {
@@ -73,6 +77,8 @@ class WoodlandsGame {
       onStartChapter2: () => this.startChapter2(),
       onStartChapter3: () => this.startChapter3(),
       onStartChapter4: () => this.startChapter4(),
+      onStartChapter5: () => this.startChapter5(),
+      onStartChapter6: () => this.startChapter6(),
       onOpenOwner: () => {
         if (store.owner.unlocked) this.owner.openPanel();
         else this.owner.openPasscodeModal();
@@ -88,6 +94,8 @@ class WoodlandsGame {
       startChapter2: () => this.startChapter2(),
       startChapter3: () => this.startChapter3(),
       startChapter4: () => this.startChapter4(),
+      startChapter5: () => this.startChapter5(),
+      startChapter6: () => this.startChapter6(),
       playCinematic: (cinematicId) => this.ownerPlayCinematic(cinematicId),
       onOwnerUnlocked: () => {
         if (this.title) this.title._refreshLoadButton();
@@ -287,6 +295,21 @@ class WoodlandsGame {
     } else if (enemyId === 'null_knight') {
       f.ch4NullKnightDefeated = true;
       f.chapter4Complete = true;
+      store.game.chapter = Math.max(store.game.chapter, 5);
+      store.unlockChapter(5);
+    } else if (enemyId === 'corrupted_livy') {
+      f.ch5LivyTwistSeen = true;
+      f.ch5LivyFreed = true;
+    } else if (enemyId === 'lord_chronos') {
+      f.ch5ChronosDefeated = true;
+      f.chapter5Complete = true;
+      store.game.chapter = Math.max(store.game.chapter, 6);
+      store.unlockChapter(6);
+    } else if (enemyId === 'eclipse_seraph') {
+      f.ch6SeraphDefeated = true;
+    } else if (enemyId === 'eclipse_god') {
+      f.ch6EclipseGodDefeated = true;
+      f.chapter6Complete = true;
     }
   }
 
@@ -410,6 +433,12 @@ class WoodlandsGame {
         this.activeCinematic = new Chapter4AscensionScene('pip', onDone);
       } else if (cinematicId === 'ch4_ascension_troll') {
         this.activeCinematic = new Chapter4AscensionScene('troll', onDone);
+      } else if (cinematicId === 'ch5_livy_twist') {
+        this.activeCinematic = new Ch5LivyTwistScene(onDone);
+      } else if (cinematicId === 'ch6_heavens_shatter') {
+        this.activeCinematic = new Ch6HeavensShatterScene(onDone);
+      } else if (cinematicId === 'ch6_grand_finale') {
+        this.activeCinematic = new Ch6GrandFinaleScene(onDone);
       } else {
         onDone();
         return;
@@ -549,14 +578,98 @@ class WoodlandsGame {
     });
   }
 
+  startChapter5() {
+    this._fadeTransition(() => {
+      this.title.exit();
+      this.world.hideWorldUI();
+      this.endOverlay.classList.add('hidden');
+      input.setGameplayContext(false);
+
+      store.game.chapter = 5;
+      store.markPreviousChapterBossesCleared(5);
+      store.game.companion.joined = true;
+      if (!store.game.flags.ch4SavedAlly) {
+        store.game.flags.ch4SavedAlly = 'troll';
+        store.game.flags.ch4FallenAlly = 'pip';
+      }
+      if (!store.hasFriend('ff_livy')) {
+        store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 15, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
+      }
+      if (store.game.flags.ch4SavedAlly === 'troll' && !store.hasFriend('ff_troll')) {
+        store.addFriend({ id: 'ff_troll', name: 'Grumblegut', sprite: 'bridge_troll', portrait: 'bridge_troll', voice: 'troll', atk: 20, moveName: 'Titan Timber Smash', color: '#63e6a8' });
+      } else if (store.game.flags.ch4SavedAlly === 'pip' && !store.hasFriend('ff_pip')) {
+        store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 10, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
+      }
+      if (!store.hasFriend('ff_big_ribba')) {
+        store.addFriend({ id: 'ff_big_ribba', name: 'Big Ribba', sprite: 'big_ribba', portrait: 'big_ribba', voice: 'troll', atk: 26, moveName: 'Colossal Bullfrog Body-Slam', color: '#63e6a8' });
+      }
+      if ((store.game.player.gold || 0) < 2500) {
+        store.game.player.gold = 2500;
+      }
+
+      this.mode = 'world';
+      this.world.enterWorld('ch5_eclipse_city', 1000, 1340, true);
+      setTimeout(() => {
+        dialogue.say([
+          {
+            speaker: 'MARLOWE',
+            portrait: 'marlowe',
+            mood: 'shocked',
+            voice: 'marlowe',
+            text: 'Welcome ABOVE the pitch-black clouds... {magenta}CHAPTER V: ECLIPSE CITY{/}!! A floating neon casino city built by {gold}Lord Chronos{/}?! Explore the Casino, Memory Archive & side missions before climbing the Clocktower!',
+          },
+        ]);
+      }, 260);
+    });
+  }
+
+  async startChapter6() {
+    this.title.exit();
+    this.world.hideWorldUI();
+    this.endOverlay.classList.add('hidden');
+    input.setGameplayContext(false);
+
+    store.game.chapter = 6;
+    store.markPreviousChapterBossesCleared(6);
+    store.game.companion.joined = true;
+    if (!store.game.flags.ch4SavedAlly) {
+      store.game.flags.ch4SavedAlly = 'troll';
+      store.game.flags.ch4FallenAlly = 'pip';
+    }
+    if (!store.hasFriend('ff_livy')) {
+      store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 28, moveName: 'Awakened Starlight Twin-Slash', color: '#ffcf56' });
+    }
+    if (store.game.flags.ch4SavedAlly === 'troll' && !store.hasFriend('ff_troll')) {
+      store.addFriend({ id: 'ff_troll', name: 'Grumblegut', sprite: 'bridge_troll', portrait: 'bridge_troll', voice: 'troll', atk: 20, moveName: 'Titan Timber Smash', color: '#63e6a8' });
+    } else if (store.game.flags.ch4SavedAlly === 'pip' && !store.hasFriend('ff_pip')) {
+      store.addFriend({ id: 'ff_pip', name: 'Pip', sprite: 'firefly_folk', portrait: 'firefly_folk', voice: 'firefly', atk: 10, moveName: 'Firefly Spark Burst', color: '#ffcf56' });
+    }
+    if (!store.hasFriend('ff_big_ribba')) {
+      store.addFriend({ id: 'ff_big_ribba', name: 'Big Ribba', sprite: 'big_ribba', portrait: 'big_ribba', voice: 'troll', atk: 34, moveName: 'SUPER TITAN RIBBA METEOR-SLAM', color: '#63e6a8' });
+    }
+    ensureAngelicAllyJoined(store);
+
+    await this.playCinematic('ch6_heavens_shatter');
+    this._fadeTransition(() => {
+      this.mode = 'world';
+      this.world.enterWorld('ch6_shattered_heavens', 1050, 1345, true);
+    });
+  }
+
   showChapterEnd({ chapter = 1, title, body }) {
     input.setGameplayContext(false);
     if (chapter === 1) store.unlockChapter(2);
     if (chapter === 2) store.unlockChapter(3);
     if (chapter === 3) store.unlockChapter(4);
+    if (chapter === 4) store.unlockChapter(5);
+    if (chapter === 5) store.unlockChapter(6);
 
     const kickerLabel =
-      chapter === 4
+      chapter === 6
+        ? 'WOODLANDS — GRAND FINALE COMPLETE!'
+        : chapter === 5
+        ? 'CHAPTER V COMPLETE'
+        : chapter === 4
         ? 'CHAPTER IV COMPLETE'
         : chapter === 3
         ? 'CHAPTER III COMPLETE'
@@ -600,6 +713,26 @@ class WoodlandsGame {
         this.startChapter4();
       });
       actions.append(ch4Btn);
+    } else if (chapter === 4) {
+      const ch5Btn = document.createElement('button');
+      ch5Btn.className = 'rpg-pill-btn primary';
+      ch5Btn.textContent = '🎰 BEGIN CHAPTER V: ECLIPSE CITY';
+      ch5Btn.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        this.startChapter5();
+      });
+      actions.append(ch5Btn);
+    } else if (chapter === 5) {
+      const ch6Btn = document.createElement('button');
+      ch6Btn.className = 'rpg-pill-btn primary';
+      ch6Btn.textContent = '☀️ BEGIN CHAPTER VI: THE SHATTERED HEAVENS';
+      ch6Btn.addEventListener('click', () => {
+        audio.playUiConfirm();
+        this.endOverlay.classList.add('hidden');
+        this.startChapter6();
+      });
+      actions.append(ch6Btn);
     }
 
     const keepBtn = document.createElement('button');

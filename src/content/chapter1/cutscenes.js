@@ -22,6 +22,8 @@ export const CUTSCENES = {
 
     await cs.say([
       {
+        unskippable: true,
+        autoAdvanceMs: 8500,
         text: 'Cold moss presses against your cheek. Your skull feels like someone took a crowbar to it.',
       },
       {
@@ -29,9 +31,13 @@ export const CUTSCENES = {
         portrait: 'rowan',
         mood: 'bloody',
         voice: 'rowan',
+        unskippable: true,
+        autoAdvanceMs: 7500,
         text: 'Ugh... {pause:300}what the hell...',
       },
       {
+        unskippable: true,
+        autoAdvanceMs: 9000,
         text: 'You push yourself off the dirt. There is no sky above the trees—just a suffocating ceiling of {cyan}pitch-black void{/}. And a fresh streak of {red}crimson blood{/} smeared across your cuff.',
       },
     ]);
@@ -47,6 +53,8 @@ export const CUTSCENES = {
         portrait: 'marlowe',
         mood: 'smirk',
         voice: 'marlowe',
+        unskippable: true,
+        autoAdvanceMs: 7500,
         text: 'Well. Look who finally decided not to be a corpse.',
       },
       {
@@ -54,6 +62,8 @@ export const CUTSCENES = {
         portrait: 'marlowe',
         mood: 'neutral',
         voice: 'marlowe',
+        unskippable: true,
+        autoAdvanceMs: 8500,
         text: 'Seriously, I poked you with a stick ten minutes ago and you didn’t even twitch. Thought the roots had already drained you.',
       },
       {
@@ -61,6 +71,7 @@ export const CUTSCENES = {
         portrait: 'rowan',
         mood: 'shocked',
         voice: 'rowan',
+        unskippable: true,
         text: 'Who are you? Wait—where the {red}{shake}fuck{/} is the sky?! What is this place?!',
         choices: [
           {
@@ -75,6 +86,8 @@ export const CUTSCENES = {
                 portrait: 'marlowe',
                 mood: 'smirk',
                 voice: 'marlowe',
+                unskippable: true,
+                autoAdvanceMs: 9000,
                 text: 'Relax, sweetheart. Mostly yours—nasty scrape on your ribs. The rest? Probably belonged to whoever dropped that shattered lantern over there.',
               },
             ],
@@ -91,6 +104,8 @@ export const CUTSCENES = {
                 portrait: 'marlowe',
                 mood: 'angry',
                 voice: 'marlowe',
+                unskippable: true,
+                autoAdvanceMs: 8500,
                 text: 'Oh yeah, sure, I love hauling unconscious strangers through pitch-black killer woods for cardio. Use your brain.',
               },
             ],
@@ -102,6 +117,8 @@ export const CUTSCENES = {
         portrait: 'marlowe',
         mood: 'neutral',
         voice: 'marlowe',
+        unskippable: true,
+        autoAdvanceMs: 9000,
         text: 'Name’s {gold}Marlowe{/}. Welcome to the {cyan}Woodlands{/}—where the sun died, the mushrooms glow, and half the roots have eyes.',
       },
       {
@@ -109,6 +126,8 @@ export const CUTSCENES = {
         portrait: 'marlowe',
         mood: 'smirk',
         voice: 'marlowe',
+        unskippable: true,
+        autoAdvanceMs: 9500,
         text: 'If you want out, we have to push north to the {magenta}Hollow Shrine{/}. First obstacle’s the {gold}Hollow Warden{/} up past the Neon Canopy—big antlered bastard who throws glowing cards like razor blades.',
       },
       {
@@ -116,6 +135,8 @@ export const CUTSCENES = {
         portrait: 'marlowe',
         mood: 'neutral',
         voice: 'marlowe',
+        unskippable: true,
+        autoAdvanceMs: 9000,
         text: 'Stick close to my lantern, don’t wander off the glow, and maybe—{wave}maybe{/}—we both keep our insides on the inside.',
       },
     ]);
@@ -130,6 +151,8 @@ export const CUTSCENES = {
 
     await cs.say([
       {
+        unskippable: true,
+        autoAdvanceMs: 8000,
         text: '{gold}MARLOWE joined your party!{/} Their brass lantern pushes back the pitch-black fog. (Marlowe also tossed a {cyan}Flask of Black Tea{/} into your pack.)',
       },
     ]);

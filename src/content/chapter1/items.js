@@ -193,6 +193,43 @@ export const ITEMS = {
     atkBonus: 22,
     desc: 'A jeweled royal frog greatsword priced at 99,999 G (+22 ATK).',
   },
+  // --- CHAPTER V & VI ASTRAL CASINO & SHATTERED HEAVENS ENDGAME GEAR ---
+  starlight_elixir: {
+    id: 'starlight_elixir',
+    name: 'Starlight Void-Elixir',
+    heal: 85,
+    price: 4500,
+    category: 'POTION',
+    desc: 'Liquid starlight distilled in Eclipse City’s black market. Restores 85 HP instantly.',
+    battleFlavor: 'Liquid constellations surge through your veins! (+85 HP)',
+  },
+  angels_feather: {
+    id: 'angels_feather',
+    name: 'Golden Angel Feather',
+    heal: 150,
+    price: 0,
+    category: 'POTION',
+    desc: 'A radiant feather gifted by your fallen companion who descended from Heaven. Full recovery (+150 HP).',
+    battleFlavor: 'A warm golden wing wraps around your heart—every wound vanishes! (+150 HP)',
+  },
+  astral_blade: {
+    id: 'astral_blade',
+    name: 'Astral Plasma Blade',
+    price: 18000,
+    category: 'SWORD',
+    equipSlot: 'weapon',
+    atkBonus: 30,
+    desc: 'Smuggled out of Eclipse City’s Clockwork Black Market. Cuts through time itself (+30 ATK).',
+  },
+  sunbreaker_blade: {
+    id: 'sunbreaker_blade',
+    name: 'Sunbreaker God-Blade',
+    price: 0,
+    category: 'SWORD',
+    equipSlot: 'weapon',
+    atkBonus: 38,
+    desc: 'Forged at the Island of the First Lantern in Chapter VI (+38 ATK). Built to shatter the Eclipse God.',
+  },
 };
 
 export const SHOP_STOCK = [

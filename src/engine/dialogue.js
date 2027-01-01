@@ -5,7 +5,7 @@
 import { audio } from './audio.js';
 import { input } from './input.js';
 import { store, TEXT_SPEED_CPS } from './state.js';
-import { renderDetailedPortrait } from './characters.js?v=20270101v11';
+import { renderDetailedPortrait } from './characters.js?v=20270101v12';
 import { filterText } from './content_filter.js';
 
 // Parses markup like: "What the {red}{shake}fuck{/} is that {cyan}lantern{/}?"
@@ -141,9 +141,9 @@ class DialogueManager {
     this.textEl.innerHTML = '';
 
     if (this.currentLine.unskippable) {
-      this.advanceEl.classList.add('unskippable-badge');
-      this.advanceEl.style.display = 'block';
-      this.advanceEl.textContent = '👑 ROYAL DECREE — UNSKIPPABLE';
+      this.advanceEl.classList.remove('unskippable-badge');
+      this.advanceEl.style.display = 'none';
+      this.advanceEl.textContent = '';
     } else {
       this.advanceEl.classList.remove('unskippable-badge');
       this.advanceEl.style.display = 'none';
@@ -183,11 +183,11 @@ class DialogueManager {
       });
       this.choicesEl.classList.remove('hidden');
     } else if (this.currentLine?.unskippable) {
+      // Silent automatic advance — NO countdown badge, NO visible timer blocking any text!
       this.autoAdvanceRemainingMs = this.currentLine.autoAdvanceMs || 10000;
-      const secs = Math.max(1, Math.ceil(this.autoAdvanceRemainingMs / 1000));
-      this.advanceEl.classList.add('unskippable-badge');
-      this.advanceEl.style.display = 'block';
-      this.advanceEl.textContent = `👑 AUTO-NEXT IN ${secs}s`;
+      this.advanceEl.classList.remove('unskippable-badge');
+      this.advanceEl.style.display = 'none';
+      this.advanceEl.textContent = '';
     } else {
       this.advanceEl.classList.remove('unskippable-badge');
       this.advanceEl.style.fontSize = '';
@@ -212,8 +212,13 @@ class DialogueManager {
 
   handleAdvanceInput() {
     if (!this.active || !this.currentLine) return;
-    // Unskippable dialogue (such as King Ribbert IV's throne speech) ignores manual skipping!
-    if (this.currentLine.unskippable) return;
+    // Unskippable dialogue ignores manual skipping (except picking choices once typing finishes)
+    if (this.currentLine.unskippable) {
+      if (this.finishedTyping && this.currentLine.choices?.length) {
+        this._pickChoice(this.selectedChoice);
+      }
+      return;
+    }
     if (!this.finishedTyping) {
       this._revealAll();
       return;
@@ -232,11 +237,7 @@ class DialogueManager {
     this.talkingPulse = Math.max(0, this.talkingPulse - dt * 8);
 
     // Keyboard & Touch A/B handling
-    if (this.currentLine.unskippable) {
-      // Drain confirm/cancel inputs so mashing keys or tapping A/B does NOT skip or queue inputs!
-      input.consumeConfirm();
-      input.consumeCancel();
-    } else if (this.finishedTyping && this.currentLine.choices?.length) {
+    if (this.finishedTyping && this.currentLine.choices?.length) {
       const len = this.currentLine.choices.length;
       if (input.consumeLeft() || input.consumeUp()) {
         this.selectedChoice = (this.selectedChoice + len - 1) % len;
@@ -249,6 +250,10 @@ class DialogueManager {
       } else if (input.consumeConfirm()) {
         this._pickChoice(this.selectedChoice);
       }
+    } else if (this.currentLine.unskippable) {
+      // Silently drain confirm/cancel inputs so mashing keys or tapping A/B does NOT skip!
+      input.consumeConfirm();
+      input.consumeCancel();
     } else {
       if (input.consumeConfirm()) {
         this.handleAdvanceInput();
@@ -262,7 +267,7 @@ class DialogueManager {
       if (this.pauseTimer > 0) {
         this.pauseTimer -= dt * 1000;
       } else {
-        // Keep unskippable royal speech at a steady readable pace even if text speed is "instant"
+        // Keep unskippable speech at a steady readable pace even if text speed is "instant"
         const cps = this.currentLine.unskippable
           ? 42
           : (TEXT_SPEED_CPS[store.settings.textSpeed] || 48);
@@ -300,16 +305,13 @@ class DialogueManager {
         }
       }
     } else if (this.currentLine.unskippable && this.autoAdvanceRemainingMs > 0) {
-      // Auto-advance countdown (e.g., 10 seconds per line for King Ribbert IV!)
+      // Silent automatic advance — counts down invisibly and moves smoothly to the next line!
       this.autoAdvanceRemainingMs -= dt * 1000;
       if (this.autoAdvanceRemainingMs <= 0) {
         this.autoAdvanceRemainingMs = 0;
         audio.playUiMove();
         this._nextLine();
         return;
-      } else {
-        const secs = Math.max(1, Math.ceil(this.autoAdvanceRemainingMs / 1000));
-        this.advanceEl.textContent = `👑 AUTO-NEXT IN ${secs}s`;
       }
     }
 

@@ -15,7 +15,7 @@
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json?v=20270101v11" />
+  <link rel="manifest" href="./manifest.json?v=20270101v12" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270101v11" />
+  <link rel="stylesheet" href="./styles.css?v=20270101v12" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
@@ -61,7 +61,7 @@
             draggable="false"
           />
           <h1 class="title-wordmark" id="title-wordmark">WOODLANDS</h1>
-          <p class="title-chapter-tag" id="title-chapter-tag">CHAPTERS I · II · III · IV</p>
+          <p class="title-chapter-tag" id="title-chapter-tag">CHAPTERS I – VI (COMPLETE SAGA)</p>
           <div class="version-picker" id="title-version-picker" role="group" aria-label="Game Version">
             <button class="version-btn active" data-mode="adult" id="btn-mode-adult">🔞 ADULT VERSION</button>
             <button class="version-btn" data-mode="kids" id="btn-mode-kids">🌟 KIDS VERSION (CLEAN)</button>
@@ -93,6 +93,16 @@
             <span class="cursor-heart" aria-hidden="true">👑</span>
             <span class="btn-text">CHAPTER IV — FROG KINGDOM</span>
             <span class="btn-sub" id="btn-ch4-sub">🔒 LOCKED</span>
+          </button>
+          <button class="rpg-menu-btn" data-action="chapter5" id="btn-chapter5">
+            <span class="cursor-heart" aria-hidden="true">🎰</span>
+            <span class="btn-text">CHAPTER V — ECLIPSE CITY</span>
+            <span class="btn-sub" id="btn-ch5-sub">🔒 LOCKED</span>
+          </button>
+          <button class="rpg-menu-btn" data-action="chapter6" id="btn-chapter6">
+            <span class="cursor-heart" aria-hidden="true">☀️</span>
+            <span class="btn-text">CHAPTER VI — SHATTERED HEAVENS</span>
+            <span class="btn-sub" id="btn-ch6-sub">🔒 LOCKED</span>
           </button>
           <button class="rpg-menu-btn" data-action="load-game" id="btn-load-game">
             <span class="cursor-heart" aria-hidden="true">◆</span>
@@ -464,6 +474,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js?v=20270101v11"></script>
+  <script type="module" src="./src/main.js?v=20270101v12"></script>
 </body>
 </html>

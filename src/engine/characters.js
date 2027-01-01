@@ -900,6 +900,134 @@ const BIG_RIBBA_SPRITE = [
   '...kkkkkk......kkkkkk...',
 ];
 
+// CH5 ECLIPSE CASINO DEALER / CLOCKWORK CITIZEN (Neon tuxedo, golden visor & glowing bowtie!)
+const CASINO_DEALER_SPRITE = [
+  '.....kkvvvvvvkk.....',
+  '....kvvGGGGGGvvk....',
+  '....kvCCCCCCCCvk....',
+  '....kddddddddddk....',
+  '....kddCCddCCddk....',
+  '.....kddddddddk.....',
+  '....kkwwRRRRwwkk....',
+  '...kddwGGGGGGwddk...',
+  '..kdddkddddddkdddk..',
+  '..kdddkddGGddkdddk..',
+  '...kk.kddddddk.kk...',
+  '.....kddk..kddk.....',
+  '.....kkk....kkk.....',
+];
+
+// CH5 BOSS I: CORRUPTED LIVY (Hijacked by Lord Chronos — Blazing violet-crimson eyes & twin eclipse blades!)
+const CORRUPTED_LIVY_SPRITE = [
+  '....kM...kkkk...Mk....',
+  '...kMMk.kRRRRk.kMMk...',
+  '....kkRRRRRRRRRRkk....',
+  '....kRRkddddddkRRk....',
+  '....kRRdMMddMMdRRk....',
+  '....kRRddddddddRRk....',
+  '..kR.kkvvvvvvvvkk.Rk..',
+  '.kRRk.kvvvGGvvvk.kRRk.',
+  'kRRwk.kvvRRRRvvk.kwRRk',
+  'kRwk..kvvvvvvvvk..kwRk',
+  '.kk...kvvvMMvvvk...kk.',
+  '......kddk..kddk......',
+  '.....kRRk....kRRk.....',
+  '.....kkk......kkk.....',
+];
+
+// CH5 FINAL BOSS: LORD CHRONOS — THE CLOCKWORK ARCHITECT (Giant floating golden clock-face head & crimson coat!)
+const LORD_CHRONOS_SPRITE = [
+  '.....kkGGGGGGGGkk.....',
+  '...kkGGwwwwwwwwGGkk...',
+  '..kGGwwwkwwwwkwwwGGk..',
+  '..kGGwwwkwwwwkwwwGGk..',
+  '..kGGwwwwkkkkwwwwGGk..',
+  '..kGGwwwwwwwkkwwwGGk..',
+  '...kkGGwwwwwwwwGGkk...',
+  '.....kkGGGGGGGGkk.....',
+  '..kkkRRvvvvvvvvRRkkk..',
+  '.kRRRvvGGwwwwGGvvRRRk.',
+  'kRRRvvvGvvGGvvGvvvRRRk',
+  'kRRkkvvGGGGGGGGvvkkRRk',
+  '.kk..kvvvvvvvvvvk..kk.',
+  '.....kvvvk..kvvvk.....',
+  '....kGGkk....kkGGk....',
+  '....kkkk......kkkk....',
+];
+
+// CH6 OPTIONAL BOSS: THE ECLIPSE SERAPH (Radiant 6-winged golden-crimson celestial guardian!)
+const ECLIPSE_SERAPH_SPRITE = [
+  '......kkGGGGGGkk......',
+  '....kkGGwwwwwwGGkk....',
+  '..kGGk..kGGGGk..kGGk..',
+  '.kGwwk.kGGwwGGk.kwwGk.',
+  'kGwwwk.kGwRRwGk.kwwwGk',
+  'kGwwkk.kGGGGGGk.kkwwGk',
+  '.kGGk.kkRRRRRRkk.kGGk.',
+  '..kk.kRRGwwwwGRRk.kk..',
+  '....kRRRGGGGGGGRRk....',
+  '...kGRRkRRRRRRkRRGk...',
+  '...kGwk.kRRRRk.kwGk...',
+  '....kk..kGkkGk..kk....',
+  '.......kGk..kGk.......',
+  '.......kk....kk.......',
+];
+
+// CH6 GRAND FINALE FINAL BOSS: THE ECLIPSE GOD — DEVOURER OF THE SUN!
+const ECLIPSE_GOD_SPRITE = [
+  '.....kkGGGGGGGGGGkk.....',
+  '...kkGGooooooooooGGkk...',
+  '..kGGooGGGGGGGGGGooGGk..',
+  '.kGGoGGkkkkkkkkkkGGoGGk.',
+  'kGGoGkkkooooooooookGoGGk',
+  'kGGoGkoooRRRRRRoooGGoGGk',
+  'kGGoGkooRRwwwwRRooGGoGGk',
+  'kGGoGkoooRRRRRRoooGGoGGk',
+  '.kGGoGGkkkkkkkkkkGGoGGk.',
+  '..kGGooGGGGGGGGGGooGGk..',
+  '...kkRRRRvvvvvvRRRRkk...',
+  '.kkRRRRvvGGGGGGvvRRRRkk.',
+  'kRRRvvvGGvvvvvvGGvvvRRRk',
+  'kRRk.kvvvGGGGGGvvvk.kRRk',
+  '.kk..kvvvvRRRRvvvvk..kk.',
+  '.....kvvvvk..kvvvvk.....',
+  '....kGGkkk....kkkGGk....',
+  '....kkkk........kkkk....',
+];
+
+// CH6 ANGELIC SPIRIT RETURN: ANGEL PIP & ANGEL GRUMBLEGUT (Radiant Golden Halo & Wings!)
+const ANGEL_PIP_SPRITE = [
+  '.....kkGGGGGGkk.....',
+  '......kwwwwwwk......',
+  '..kwwk.kGGGGk.kwwk..',
+  '.kwwwkkGwwwwGkkwwwk.',
+  '.kwwwkGwkwwkwGkwwwk.',
+  '..kwwkGGwwwwGGkwwk..',
+  '...kk.kkGGGGkk.kk...',
+  '.....kGGwwwwGGk.....',
+  '....kGGwGGGGwGGk....',
+  '.....kGGwwwwGGk.....',
+  '......kGG..GGk......',
+  '......kkk..kkk......',
+];
+
+const ANGEL_TROLL_SPRITE = [
+  '.....kkkGGGGGGkkk.....',
+  '....kGGwwwwwwwwGGk....',
+  '.kwwk.kkGGGGGGkk.kwwk.',
+  'kwwwkkGGwwGGwwGGkkwwwk',
+  'kwwwkGGkwwGGwwkGGkwwwk',
+  '.kwwkGGGGwwwwGGGGkwwk.',
+  '..kk.kGGwwwwwwGGk.kk..',
+  '...kkGGwwGGGGwwGGkk...',
+  '..kGGGwwGGGGGGwwGGGk..',
+  '..kGGkGGwwwwwwGGkGGk..',
+  '...kk.kGGGGGGGGk.kk...',
+  '.....kGGk....kGGk.....',
+  '....kwwk......kwwk....',
+  '....kkk........kkk....',
+];
+
 // ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
@@ -1405,6 +1533,58 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(10, 17, 12, talkOpen ? 3 : 2, '#121521');
     put(4, 22, 24, 10, '#1c2030');
     put(10, 23, 12, 3, '#ffcf56');
+  } else if (who === 'corrupted_livy') {
+    // CORRUPTED LIVY — Eclipse-hijacked violet-crimson eyes & cracked neon halo!
+    put(6, 1, 20, 3, '#ff2ebd');
+    put(6, 4, 20, 18, '#1a1026');
+    put(8, 7, 16, 14, '#e0cfd6');
+    put(9, 12, 5, 3, '#ff2442'); put(18, 12, 5, 3, '#ff2442');
+    put(11, 13, 2, 1, '#ff2ebd'); put(20, 13, 2, 1, '#ff2ebd');
+    put(11, 18, 10, talkOpen ? 3 : 1, '#120818');
+    put(4, 22, 24, 10, '#2e0d24');
+    put(10, 23, 12, 4, '#ff2442');
+  } else if (who === 'lord_chronos') {
+    // LORD CHRONOS — Giant glowing golden clock face with spinning crimson hands!
+    put(5, 3, 22, 22, '#ffcf56');
+    put(7, 5, 18, 18, '#fff7e0');
+    put(15, 7, 2, 8, '#121521');
+    put(15, 13, 7, 2, '#ff2442');
+    put(14, 12, 4, 4, '#d4962a');
+    put(4, 24, 24, 8, '#36133b');
+    put(10, 24, 12, 8, '#b80f2a');
+  } else if (who === 'eclipse_seraph') {
+    // ECLIPSE SERAPH — Radiant golden winged visor!
+    put(2, 4, 7, 16, '#fff4b5'); put(23, 4, 7, 16, '#fff4b5');
+    put(9, 4, 14, 18, '#ffcf56');
+    put(11, 11, 10, 4, '#ff2442');
+    put(14, 12, 4, 2, '#ffffff');
+    put(5, 22, 22, 10, '#b80f2a');
+  } else if (who === 'eclipse_god') {
+    // THE ECLIPSE GOD — Pitch-black sun disc ringed in blinding gold & burning crimson eye!
+    put(4, 2, 24, 24, '#ffcf56');
+    put(6, 4, 20, 20, '#07040d');
+    put(9, 11, 14, 6, '#ff2442');
+    put(13, 12, 6, 4, '#ffffff');
+    put(15, 13, 2, 2, '#000000');
+    put(2, 24, 28, 8, '#26082e');
+    put(10, 25, 12, 6, '#ffcf56');
+  } else if (who === 'casino_dealer') {
+    put(7, 3, 18, 6, '#361b4d');
+    put(6, 8, 20, 4, '#2cf4ff');
+    put(8, 12, 16, 10, '#1c2236');
+    put(12, 17, 8, talkOpen ? 2 : 1, '#ffcf56');
+    put(4, 22, 24, 10, '#141724');
+    put(13, 23, 6, 3, '#ff2442');
+  } else if (who === 'angel_pip' || who === 'angel_troll') {
+    // ANGELIC RETURNED FRIEND — Glowing golden halo, white wings & warm joyful eyes!
+    put(8, 1, 16, 3, '#ffcf56');
+    put(1, 10, 7, 12, '#fff8d4'); put(24, 10, 7, 12, '#fff8d4');
+    put(8, 6, 16, 16, who === 'angel_troll' ? '#8ce69e' : '#ffcf56');
+    put(10, 8, 12, 12, '#fff8d4');
+    put(11, 11, 3, 3, '#121521'); put(18, 11, 3, 3, '#121521');
+    put(12, 17, 8, talkOpen ? 3 : 2, '#ffcf56');
+    put(5, 22, 22, 10, '#fff4b5');
+    put(11, 23, 10, 6, '#ffcf56');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -1690,6 +1870,69 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     ctx.fill();
     const c = bakePixelGrid('null_knight_boss', NULL_KNIGHT_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 10 + bob, 3.8, flipX);
+  } else if (sprite === 'casino_dealer') {
+    const bob = Math.round(Math.sin(time * 3.2 + (ent.x || 0) * 0.04) * 1.5);
+    const c = bakePixelGrid('casino_dealer', CASINO_DEALER_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.8, flipX);
+  } else if (sprite === 'corrupted_livy') {
+    const bob = Math.round(Math.sin(time * 4.5) * 2.5);
+    const aura = ctx.createRadialGradient(0, -30, 4, 0, -30, 52);
+    aura.addColorStop(0, 'rgba(255, 46, 189, 0.5)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -30, 52, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('corrupted_livy', CORRUPTED_LIVY_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, 3.3, flipX);
+  } else if (sprite === 'lord_chronos') {
+    const bob = Math.round(Math.sin(time * 2.4) * 4);
+    const aura = ctx.createRadialGradient(0, -42, 6, 0, -42, 68);
+    aura.addColorStop(0, 'rgba(255, 207, 86, 0.55)');
+    aura.addColorStop(0.6, 'rgba(158, 91, 255, 0.25)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -42, 68, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('lord_chronos_boss', LORD_CHRONOS_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 12 + bob, 3.9, flipX);
+  } else if (sprite === 'eclipse_seraph') {
+    const bob = Math.round(Math.sin(time * 3.0) * 5);
+    const aura = ctx.createRadialGradient(0, -42, 6, 0, -42, 66);
+    aura.addColorStop(0, 'rgba(255, 224, 120, 0.58)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -42, 66, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('eclipse_seraph_boss', ECLIPSE_SERAPH_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 12 + bob, 3.9, flipX);
+  } else if (sprite === 'eclipse_god') {
+    const bob = Math.round(Math.sin(time * 1.9) * 6);
+    const aura = ctx.createRadialGradient(0, -56, 10, 0, -56, 98);
+    aura.addColorStop(0, 'rgba(255, 36, 66, 0.62)');
+    aura.addColorStop(0.45, 'rgba(255, 207, 86, 0.36)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -56, 98, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('eclipse_god_boss', ECLIPSE_GOD_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 14 + bob, 4.7, false);
+  } else if (sprite === 'angel_pip' || sprite === 'angel_troll') {
+    const bob = Math.round(Math.sin(time * 3.4) * 5) - 6;
+    const aura = ctx.createRadialGradient(0, -32, 4, 0, -32, 54);
+    aura.addColorStop(0, 'rgba(255, 244, 181, 0.65)');
+    aura.addColorStop(0.6, 'rgba(255, 207, 86, 0.24)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -32, 54, 0, Math.PI * 2);
+    ctx.fill();
+    const isTroll = sprite === 'angel_troll';
+    const c = bakePixelGrid(sprite, isTroll ? ANGEL_TROLL_SPRITE : ANGEL_PIP_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 10 + bob, isTroll ? 3.5 : 2.8, flipX);
   } else {
     // The Listener — floating blinking pixel eyes
     ctx.translate(0, Math.round(Math.sin(time * 2.2) * 4 - 28));
@@ -1715,23 +1958,27 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
 // ============================================================================
 export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, injured, mercy) {
   const map = {
-    warden:           { key: 'warden_boss',       grid: WARDEN_SPRITE,           baseScale: 5.8 },
-    duchess:          { key: 'duchess_boss',      grid: DUCHESS_SPRITE,          baseScale: 6.2 },
-    sovereign:        { key: 'sovereign_boss',    grid: SOVEREIGN_SPRITE,        baseScale: 6.6 },
-    watchman:         { key: 'watchman_boss',     grid: WATCHMAN_SPRITE,         baseScale: 6.8 },
-    gilded_mayor:     { key: 'gilded_mayor_boss', grid: GILDED_MAYOR_SPRITE,     baseScale: 7.0 },
-    root_queen:       { key: 'root_queen_boss',   grid: ROOT_QUEEN_SPRITE,       baseScale: 6.6 },
-    null_knight:      { key: 'null_knight_boss',  grid: NULL_KNIGHT_SPRITE,      baseScale: 7.0 },
-    snare_maw:        { key: 'snaremaw_idle',     grid: SNAREMAW_IDLE,           baseScale: 6.4 },
-    bridge_troll:     { key: 'bridge_troll',      grid: BRIDGE_TROLL_SPRITE,     baseScale: 7.4 },
-    firefly_folk:     { key: 'firefly_folk',      grid: FIREFLY_FOLK_SPRITE,     baseScale: 7.8 },
-    firefly_elder:    { key: 'firefly_elder',     grid: FIREFLY_ELDER_SPRITE,    baseScale: 7.8 },
-    firefly_shop:     { key: 'firefly_shop',      grid: FIREFLY_SHOP_SPRITE,     baseScale: 7.8 },
-    firefly_crazy:    { key: 'firefly_crazy',     grid: FIREFLY_CRAZY_SPRITE,    baseScale: 8.0 },
-    firefly_homeless: { key: 'firefly_homeless',  grid: FIREFLY_HOMELESS_SPRITE, baseScale: 7.8 },
-    simmils_dealer:   { key: 'simmils_dealer',    grid: SIMMILS_DEALER_SPRITE,   baseScale: 8.0 },
-    firefly_cop:      { key: 'firefly_cop',       grid: FIREFLY_COP_SPRITE,      baseScale: 8.2 },
-    firefly_chief:    { key: 'firefly_cop',       grid: FIREFLY_COP_SPRITE,      baseScale: 9.2 },
+    warden:           { key: 'warden_boss',        grid: WARDEN_SPRITE,           baseScale: 5.8 },
+    duchess:          { key: 'duchess_boss',       grid: DUCHESS_SPRITE,          baseScale: 6.2 },
+    sovereign:        { key: 'sovereign_boss',     grid: SOVEREIGN_SPRITE,        baseScale: 6.6 },
+    watchman:         { key: 'watchman_boss',      grid: WATCHMAN_SPRITE,         baseScale: 6.8 },
+    gilded_mayor:     { key: 'gilded_mayor_boss',  grid: GILDED_MAYOR_SPRITE,     baseScale: 7.0 },
+    root_queen:       { key: 'root_queen_boss',    grid: ROOT_QUEEN_SPRITE,       baseScale: 6.6 },
+    null_knight:      { key: 'null_knight_boss',   grid: NULL_KNIGHT_SPRITE,      baseScale: 7.0 },
+    corrupted_livy:   { key: 'corrupted_livy',     grid: CORRUPTED_LIVY_SPRITE,   baseScale: 7.4 },
+    lord_chronos:     { key: 'lord_chronos_boss',  grid: LORD_CHRONOS_SPRITE,     baseScale: 7.2 },
+    eclipse_seraph:   { key: 'eclipse_seraph_boss',grid: ECLIPSE_SERAPH_SPRITE,   baseScale: 7.4 },
+    eclipse_god:      { key: 'eclipse_god_boss',   grid: ECLIPSE_GOD_SPRITE,      baseScale: 7.6 },
+    snare_maw:        { key: 'snaremaw_idle',      grid: SNAREMAW_IDLE,           baseScale: 6.4 },
+    bridge_troll:     { key: 'bridge_troll',       grid: BRIDGE_TROLL_SPRITE,     baseScale: 7.4 },
+    firefly_folk:     { key: 'firefly_folk',       grid: FIREFLY_FOLK_SPRITE,     baseScale: 7.8 },
+    firefly_elder:    { key: 'firefly_elder',      grid: FIREFLY_ELDER_SPRITE,    baseScale: 7.8 },
+    firefly_shop:     { key: 'firefly_shop',       grid: FIREFLY_SHOP_SPRITE,     baseScale: 7.8 },
+    firefly_crazy:    { key: 'firefly_crazy',      grid: FIREFLY_CRAZY_SPRITE,    baseScale: 8.0 },
+    firefly_homeless: { key: 'firefly_homeless',   grid: FIREFLY_HOMELESS_SPRITE, baseScale: 7.8 },
+    simmils_dealer:   { key: 'simmils_dealer',     grid: SIMMILS_DEALER_SPRITE,   baseScale: 8.0 },
+    firefly_cop:      { key: 'firefly_cop',        grid: FIREFLY_COP_SPRITE,      baseScale: 8.2 },
+    firefly_chief:    { key: 'firefly_cop',        grid: FIREFLY_COP_SPRITE,      baseScale: 9.2 },
   };
   const cfg = map[spriteKey] || map.warden;
   const pxCanvas = bakePixelGrid(cfg.key, cfg.grid, P);
