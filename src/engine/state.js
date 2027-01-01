@@ -78,6 +78,8 @@ export function createFreshGameState() {
       bridgeTrollOutcome: null,
       visitedFireflyCity: false,
       helpedCinder: false,
+      metHaze: false,
+      hazeJokeIdx: 0,
       robbedShop: false,
       ch2IntroSeen: false,
       ch2GuideIntroSeen: false,

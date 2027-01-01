@@ -420,6 +420,7 @@ export const FIREFLY_ROOMS = {
       { x: 110, y: 520, scale: 1.3 },
       { x: 1975, y: 560, scale: 1.3 },
       { x: 115, y: 1040, scale: 1.3 },
+      { x: 310, y: 935, scale: 1.32, rimColor: 'rgba(99, 230, 168, 0.55)' },
       { x: 1975, y: 1080, scale: 1.3 },
       { x: 165, y: 1465, scale: 1.35 },
       { x: 840, y: 1485, scale: 1.25 },
@@ -428,6 +429,7 @@ export const FIREFLY_ROOMS = {
     ],
     mushrooms: [
       { x: 210, y: 650, color: '#ffcf56', scale: 1.2 },
+      { x: 280, y: 975, color: '#63e6a8', scale: 1.05 },
       { x: 840, y: 640, color: '#2cf4ff', scale: 1.1 },
       { x: 1270, y: 640, color: '#ff2ebd', scale: 1.1 },
       { x: 840, y: 940, color: '#ffcf56', scale: 1.15 },
@@ -683,6 +685,188 @@ export const FIREFLY_ROOMS = {
             await dialogue.say([{ speaker: 'OLD CINDER', portrait: 'firefly_homeless', voice: 'homeless', text: 'Damn, thanks! Hollis hides {gold}35 G{/} under a loose plank inside his Clock Parlor up northeast!' }]);
           } else if (ch === 'wand') {
             await handleCitizenViolence({ mode: 'wand', npcId: 'ff_cinder', displayName: 'Old Cinder', sprite: 'firefly_homeless', goldReward: 15, x: 685, y: 1038, roomId: 'firefly_city', store, dialogue, world, startBattle });
+          }
+        },
+      },
+
+      // --- HAZE (RED-EYED BACK-ALLEY SIMMILS DEALER CHILLING BY THE TREE!) ---
+      {
+        id: 'ff_haze',
+        sprite: 'simmils_dealer',
+        x: 356,
+        y: 952,
+        prompt: 'TALK TO HAZE (BY THE TREE)',
+        condition: (st) => !st.isNpcKilled('ff_haze'),
+        onInteract: async ({ store, dialogue, world, startBattle }) => {
+          const gold = store.game.player.gold || 0;
+          const hasPip = store.hasFriend('ff_pip');
+          const hasLivy = store.hasFriend('ff_livy');
+
+          if (!store.game.flags.metHaze) {
+            store.game.flags.metHaze = true;
+            const introLines = [
+              {
+                speaker: 'HAZE (BACK-ALLEY DEALER)',
+                portrait: 'simmils_dealer',
+                mood: 'neutral',
+                voice: 'stoner',
+                text: 'Pssst... yo. Yo! Over here by the tree, man. Heheheh... you guys look stressed as hell. Wanna buy some {cyan}Simmils{/}?',
+              },
+              {
+                speaker: 'MARLOWE',
+                portrait: 'marlowe',
+                mood: 'shocked',
+                voice: 'marlowe',
+                text: 'First of all, your eyes are glowing redder than a goddamn brake light. Second of all... what the hell are {cyan}Simmils{/}?',
+              },
+            ];
+            if (hasPip) {
+              introLines.push({
+                speaker: 'PIP',
+                portrait: 'firefly_folk',
+                mood: 'shocked',
+                voice: 'firefly',
+                text: 'Wait—yeah, what even IS a Simmil?! Sounds like a weird glowing vegetable!',
+              });
+            }
+            if (hasLivy) {
+              introLines.push({
+                speaker: 'LIVY',
+                portrait: 'livy',
+                mood: 'smirk',
+                voice: 'rowan',
+                text: 'Oh boy. Go ahead and tell the rookies what you’re pushing behind the trees, Haze.',
+              });
+            }
+            introLines.push(
+              {
+                speaker: 'HAZE (BACK-ALLEY DEALER)',
+                portrait: 'simmils_dealer',
+                mood: 'neutral',
+                voice: 'stoner',
+                text: 'Maaaan, don’t act brand new! {gold}Simmils{/}—it’s basically {cyan}mythical weed{/}, bro! Grown off the bioluminescent roots right behind the Lantern Spire! One hit and you can hear colors argue about rent!',
+              },
+              {
+                speaker: 'MARLOWE',
+                portrait: 'marlowe',
+                mood: 'smirk',
+                voice: 'marlowe',
+                text: '...You are literally leaning against a tree fifty feet from the Firefly Police Precinct trying to sell us magical back-alley weed.',
+              },
+              {
+                speaker: 'HAZE (BACK-ALLEY DEALER)',
+                portrait: 'simmils_dealer',
+                mood: 'neutral',
+                voice: 'stoner',
+                text: 'Ay man, don’t look at me like that—{gold}it’s legal here!{/} Firefly City Ordinance 420-B! Only reason I chill out by this tree is ’cause my landlord said my apartment smells like "an enchanted reggae bonfire."',
+              },
+              {
+                speaker: 'HAZE (BACK-ALLEY DEALER)',
+                portrait: 'simmils_dealer',
+                mood: 'neutral',
+                voice: 'stoner',
+                text: 'Relax, bro—eighteen gold a bag, restores {cyan}36 HP{/}, and calms your nerves when giant forest freaks try to eat your face. You want some {gold}Simmils{/} or what?',
+              }
+            );
+            await dialogue.say(introLines);
+            store.addJournal('CHAPTER II: Met Haze chilling by a back-alley tree in Firefly City—selling "Simmils" (mythical weed). He swears it’s legal here.');
+          }
+
+          const ch = await dialogue.say([
+            {
+              speaker: 'HAZE (BACK-ALLEY DEALER)',
+              portrait: 'simmils_dealer',
+              mood: 'neutral',
+              voice: 'stoner',
+              text: `Heheheh... what’s the move, my guy? Fresh mythical {cyan}Simmils{/} straight off the root—only {gold}18 G{/} a bag! (You have ${gold} G)`,
+              choices: [
+                { label: `🌿 Buy Bag of Simmils (18 G — +36 HP)`, value: 'buy' },
+                { label: '💬 Chat ("Are you okay, dude?")', value: 'joke' },
+                ...(store.hasWand() ? [{ label: '🪄 BLAST HAZE WITH WAND (EXPLODE!)', value: 'wand' }] : []),
+                { label: '⚔ Fight Haze', value: 'fight' },
+                { label: 'Nah, stay chill', value: 'ok' },
+              ],
+            },
+          ]);
+
+          if (ch === 'buy') {
+            if ((store.game.player.gold || 0) >= 18) {
+              store.addGold(-18);
+              store.addItem('simmils', 1);
+              audio.playCoin();
+              world.updateHUD();
+              modals.showSaveToast('🌿 BOUGHT BAG OF SIMMILS! (+36 HP ITEM)');
+              await dialogue.say([
+                {
+                  speaker: 'HAZE (BACK-ALLEY DEALER)',
+                  portrait: 'simmils_dealer',
+                  mood: 'neutral',
+                  voice: 'stoner',
+                  text: 'Pleasure doing business, my guy! Ay man, don’t look at me like that—{gold}it’s legal here!{/} Don’t burn through the whole bag in one boss fight... or do, I ain’t your dad. Heheheh...',
+                },
+              ]);
+            } else {
+              await dialogue.say([
+                {
+                  speaker: 'HAZE (BACK-ALLEY DEALER)',
+                  portrait: 'simmils_dealer',
+                  mood: 'neutral',
+                  voice: 'stoner',
+                  text: 'Whoa bro, you’re short on {gold}18 G{/}! Even mythical woodland weed ain’t free in this economy—come back when your pockets jingle!',
+                },
+              ]);
+            }
+          } else if (ch === 'joke') {
+            const jokes = [
+              'Bro, I’ve been staring at this tree for three hours and I swear it owes me twelve bucks. Also don’t tell Officer Spark, he already bought half my Tuesday harvest for his night shift.',
+              'Ay man, don’t look at me like that—it’s legal here! The Mayor tried to ban Simmils once and the whole city council forgot where the courthouse was for a week.',
+              'Wait... did that glowing mushroom just flip me off, or did this batch hit way harder than I thought? Heheheh... definitely the batch.',
+              'Everybody’s running around swinging swords and blasting magic wands, and I’m just vibing with my emotional-support pine tree. Tell me who’s really winning at life, man.',
+            ];
+            const idx = (store.game.flags.hazeJokeIdx || 0) % jokes.length;
+            store.game.flags.hazeJokeIdx = idx + 1;
+            await dialogue.say([
+              {
+                speaker: 'HAZE (BACK-ALLEY DEALER)',
+                portrait: 'simmils_dealer',
+                mood: 'neutral',
+                voice: 'stoner',
+                text: jokes[idx],
+              },
+              {
+                speaker: 'MARLOWE',
+                portrait: 'marlowe',
+                mood: 'smirk',
+                voice: 'marlowe',
+                text: '...Honestly? Hard to argue with him. We’re fighting nightmare root-gods and this guy’s living rent-free under a pine tree.',
+              },
+            ]);
+          } else if (ch === 'wand' || ch === 'fight') {
+            await handleCitizenViolence({
+              mode: ch,
+              npcId: 'ff_haze',
+              displayName: 'Haze',
+              sprite: 'simmils_dealer',
+              enemyKey: 'simmils_dealer',
+              goldReward: 28,
+              x: 356,
+              y: 952,
+              roomId: 'firefly_city',
+              store,
+              dialogue,
+              world,
+              startBattle,
+            });
+          } else {
+            await dialogue.say([
+              {
+                speaker: 'HAZE (BACK-ALLEY DEALER)',
+                portrait: 'simmils_dealer',
+                mood: 'neutral',
+                voice: 'stoner',
+                text: 'Aight, stay chill, stay hydrated, and don’t let the Mayor harsh your vibe, man!',
+              },
+            ]);
           }
         },
       },

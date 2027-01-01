@@ -28,8 +28,8 @@ export class BootScene {
     this.t = 0;
     this.totalElapsed = 0;
 
-    // Part A timings: 0.85s fade-in + 4.0s full hold + 0.95s fade-out = 5.8s
-    this.warningDuration = 5.8;
+    // Part A timings: 0.85s fade-in + 4.6s full hold + 0.95s fade-out = 6.4s
+    this.warningDuration = 6.4;
     // Part B timings: 30.5s excessively dramatic AAA blockbuster studio bumper
     this.studioDuration = 30.5;
 
@@ -166,11 +166,11 @@ export class BootScene {
   }
 
   // ==========================================================================
-  // PART A — STARK MATURE CONTENT WARNING
+  // PART A — STARK MATURE CONTENT WARNING & DISCLAIMER
   // ==========================================================================
   _renderWarning(ctx, w, h) {
     const fadeIn = smoothstep(0.0, 0.85, this.t);
-    const fadeOut = 1 - smoothstep(4.85, this.warningDuration, this.t);
+    const fadeOut = 1 - smoothstep(this.warningDuration - 0.95, this.warningDuration, this.t);
     const alpha = clamp01(fadeIn * fadeOut);
 
     if (alpha <= 0.001) return;
@@ -188,36 +188,83 @@ export class BootScene {
     ctx.fillStyle = rad;
     ctx.fillRect(0, 0, w, h);
 
+    // Helper for clean word-wrapping on narrow portrait phones
+    const drawWrapped = (text, centerY, maxW, lineHeight) => {
+      if (ctx.measureText(text).width <= maxW) {
+        ctx.fillText(text, w * 0.5, centerY);
+        return centerY + lineHeight;
+      }
+      const words = text.split(' ');
+      const lines = [];
+      let cur = '';
+      for (const word of words) {
+        const test = cur ? `${cur} ${word}` : word;
+        if (ctx.measureText(test).width > maxW && cur) {
+          lines.push(cur);
+          cur = word;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, w * 0.5, centerY + idx * lineHeight);
+      });
+      return centerY + lines.length * lineHeight;
+    };
+
+    const maxTextW = w * 0.86;
+    const headlineSize = Math.max(17, Math.min(34, w * 0.036));
+    const subSize = Math.max(12, Math.min(18, w * 0.02));
+    const discSize = Math.max(11, Math.min(15, w * 0.017));
+
+    const topY = h * 0.5 - Math.min(82, h * 0.13);
+
     // Thin crimson warning bar accent
     const barW = Math.min(w * 0.34, 240);
     ctx.fillStyle = 'rgba(230, 25, 56, 0.85)';
-    ctx.fillRect(w * 0.5 - barW * 0.5, h * 0.5 - Math.min(54, h * 0.085), barW, 2);
+    ctx.fillRect(w * 0.5 - barW * 0.5, topY - 22, barW, 2);
 
     // Primary warning line
-    const headlineSize = Math.max(17, Math.min(34, w * 0.036));
     ctx.font = `700 ${headlineSize}px "Cinzel", Georgia, serif`;
     ctx.fillStyle = '#f5f6fa';
     ctx.shadowColor = 'rgba(230, 25, 56, 0.35)';
     ctx.shadowBlur = 18;
-
-    // Wrap cleanly on narrow portrait phones
-    const mainLine = 'THE FOLLOWING IS NOT SUITABLE FOR CHILDREN.';
-    if (ctx.measureText(mainLine).width > w * 0.86) {
-      ctx.fillText('THE FOLLOWING IS NOT', w * 0.5, h * 0.5 - headlineSize * 0.85);
-      ctx.fillText('SUITABLE FOR CHILDREN.', w * 0.5, h * 0.5 + headlineSize * 0.35);
-    } else {
-      ctx.fillText(mainLine, w * 0.5, h * 0.5 - 8);
-    }
+    let nextY = drawWrapped(
+      'THE FOLLOWING IS NOT SUITABLE FOR CHILDREN.',
+      topY + headlineSize * 0.55,
+      maxTextW,
+      headlineSize * 1.25
+    );
 
     // Subtext line
-    const subSize = Math.max(12, Math.min(18, w * 0.02));
     ctx.shadowBlur = 0;
     ctx.font = `500 ${subSize}px "Space Grotesk", sans-serif`;
-    ctx.fillStyle = 'rgba(195, 202, 218, 0.8)';
-    ctx.fillText(
-      'Contains blood, mature themes, and strong language.',
-      w * 0.5,
-      h * 0.5 + Math.max(38, headlineSize * 1.65)
+    ctx.fillStyle = 'rgba(205, 212, 226, 0.86)';
+    nextY = drawWrapped(
+      'Contains blood, mature themes, substance humor, and strong language.',
+      nextY + Math.max(12, subSize * 0.7),
+      maxTextW,
+      subSize * 1.4
+    );
+
+    // Entertainment-only & do-not-attempt disclaimer lines
+    ctx.font = `600 ${discSize}px "Space Grotesk", sans-serif`;
+    ctx.fillStyle = 'rgba(255, 207, 86, 0.88)';
+    nextY = drawWrapped(
+      'All content is fictional and strictly for entertainment purposes only.',
+      nextY + Math.max(14, discSize * 1.0),
+      maxTextW,
+      discSize * 1.45
+    );
+
+    ctx.fillStyle = 'rgba(255, 84, 108, 0.92)';
+    ctx.font = `700 ${discSize}px "Space Grotesk", sans-serif`;
+    drawWrapped(
+      'DO NOT ATTEMPT ANYTHING DEPICTED IN THIS GAME.',
+      nextY + Math.max(6, discSize * 0.5),
+      maxTextW,
+      discSize * 1.45
     );
 
     ctx.restore();

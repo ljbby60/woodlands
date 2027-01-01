@@ -515,6 +515,24 @@ const FIREFLY_HOMELESS_SPRITE = [
   '....kkk....kkk....',
 ];
 
+// BACK-ALLEY SIMMILS DEALER — HAZE (Slouchy green beanie, bloodshot glowing red eyes, crooked grin & glowing Simmils herb!)
+const SIMMILS_DEALER_SPRITE = [
+  '.....kkEEEEkk.....',
+  '....kEELLLLEEk....',
+  '...kEEaaaaaaEEk...',
+  '...kkooooooookk...',
+  '...koRRooooRRok...',
+  '...kooowwwwoook...',
+  '....kkvvvvvvkk....',
+  '...kEEvLLLLvEEk...',
+  '..kEEvvaaaavvEEk..',
+  '..kLkvvvvvvvvkLk..',
+  '..k.kEEaaaaEEk.k..',
+  '....kddk..kddk....',
+  '....kbbk..kbbk....',
+  '....kkk....kkk....',
+];
+
 // GRANNY WICK / OLD-TIMEY RESIDENT (Ruffled old-timey bonnet + warm lantern shawl)
 const FIREFLY_ELDER_SPRITE = [
   '.....kkAAAAkk.....',
@@ -992,6 +1010,40 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(4, 22, 24, 10, '#3b2b22');
     put(7, 24, 5, 4, '#7a5233');
     put(18, 25, 6, 4, '#36614d');
+  } else if (who === 'simmils_dealer') {
+    // HAZE — High & crazy back-alley Simmils dealer with bright bloodshot RED eyes & smoke wisps!
+    // Animated drifting emerald-violet smoke curls
+    const sShift = Math.round(Math.sin(t * 2.4) * 1.5);
+    put(3 + sShift, 6, 3, 2, 'rgba(99, 230, 168, 0.45)');
+    put(25 - sShift, 4, 4, 2, 'rgba(158, 91, 255, 0.45)');
+    put(26 + sShift, 9, 3, 2, 'rgba(99, 230, 168, 0.38)');
+    // Slouchy moss-green beanie
+    put(7, 3, 18, 7, '#203d31');
+    put(9, 4, 14, 4, '#36614d');
+    put(7, 8, 18, 2, '#63e6a8'); // Neon green beanie stripe
+    // Messy hair & pale face
+    put(8, 10, 16, 12, '#d6cfc2');
+    put(8, 10, 16, 2, '#131622');
+    put(7, 10, 2, 7, '#131622');
+    put(23, 10, 2, 7, '#131622');
+    // BIG BLOODSHOT RED EYES (heavy droopy lids + pink-red whites + burning crimson irises!)
+    put(10, 13, 5, 1, '#5e4646'); // Heavy stoner upper lid left
+    put(17, 13, 5, 1, '#5e4646'); // Heavy stoner upper lid right
+    put(10, 14, 5, 3, '#ff9aa8'); // Bloodshot pinkish-red sclera
+    put(17, 14, 5, 3, '#ff9aa8');
+    put(11, 14, 3, 2, '#ff2442'); // Bright glowing red irises!
+    put(18, 14, 3, 2, '#ff2442');
+    put(12, 15, 1, 1, '#4a0410'); // Pupils
+    put(19, 15, 1, 1, '#4a0410');
+    // Crooked wide crazy grin
+    put(11, 19, 10, talkOpen ? 3 : 2, '#121521');
+    put(12, 19, 8, 1, '#f5f4ee');
+    if (talkOpen) put(13, 21, 6, 1, '#ff2442');
+    // Oversized patched hoodie + glowing Simmils emblem
+    put(4, 22, 24, 10, '#203d31');
+    put(8, 22, 16, 10, '#342254');
+    put(14, 25, 4, 4, '#63e6a8');
+    put(15, 24, 2, 1, '#63e6a8');
   } else if (who === 'firefly_cop') {
     // FIREFLY CITY POLICE — Constable bobby helmet with flashing red/blue beacon!
     const flashBlue = Math.floor(t * 7) % 2 === 0;
@@ -1215,6 +1267,35 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     const bob = Math.round(Math.sin(time * 1.8) * 1);
     const c = bakePixelGrid('firefly_homeless', FIREFLY_HOMELESS_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 8 + bob, 2.65, flipX);
+  } else if (sprite === 'simmils_dealer') {
+    // HAZE — Chill-but-crazy back-alley Simmils dealer w/ floating mythical green/violet smoke puffs!
+    const swayX = Math.round(Math.sin(time * 2.1) * 1.8);
+    const bob = Math.round(Math.sin(time * 3.1) * 1.5);
+    const hazeGlow = ctx.createRadialGradient(0, -24, 3, 0, -24, 38);
+    hazeGlow.addColorStop(0, 'rgba(99, 230, 168, 0.34)');
+    hazeGlow.addColorStop(0.6, 'rgba(158, 91, 255, 0.16)');
+    hazeGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hazeGlow;
+    ctx.beginPath();
+    ctx.arc(0, -24, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating smoke clouds drifting lazily above his head
+    for (let i = 0; i < 3; i++) {
+      const p = (time * 0.45 + i * 0.33) % 1;
+      const sx = Math.sin(time * 2.2 + i * 2.1) * 8 + (i - 1) * 5;
+      const sy = -36 - p * 26;
+      const r = 4 + p * 6;
+      ctx.fillStyle = i % 2 === 0
+        ? `rgba(99, 230, 168, ${(1 - p) * 0.38})`
+        : `rgba(180, 128, 255, ${(1 - p) * 0.34})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const c = bakePixelGrid('simmils_dealer', SIMMILS_DEALER_SPRITE, P);
+    drawPixelCanvas(ctx, c, swayX, 8 + bob, 2.7, flipX);
   } else if (sprite === 'firefly_cop') {
     const bob = isMoving ? Math.round(Math.abs(Math.sin(time * 12)) * -3) : 0;
     const c = bakePixelGrid('firefly_cop', FIREFLY_COP_SPRITE, P);
@@ -1274,6 +1355,7 @@ export function renderPixelBattleBoss(ctx, spriteKey, ex, ey, h, time, flash, in
     firefly_shop:     { key: 'firefly_shop',      grid: FIREFLY_SHOP_SPRITE,     baseScale: 7.8 },
     firefly_crazy:    { key: 'firefly_crazy',     grid: FIREFLY_CRAZY_SPRITE,    baseScale: 8.0 },
     firefly_homeless: { key: 'firefly_homeless',  grid: FIREFLY_HOMELESS_SPRITE, baseScale: 7.8 },
+    simmils_dealer:   { key: 'simmils_dealer',    grid: SIMMILS_DEALER_SPRITE,   baseScale: 8.0 },
     firefly_cop:      { key: 'firefly_cop',       grid: FIREFLY_COP_SPRITE,      baseScale: 8.2 },
     firefly_chief:    { key: 'firefly_cop',       grid: FIREFLY_COP_SPRITE,      baseScale: 9.2 },
   };

@@ -9,8 +9,8 @@ import { audio } from './audio.js';
 import { input } from './input.js';
 import { store } from './state.js';
 import { ParticleSystem } from './particles.js';
-import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js';
-import { ITEMS } from '../content/chapter1/items.js';
+import { renderPixelBattleBoss, renderDetailedOverworldSprite } from './characters.js?v=20270101v6';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v6';
 
 export class BattleEngine {
   constructor(enemiesRegistry) {

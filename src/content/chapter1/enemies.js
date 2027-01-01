@@ -717,6 +717,59 @@ export const ENEMIES = {
       },
     ],
   },
+
+  // ==========================================================================
+  // HAZE — BACK-ALLEY SIMMILS DEALER (If you pick a fight with him!)
+  // ==========================================================================
+  simmils_dealer: {
+    id: 'simmils_dealer',
+    name: 'HAZE (SIMMILS DEALER)',
+    subtitle: 'Red-Eyed Back-Alley Botanist',
+    sprite: 'simmils_dealer',
+    isBoss: false,
+    difficulty: 0.9,
+    maxHp: 74,
+    atk: 5,
+    xpReward: 30,
+    goldReward: 28,
+    introText: 'HAZE exhales a neon green smoke ring, red eyes wide and bloodshot: "Whoa bro, harshing my vibe?! IT’S LEGAL HERE, MAN!!"',
+    idleLines: [
+      'Haze waves a glowing handful of mythical Simmils leaves like an unhinged wizard.',
+      'A thick cloud of emerald-violet haze smells aggressively like pine needles and bad ideas.',
+      'Marlowe coughs: "Goddamn it, my eyes are watering just standing near this guy!"',
+    ],
+    taunts: [
+      'AY MAN, DON’T LOOK AT ME LIKE THAT—IT’S LEGAL HERE!',
+      'ORDINANCE 420-B, BABY! READ THE CHARTER!',
+      'BRO I CAN SEE SOUND RIGHT NOW AND YOU SOUND MEAN!',
+      'MY TREE TOLD ME NOT TO TRUST PEOPLE WITH SWORDS!',
+    ],
+    patterns: ['crazy_spiral', 'spore_rain'],
+    killLine: 'Haze drops his stash bag in a burst of emerald smoke and glowing crimson sparks!',
+    spareLine: 'Haze flashes a crooked peace sign with bloodshot red eyes: "Cool, cool... no hard feelings, bro. Offer still stands by the tree."',
+    acts: [
+      {
+        label: 'Check',
+        run: () =>
+          'HAZE — ATK 5 / HP 74. Extremely high back-alley Simmils merchant. Insists his mythical weed is 100% legal under Firefly City law.',
+      },
+      {
+        label: 'Chill Out Together',
+        run: ({ addMercy }) => {
+          addMercy(55);
+          return 'You tell him nobody’s calling the cops. Haze instantly relaxes: "Oh word? Respect, my guy!"';
+        },
+      },
+      {
+        label: 'Compliment His Tree',
+        run: ({ addMercy, breakDef }) => {
+          addMercy(50);
+          breakDef();
+          return 'You tell him his hangout tree has immaculate vibes. Haze gets emotional and drops his guard!';
+        },
+      },
+    ],
+  },
 };
 
 

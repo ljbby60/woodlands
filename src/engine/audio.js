@@ -715,6 +715,7 @@ class AudioEngine {
       crazy:     { freq: 680, spread: 190,type: 'square',   dur: 0.028, vol: 0.06 },
       homeless:  { freq: 215, spread: 30, type: 'triangle', dur: 0.046, vol: 0.085 },
       cop:       { freq: 295, spread: 28, type: 'square',   dur: 0.040, vol: 0.075 },
+      stoner:    { freq: 255, spread: 58, type: 'sine',     dur: 0.054, vol: 0.095 },
     };
     const p = presets[voice] || presets.narrator;
     const osc = this.ctx.createOscillator();

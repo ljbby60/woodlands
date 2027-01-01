@@ -147,6 +147,15 @@ export const ITEMS = {
     defBonus: 6,
     desc: 'A cracked brass locket humming with warm city light. Bullets curve away from your chest (+6 DEF).',
   },
+  simmils: {
+    id: 'simmils',
+    name: 'Bag of Simmils',
+    heal: 36,
+    price: 18,
+    category: 'HERB',
+    desc: 'Glowing mythical woodland weed bought from Haze by the back-alley tree. Totally legal in Firefly City (Ordinance 420-B). Restores 36 HP.',
+    battleFlavor: 'Whoa... the bullets look kinda groovy now. (+36 HP)',
+  },
 };
 
 export const SHOP_STOCK = [

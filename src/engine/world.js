@@ -17,8 +17,8 @@ import {
   renderOldTimeyHouse,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js';
-import { ITEMS } from '../content/chapter1/items.js';
+} from './characters.js?v=20270101v6';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v6';
 
 const shrineArchImg = new Image();
 shrineArchImg.src = './assets/logo.png';

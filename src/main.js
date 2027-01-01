@@ -7,16 +7,16 @@ import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v5';
-import { BattleEngine } from './engine/battle.js?v=20270101v5';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v5';
-import { BootScene } from './scenes/boot.js';
-import { TitleScene } from './scenes/title.js?v=20270101v5';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v5';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v5';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v5';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v5';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v5';
+import { WorldEngine } from './engine/world.js?v=20270101v6';
+import { BattleEngine } from './engine/battle.js?v=20270101v6';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v6';
+import { BootScene } from './scenes/boot.js?v=20270101v6';
+import { TitleScene } from './scenes/title.js?v=20270101v6';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v6';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v6';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v6';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v6';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v6';
 
 class WoodlandsGame {
   constructor() {
