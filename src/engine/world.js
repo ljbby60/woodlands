@@ -20,8 +20,8 @@ import {
   renderRoyalPillar,
   renderStreetLamp,
   renderBurnBarrel,
-} from './characters.js?v=20270101v10';
-import { ITEMS } from '../content/chapter1/items.js?v=20270101v10';
+} from './characters.js?v=20270101v11';
+import { ITEMS } from '../content/chapter1/items.js?v=20270101v11';
 import { filterText } from './content_filter.js';
 
 const shrineArchImg = new Image();
@@ -1113,10 +1113,38 @@ export class WorldEngine {
         p.y >= portal.y &&
         p.y <= portal.y + portal.h
       ) {
+        if (portal.onBeforeEnter) {
+          this.portalCooldown = 0.8;
+          this._runPortalEvent(portal);
+          return;
+        }
         audio.playUiMove();
         this.loadRoom(portal.toRoom, portal.toX, portal.toY, false);
         return;
       }
+    }
+  }
+
+  async _runPortalEvent(portal) {
+    if (this.interactionPending) return;
+    this.interactionPending = true;
+    try {
+      const proceed = await portal.onBeforeEnter({
+        store,
+        dialogue,
+        world: this,
+        portal,
+        startBattle: (enemyId, overrides) => this.onLaunchBattle(enemyId, overrides),
+      });
+      this.updateHUD();
+      if (proceed !== false) {
+        audio.playUiMove();
+        this.loadRoom(portal.toRoom, portal.toX, portal.toY, false);
+      }
+    } finally {
+      this.interactionPending = false;
+      this.portalCooldown = 0.7;
+      input.justPressed.clear();
     }
   }
 
@@ -1446,6 +1474,86 @@ export class WorldEngine {
   }
 
   _renderGround(ctx, room) {
+    if (room.floorStyle === 'royal_sewer') {
+      // THE ROYAL GOLDEN SEWERS — Emerald-Turquoise Underground Canals, Brick Walkways & Glinting Sunken Gold!
+      ctx.fillStyle = '#071c1b';
+      ctx.fillRect(0, 0, room.width, room.height);
+
+      // Shimmering glowing emerald-gold canal water filling the recessed sewer basins
+      const shimmer = 0.85 + 0.15 * Math.sin(this.time * 2.6);
+      const waterGrad = ctx.createLinearGradient(0, 0, 0, room.height);
+      waterGrad.addColorStop(0, '#0a3a36');
+      waterGrad.addColorStop(0.5, '#0e4c44');
+      waterGrad.addColorStop(1, '#082d2a');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(60, 120, room.width - 120, room.height - 170);
+
+      // Animated golden-emerald canal ripples & sparkling dropped coins drifting in the water!
+      for (let wy = 155; wy < room.height - 70; wy += 48) {
+        for (let wx = 90; wx < room.width - 90; wx += 110) {
+          const drift = Math.sin(this.time * 1.9 + wx * 0.03 + wy * 0.02) * 14;
+          ctx.fillStyle = `rgba(99, 230, 168, ${0.14 * shimmer})`;
+          ctx.fillRect(Math.round(wx + drift), wy, 44, 4);
+          if ((wx + wy) % 3 === 0) {
+            ctx.fillStyle = `rgba(255, 207, 86, ${0.35 * shimmer})`;
+            ctx.fillRect(Math.round(wx + drift + 16), wy + 12, 5, 5);
+          }
+        }
+      }
+
+      // Arched mossy-brick Royal Sewer back wall + glowing drainage pipes pouring golden water!
+      ctx.fillStyle = '#182b2e';
+      ctx.fillRect(0, 0, room.width, 122);
+      ctx.fillStyle = '#253d40';
+      for (let bx = 0; bx < room.width; bx += 52) {
+        ctx.fillRect(bx, 18, 48, 22);
+        ctx.fillRect(bx + 24, 46, 48, 22);
+        ctx.fillRect(bx, 74, 48, 22);
+      }
+      ctx.fillStyle = '#ffcf56';
+      ctx.fillRect(0, 114, room.width, 8);
+
+      // Glowing arched sewer runoff pipes along the north wall
+      for (let px = 210; px < room.width - 140; px += 280) {
+        ctx.fillStyle = '#091114';
+        ctx.beginPath();
+        ctx.arc(px, 92, 34, Math.PI, 0);
+        ctx.lineTo(px + 34, 118);
+        ctx.lineTo(px - 34, 118);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#ffcf56';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        // Pouring turquoise-gold water cascade
+        ctx.fillStyle = 'rgba(44, 244, 255, 0.38)';
+        ctx.fillRect(px - 18, 96, 36, 38);
+      }
+
+      // Raised royal stone walkways & bridges (room.paths rendered on top of the canal!)
+      for (const path of room.paths || []) {
+        ctx.save();
+        ctx.fillStyle = path.color || '#334047';
+        ctx.beginPath();
+        ctx.roundRect(path.x, path.y, path.w, path.h, path.r || 12);
+        ctx.fill();
+        ctx.strokeStyle = path.edgeColor || 'rgba(255, 207, 86, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        // Stone flagstone tile lines
+        ctx.strokeStyle = 'rgba(10, 18, 22, 0.35)';
+        ctx.lineWidth = 2;
+        for (let tx = path.x + 36; tx < path.x + path.w; tx += 36) {
+          ctx.beginPath();
+          ctx.moveTo(tx, path.y + 4);
+          ctx.lineTo(tx, path.y + path.h - 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      return;
+    }
+
     if (room.floorStyle === 'royal_palace') {
       // OPULENT ROYAL FROG PALACE — Checkered Cream & Gold Marble, Stained Glass & Plush Crimson Velvet Carpet!
       ctx.fillStyle = '#0e1124';
@@ -2148,6 +2256,121 @@ export class WorldEngine {
         ctx.fillRect(-56, -54, 14, 5);
         ctx.fillRect(42, -54, 14, 5);
       }
+    } else if (prop.kind === 'sewer_grate') {
+      // Gleaming Brass & Gold Royal Sewer Manhole Hatch!
+      const isOpen = Boolean(prop.isOpen);
+      const pulse = 0.82 + 0.18 * Math.sin(this.time * 4.5);
+      ctx.fillStyle = '#141924';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffcf56';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      if (isOpen) {
+        // Glowing emerald-gold portal descent + ladder rungs!
+        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 38 * pulse);
+        g.addColorStop(0, 'rgba(99, 230, 168, 0.72)');
+        g.addColorStop(0.6, 'rgba(255, 207, 86, 0.35)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 38 * pulse, 24 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#071c1b';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 26, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffcf56';
+        ctx.fillRect(-8, -10, 3, 20);
+        ctx.fillRect(5, -10, 3, 20);
+        ctx.fillRect(-8, -5, 16, 3);
+        ctx.fillRect(-8, 3, 16, 3);
+      } else {
+        // Closed heavy iron-and-gold sewer grate bars
+        ctx.fillStyle = '#2d354a';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 28, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0b0e17';
+        for (let bx = -18; bx <= 18; bx += 9) {
+          ctx.fillRect(bx - 1, -11, 3, 22);
+        }
+      }
+    } else if (prop.kind === 'gold_pile') {
+      // Sparkling Mound of Sunken Royal Frog Gold Coins!
+      const flick = 0.8 + 0.2 * Math.sin(this.time * 6 + prop.x);
+      const glow = ctx.createRadialGradient(0, -10, 4, 0, -10, 48 * flick);
+      glow.addColorStop(0, 'rgba(255, 218, 96, 0.58)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -10, 48 * flick, 0, Math.PI * 2);
+      ctx.fill();
+      // Coin mound silhouette
+      ctx.fillStyle = '#c48617';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 28, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffcf56';
+      ctx.beginPath();
+      ctx.arc(0, -6, 18, Math.PI, 0);
+      ctx.lineTo(24, 4);
+      ctx.lineTo(-24, 4);
+      ctx.closePath();
+      ctx.fill();
+      // Sparkles & gems mixed in!
+      ctx.fillStyle = '#fff8d4';
+      ctx.fillRect(-10, -12, 5, 5);
+      ctx.fillRect(7, -8, 4, 4);
+      ctx.fillStyle = '#2cf4ff';
+      ctx.fillRect(-2, -16, 6, 6);
+    } else if (prop.kind === 'golden_valve') {
+      // Giant Gleaming Royal Sewer Treasury Overflow Wheel!
+      const spin = prop.isOpen ? this.time * 2.2 : 0;
+      ctx.fillStyle = '#2d3b42';
+      ctx.fillRect(-22, -48, 44, 52);
+      ctx.strokeStyle = '#ffcf56';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-22, -48, 44, 52);
+      ctx.save();
+      ctx.translate(0, -24);
+      ctx.rotate(spin);
+      ctx.strokeStyle = '#ffcf56';
+      ctx.shadowColor = '#ffcf56';
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-18, 0); ctx.lineTo(18, 0);
+      ctx.moveTo(0, -18); ctx.lineTo(0, 18);
+      ctx.stroke();
+      ctx.restore();
+    } else if (prop.kind === 'emerald_tiara') {
+      // Sparkling Lost Emerald Tiara in the Royal Lily Gardens!
+      const pulse = 0.8 + 0.2 * Math.sin(this.time * 5.5);
+      const glow = ctx.createRadialGradient(0, -8, 2, 0, -8, 34 * pulse);
+      glow.addColorStop(0, 'rgba(99, 230, 168, 0.7)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -8, 34 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffcf56';
+      ctx.beginPath();
+      ctx.moveTo(-14, 2);
+      ctx.lineTo(-16, -10);
+      ctx.lineTo(-6, -3);
+      ctx.lineTo(0, -14);
+      ctx.lineTo(6, -3);
+      ctx.lineTo(16, -10);
+      ctx.lineTo(14, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#63e6a8';
+      ctx.fillRect(-3, -8, 6, 6);
     } else if (prop.kind === 'grandfather_clock') {
       ctx.fillStyle = '#3b2416';
       ctx.strokeStyle = '#0a0706';
@@ -2204,11 +2427,12 @@ export class WorldEngine {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Keep Forest-Green City & Fancy Royal Palace bright and gleaming instead of pitch black!
+    // Keep Forest-Green City, Fancy Royal Palace & Royal Golden Sewers clearly lit!
     const isGreenCity = this.currentRoom?.floorStyle === 'forest_city';
     const isRoyalPalace = this.currentRoom?.floorStyle === 'royal_palace';
-    const isBrightZone = isGreenCity || isRoyalPalace || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
-    const lightR = isGreenCity || isRoyalPalace
+    const isRoyalSewer = this.currentRoom?.floorStyle === 'royal_sewer';
+    const isBrightZone = isGreenCity || isRoyalPalace || isRoyalSewer || this.currentRoom?.isCity || this.currentRoom?.floorStyle === 'wood';
+    const lightR = isGreenCity || isRoyalPalace || isRoyalSewer
       ? Math.max(w, h) * 0.98
       : isBrightZone
       ? Math.min(w, h) * 0.85
@@ -2221,6 +2445,8 @@ export class WorldEngine {
       0.62,
       isRoyalPalace
         ? 'rgba(40, 32, 16, 0.04)'
+        : isRoyalSewer
+        ? 'rgba(10, 44, 38, 0.10)'
         : isGreenCity
         ? 'rgba(12, 42, 22, 0.08)'
         : `rgba(${Math.round(this.biomeTint.r)}, ${Math.round(this.biomeTint.g)}, ${Math.round(this.biomeTint.b)}, 0.14)`
@@ -2229,6 +2455,8 @@ export class WorldEngine {
       1,
       isRoyalPalace
         ? 'rgba(16, 14, 28, 0.20)'
+        : isRoyalSewer
+        ? 'rgba(4, 24, 22, 0.38)'
         : isGreenCity
         ? 'rgba(8, 28, 16, 0.34)'
         : isBrightZone

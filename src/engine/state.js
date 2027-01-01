@@ -103,6 +103,20 @@ export function createFreshGameState() {
       ch4CastleGateUnlocked: false, // Outer Castle Gate password ("Livy") before the Royal Guards
       ch4PalaceSearched: false, // Mandatory Royal Guard security search outside Frog King's Mega-Castle
       ch4RoyalBlessing: false,
+      ch4SewerUnlocked: false,  // Unlocked by talking to Plumber Lord Croakwell in Frog Kingdom!
+      ch4SewerCoins1: false,
+      ch4SewerCoins2: false,
+      ch4SewerCoins3: false,
+      ch4SewerCoins4: false,
+      ch4SewerCoins5: false,
+      ch4SewerCoins6: false,
+      ch4SewerVaultOpened: false,
+      ch4TiaraQuestStarted: false,
+      ch4TiaraFound: false,
+      ch4TiaraReturned: false,
+      ch4KnightDrillDone: false,
+      ch4FrogGangCleared: false, // Mandatory Frog Gang ambush on first attempt to leave Frog Kingdom!
+      bigRibbaJoined: false,     // Colossal Titan Bullfrog (even bigger than Grumblegut!) joins crew!
       ch4NullKnightDefeated: false,
       chapter4Complete: false,
       lootedFrogGardens: false,
@@ -337,11 +351,14 @@ class StateStore {
     if (!Array.isArray(this.game.partyFriends)) this.game.partyFriends = [];
     if (this.game.partyFriends.some((f) => f.id === friend.id)) return false;
     // Strict rule: ONLY 1 Firefly-folk friend (Pip!) allowed in Chapter 2.
-    // Chapter 3 unlocks LIVY (ff_livy) and GRUMBLEGUT THE BRIDGE TROLL (ff_troll) in their own exclusive slots!
-    const isCh3Special = friend.id === 'ff_livy' || friend.id === 'ff_troll';
-    if (!isCh3Special) {
+    // Chapter 3 unlocks LIVY (ff_livy) and GRUMBLEGUT (ff_troll); Chapter 4 unlocks BIG RIBBA (ff_big_ribba)!
+    const isStorySpecial =
+      friend.id === 'ff_livy' ||
+      friend.id === 'ff_troll' ||
+      friend.id === 'ff_big_ribba';
+    if (!isStorySpecial) {
       const regularCount = this.game.partyFriends.filter(
-        (f) => f.id !== 'ff_livy' && f.id !== 'ff_troll'
+        (f) => f.id !== 'ff_livy' && f.id !== 'ff_troll' && f.id !== 'ff_big_ribba'
       ).length;
       if (regularCount >= 1) return false;
     }

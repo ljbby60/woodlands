@@ -18,6 +18,164 @@
 import { audio } from '../../engine/audio.js';
 import { modals } from '../../engine/ui_modals.js';
 
+/**
+ * MANDATORY CHAPTER IV EVENT: When you try to leave the Royal Frog Kingdom for the first time,
+ * the Lilypad Syndicate (Frog Gang) ambushes you at the exit! Inside the gang is BIG RIBBA —
+ * a colossal Titan Bullfrog EVEN BIGGER THAN GRUMBLEGUT — who realizes the gang is robbing
+ * grieving heroes, slams the crooks into orbit, and joins your crew!
+ */
+async function triggerFrogGangAmbush({ store, dialogue, world, exitDir = 'east' }) {
+  if (store.game.flags.ch4FrogGangCleared) return true;
+
+  const p = store.game.player;
+  const fallen = store.game.flags.ch4FallenAlly === 'troll' ? 'Grumblegut' : 'Pip';
+  const savedTroll = store.game.flags.ch4SavedAlly === 'troll' || store.hasFriend('ff_troll');
+
+  // Nudge Rowan slightly back from the portal boundary so the entire Frog Gang + Big Ribba fit on screen!
+  if (exitDir === 'east') {
+    p.x = Math.min(p.x, 2210);
+    p.y = 1050;
+    p.facing = 'right';
+  } else {
+    p.x = 1200;
+    p.y = Math.min(p.y, 1705);
+    p.facing = 'down';
+  }
+
+  // Spawn 3 Frog Gang crooks + COLOSSAL BIG RIBBA surrounding the exit!
+  const gx = exitDir === 'east' ? p.x + 88 : p.x;
+  const gy = exitDir === 'east' ? p.y : p.y + 72;
+  world.cutsceneActors =
+    exitDir === 'east'
+      ? [
+          { sprite: 'frog_gang', x: gx - 10, y: gy - 44, facing: 'left' },
+          { sprite: 'frog_gang', x: gx - 10, y: gy + 44, facing: 'left' },
+          { sprite: 'frog_gang', x: gx + 34, y: gy, facing: 'left' },
+          { sprite: 'big_ribba', x: gx - 95, y: gy - 82, facing: 'down' },
+        ]
+      : [
+          { sprite: 'frog_gang', x: gx - 65, y: gy, facing: 'up' },
+          { sprite: 'frog_gang', x: gx + 65, y: gy, facing: 'up' },
+          { sprite: 'frog_gang', x: gx, y: gy + 18, facing: 'up' },
+          { sprite: 'big_ribba', x: gx - 115, y: gy - 55, facing: 'right' },
+        ];
+
+  world.triggerShake(12, 0.45);
+  world.triggerFlash('#ff2442', 0.28);
+  audio.playUiCancel();
+
+  await dialogue.say([
+    {
+      speaker: 'SLICK TOADY (FROG GANG BOSS)',
+      portrait: 'frog_gang',
+      mood: 'angry',
+      voice: 'frog',
+      text: 'HOLD IT RIGHT THERE, LAND-WALKERS!! Nobody leaves the Royal Frog Kingdom without paying the {gold}LILYPAD SYNDICATE EXIT TOLL{/} — 50,000 Gold or we sic {cyan}BIG RIBBA{/} on ya!!',
+    },
+    {
+      speaker: 'MARLOWE',
+      portrait: 'marlowe',
+      mood: 'shocked',
+      voice: 'marlowe',
+      text: 'WHAT THE—?! Hold everything, look behind those clowns!! That bullfrog is literally {gold}EVEN BIGGER THAN GRUMBLEGUT{/}!!',
+    },
+    {
+      speaker: savedTroll ? 'GRUMBLEGUT THE BRIDGE TROLL' : 'PIP',
+      portrait: savedTroll ? 'bridge_troll' : 'firefly_folk',
+      mood: 'shocked',
+      voice: savedTroll ? 'troll' : 'firefly',
+      text: savedTroll
+        ? 'AYO?! HOW THE HELL IS A BULLFROG BIGGER THAN A FULL-GROWN BRIDGE TROLL?!'
+        : 'WHOA!! HE’S EVEN BIGGER THAN GRUMBLEGUT WAS!!',
+    },
+    {
+      speaker: 'SLICK TOADY (FROG GANG BOSS)',
+      portrait: 'frog_gang',
+      mood: 'smirk',
+      voice: 'frog',
+      text: `BWAHAHA! Heard you losers already got one of your buddies—${fallen}, right?—sent straight to Heaven at the Ashen Threshold! Hand over your coins NOW—oh, and Big Ribba, hand over YOUR cut of the sewer loot too, big dummy!`,
+    },
+  ]);
+
+  // BIG RIBBA SNAPS ON HIS OWN GANG!!
+  world.triggerShake(22, 0.7);
+  world.triggerFlash('#ffcf56', 0.5);
+  audio.playSaveChime();
+
+  await dialogue.say([
+    {
+      speaker: 'BIG RIBBA (TITAN BULLFROG)',
+      portrait: 'big_ribba',
+      mood: 'angry',
+      voice: 'troll',
+      text: 'WAIT ONE DAMN SECOND, SLICK!! You told me we were protecting the roads from Void monsters—NOT mocking grieving heroes who lost their friend to the Null Knight?! AND you’ve been skimming MY lily-flies?!',
+    },
+    {
+      speaker: 'BIG RIBBA (TITAN BULLFROG)',
+      portrait: 'big_ribba',
+      mood: 'angry',
+      voice: 'troll',
+      text: 'THE LILYPAD SYNDICATE IS OFFICIALLY {red}DISSOLVED{/}!! {gold}COLOSSAL BULLFROG BODY-SLAM!!{/}',
+    },
+  ]);
+
+  // Send the 3 Frog Gang crooks flying offscreen while Big Ribba stays!
+  const ribbaActor = world.cutsceneActors[3];
+  world.particles.spawnSparkBurst(gx, gy, '#ffcf56', 36);
+  world.particles.spawnSparkBurst(gx, gy, '#63e6a8', 28);
+  world.triggerShake(26, 0.75);
+  world.triggerFlash('#63e6a8', 0.45);
+  world.cutsceneActors = ribbaActor ? [ribbaActor] : [];
+
+  await dialogue.say([
+    {
+      speaker: 'SLICK TOADY (FLYING INTO ORBIT)',
+      portrait: 'frog_gang',
+      mood: 'shocked',
+      voice: 'frog',
+      text: 'AAAAHHHHH!! ABORT!! ABORT!! BIG RIBBA QUIT THE GANG!! WE’RE BLASTING OFF AGAIN, RIBBITTTTT!!',
+    },
+    {
+      speaker: 'BIG RIBBA (TITAN BULLFROG)',
+      portrait: 'big_ribba',
+      mood: 'neutral',
+      voice: 'troll',
+      text: `Whew! Sorry about those knuckleheads, little boss. Name’s {gold}BIG RIBBA{/}—biggest bullfrog in the entire Woodlands. If you’re marching out to smash that Null Knight for {cyan}${fallen}{/}... you need a real heavyweight on your squad. I’m joining your crew!!`,
+    },
+    {
+      speaker: 'LIVY',
+      portrait: 'livy',
+      mood: 'smirk',
+      voice: 'rowan',
+      text: 'A giant bullfrog bigger than Grumblegut just launched his whole gang into the sky and joined our team?! Oh, The Null Knight is SO screwed.',
+    },
+  ]);
+
+  store.game.flags.ch4FrogGangCleared = true;
+  store.game.flags.bigRibbaJoined = true;
+  store.addFriend({
+    id: 'ff_big_ribba',
+    name: 'Big Ribba',
+    sprite: 'big_ribba',
+    portrait: 'big_ribba',
+    voice: 'troll',
+    atk: 26,
+    moveName: 'Colossal Bullfrog Body-Slam',
+    color: '#63e6a8',
+  });
+  world.cutsceneActors = [];
+  audio.playSaveChime();
+  world.updateHUD();
+  world.autoSave(false);
+  modals.showSaveToast('🐸 BIG RIBBA JOINED YOUR CREW! (+26 ATK TITAN BULLFROG!)');
+  store.addJournal(
+    'CHAPTER IV: Ambushed by the Frog Gang while leaving the kingdom—their massive heavyweight BIG RIBBA (even bigger than Grumblegut!) turned on the crooks, blasted them away, and joined our crew (+26 ATK)!'
+  );
+
+  // Return false so Rowan sees Big Ribba towering right behind the squad; stepping forward again leaves smoothly!
+  return false;
+}
+
 export const FROG_KINGDOM_ROOMS = {
   // ==========================================================================
   // ZONE 12: CHAPTER IV OPENING — THE ASHEN THRESHOLD (TRAGEDY & CHOICE!)
@@ -280,6 +438,9 @@ export const FROG_KINGDOM_ROOMS = {
       // GRAND OUTER CASTLE PASSWORD GATE (Closed until "Livy" password is entered!)
       { kind: 'royal_outer_gate', x: 1200, y: 916, isOpen: false, condition: (st) => !st.game.flags.ch4CastleGateUnlocked },
       { kind: 'royal_outer_gate', x: 1200, y: 916, isOpen: true, condition: (st) => Boolean(st.game.flags.ch4CastleGateUnlocked) },
+      // OPTIONAL MISSION #1: ROYAL GOLDEN SEWER GRATE (Unlocked by Plumber Lord Croakwell!)
+      { kind: 'sewer_grate', x: 905, y: 1185, isOpen: false, condition: (st) => !st.game.flags.ch4SewerUnlocked },
+      { kind: 'sewer_grate', x: 905, y: 1185, isOpen: true, condition: (st) => Boolean(st.game.flags.ch4SewerUnlocked) },
     ],
     houses: [
       {
@@ -873,21 +1034,111 @@ export const FROG_KINGDOM_ROOMS = {
         },
       },
       {
+        // OPTIONAL MISSION #1 UNLOCKER: PLUMBER LORD CROAKWELL (OPENS THE ROYAL GOLDEN SEWERS!)
+        id: 'frog_plumber_croakwell',
+        sprite: 'frog_merchant',
+        x: 825,
+        y: 1185,
+        prompt: 'TALK TO LORD CROAKWELL (SEWER MISSION)',
+        onInteract: async ({ store, dialogue, world }) => {
+          if (!store.game.flags.ch4SewerUnlocked) {
+            await dialogue.say([
+              {
+                speaker: 'LORD CROAKWELL (ROYAL MASTER PLUMBER)',
+                portrait: 'frog_merchant',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'Psst! Hey there, brave travelers! Saw you peeking at Lord Hopper’s {gold}9,999 Gold{/} potions and {gold}99,999 Gold{/} Diamond Crownblade, ribbit!',
+              },
+              {
+                speaker: 'LORD CROAKWELL (ROYAL MASTER PLUMBER)',
+                portrait: 'frog_merchant',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'Want to actually afford everything in the Royal Frog Kingdom?! Half the Royal Treasury’s golden coins drop straight down our grates into the {cyan}ROYAL GOLDEN SEWERS{/} right beneath my boots!',
+              },
+              {
+                speaker: 'LORD CROAKWELL (ROYAL MASTER PLUMBER)',
+                portrait: 'frog_merchant',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'Completely optional—you don’t HAVE to go down there—but if you want over {gold}100,000+ GOLD{/} before fighting the Null Knight, I’ll pop the brass manhole hatch open for you right now, ribbit!',
+              },
+            ]);
+            store.game.flags.ch4SewerUnlocked = true;
+            audio.playSaveChime();
+            world.triggerFlash('#63e6a8', 0.35);
+            world.autoSave(false);
+            modals.showSaveToast('🪙 OPTIONAL MISSION: ROYAL GOLDEN SEWERS UNLOCKED!');
+            store.addJournal('OPTIONAL CH IV MISSION: Lord Croakwell opened the Royal Golden Sewers grate! Explore underground to collect 100,000+ Gold and afford the Frog Kingdom shop!');
+          } else {
+            await dialogue.say([
+              {
+                speaker: 'LORD CROAKWELL (ROYAL MASTER PLUMBER)',
+                portrait: 'frog_merchant',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'The {cyan}Royal Golden Sewer Grate{/} right next to me is wide open! Climb down to scoop up sunken royal gold piles and spin the big Golden Overflow Valve at the east end, ribbit!',
+              },
+            ]);
+          }
+        },
+      },
+      {
         id: 'frog_countess_hopperton',
         sprite: 'frog_noble',
         x: 1030,
         y: 1045,
-        prompt: 'TALK TO COUNTESS HOPPERTON',
-        onInteract: async ({ dialogue }) => {
-          await dialogue.say([
-            {
-              speaker: 'COUNTESS HOPPERTON',
-              portrait: 'frog_noble',
-              mood: 'neutral',
-              voice: 'frog',
-              text: 'Oh, you poor dears look utterly exhausted! Nobody here is going to tease you about a single copper—we believe true royalty is measured in kindness, not pockets! Have you seen the {cyan}Memorial Lily Gardens{/} to the west?',
-            },
-          ]);
+        prompt: 'TALK TO COUNTESS HOPPERTON (SIDE MISSION)',
+        onInteract: async ({ store, dialogue, world }) => {
+          if (store.game.flags.ch4TiaraReturned) {
+            await dialogue.say([
+              {
+                speaker: 'COUNTESS HOPPERTON',
+                portrait: 'frog_noble',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'My darling Emerald Tiara gleams brighter than ever thanks to you! Good luck out past the East Gate, sweet heroes, ribbit!',
+              },
+            ]);
+          } else if (store.game.flags.ch4TiaraFound) {
+            store.game.flags.ch4TiaraReturned = true;
+            store.addGold(15000);
+            store.game.player.def += 4;
+            audio.playCoin();
+            audio.playSaveChime();
+            world.updateHUD();
+            world.autoSave(false);
+            modals.showSaveToast('💎 TIARA RETURNED! (+15,000 G & +4 DEF!)');
+            await dialogue.say([
+              {
+                speaker: 'COUNTESS HOPPERTON',
+                portrait: 'frog_noble',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'OH!! MY LOST {cyan}ROYAL EMERALD TIARA{/}!! You actually found it in the Memorial Lily Gardens! Please accept {gold}15,000 Gold{/} and my blessed Royal Silk Charm ({cyan}+4 DEF{/}), ribbit!!',
+              },
+            ]);
+            store.addJournal('OPTIONAL CH IV MISSION COMPLETE: Returned Countess Hopperton’s Emerald Tiara (+15,000 G, +4 DEF)!');
+          } else {
+            store.game.flags.ch4TiaraQuestStarted = true;
+            await dialogue.say([
+              {
+                speaker: 'COUNTESS HOPPERTON',
+                portrait: 'frog_noble',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'Oh, you poor dears look utterly exhausted! Nobody here would ever tease you about coins—in fact, if you want an optional side job, I dropped my sparkling {cyan}Emerald Tiara{/} over in the {gold}West Lily Gardens{/}!',
+              },
+              {
+                speaker: 'COUNTESS HOPPERTON',
+                portrait: 'frog_noble',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'No pressure at all—only if you feel like exploring! Bring it back to me and I’ll happily gift you {gold}15,000 Gold{/} plus a {cyan}+4 DEF Royal Charm{/}, ribbit!',
+              },
+            ]);
+          }
         },
       },
       {
@@ -904,7 +1155,7 @@ export const FROG_KINGDOM_ROOMS = {
               mood: 'neutral',
               voice: 'frog',
               text: store.game.flags.ch4RoyalBlessing
-                ? 'King Ribbert’s {gold}Royal Frog Blessing{/} shines upon you! The East Gate to {red}The Void-Eater’s Sanctum{/} is wide open. Give that Null Knight hell—uh, give him royal justice, ribbit!'
+                ? 'King Ribbert’s {gold}Royal Frog Blessing{/} shines upon you! The East Gate to {red}The Void-Eater’s Sanctum{/} is wide open—watch out for that pesky Frog Gang hanging around the exit road, ribbit!'
                 : 'Unlock the outer castle gate up north, pass security at {gold}King Ribbert IV’s Mega-Castle{/}, and ask for his blessing! It’s the only thing that cracks The Null Knight’s anti-god armor.',
             },
           ]);
@@ -958,7 +1209,30 @@ export const FROG_KINGDOM_ROOMS = {
       { x: 1847, y: 1265, w: 66, h: 185 },
     ],
     portals: [
-      { x: 1110, y: 1785, w: 180, h: 60, toRoom: 'ch4_ashen_gate', toX: 520, toY: 130, color: '#ff2442', label: '▼ ASHEN THRESHOLD' },
+      {
+        x: 1110,
+        y: 1785,
+        w: 180,
+        h: 60,
+        toRoom: 'ch4_ashen_gate',
+        toX: 520,
+        toY: 130,
+        color: '#ff2442',
+        label: '▼ ASHEN THRESHOLD',
+        onBeforeEnter: (ctx) => triggerFrogGangAmbush({ ...ctx, exitDir: 'south' }),
+      },
+      {
+        x: 873,
+        y: 1162,
+        w: 64,
+        h: 46,
+        toRoom: 'frog_golden_sewers',
+        toX: 195,
+        toY: 470,
+        color: '#63e6a8',
+        label: '▼ ROYAL GOLDEN SEWERS',
+        condition: (st) => Boolean(st.game.flags.ch4SewerUnlocked),
+      },
       {
         x: 1152,
         y: 582,
@@ -987,6 +1261,7 @@ export const FROG_KINGDOM_ROOMS = {
         color: '#ff2442',
         label: '▶ VOID-EATER SANCTUM (CH IV BOSS)',
         condition: (st) => st.game.flags.ch4RoyalBlessing,
+        onBeforeEnter: (ctx) => triggerFrogGangAmbush({ ...ctx, exitDir: 'east' }),
       },
     ],
   },
@@ -1510,24 +1785,68 @@ export const FROG_KINGDOM_ROOMS = {
         sprite: 'frog_guard',
         x: 380,
         y: 250,
-        prompt: 'TALK TO COMMANDER POND',
-        onInteract: async ({ dialogue }) => {
-          await dialogue.say([
+        prompt: 'TALK TO COMMANDER POND (OPTIONAL DRILL)',
+        onInteract: async ({ store, dialogue, world }) => {
+          if (store.game.flags.ch4KnightDrillDone) {
+            await dialogue.say([
+              {
+                speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
+                portrait: 'frog_guard',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'Honorary Royal Knight Rowan! Your stance is rock-solid—go show that Null Knight what Frog Kingdom discipline looks like, ribbit!',
+              },
+            ]);
+            return;
+          }
+
+          const pick = await dialogue.say([
             {
               speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
               portrait: 'frog_guard',
               mood: 'neutral',
               voice: 'frog',
-              text: 'Welcome to the Royal Knights’ Keep! We train all day so every guard standing outside King Ribbert’s Mega-Castle and inside his Throne Room is polite, sharp, and unbeatable, ribbit!',
-            },
-            {
-              speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
-              portrait: 'frog_guard',
-              mood: 'neutral',
-              voice: 'frog',
-              text: 'Don’t forget—if you haven’t been searched at the northern Mega-Castle gates yet, talk to Captain Sir Ribbsalot right in front of the red carpet!',
+              text: 'Welcome to the Royal Knights’ Keep! Completely optional—if you want to sharpen up before facing The Null Knight, care to join our {gold}Royal Knight Readiness Drill{/} for {cyan}+10,000 Gold, +6 MAX HP & +3 ATK{/}?',
+              choices: [
+                { label: '⚔ Accept Optional Royal Knight Drill (+10,000 G, +6 HP, +3 ATK)', value: 'drill' },
+                { label: 'Maybe later, thanks!', value: 'skip' },
+              ],
             },
           ]);
+
+          if (pick === 'drill') {
+            store.game.flags.ch4KnightDrillDone = true;
+            store.addGold(10000);
+            store.game.player.maxHp += 6;
+            store.game.player.hp = store.game.player.maxHp;
+            store.game.player.atk += 3;
+            audio.playSaveChime();
+            audio.playCoin();
+            world.triggerFlash('#2cf4ff', 0.35);
+            world.updateHUD();
+            world.autoSave(false);
+            modals.showSaveToast('⚔ ROYAL KNIGHT DRILL COMPLETE! (+10,000 G, +6 HP, +3 ATK!)');
+            await dialogue.say([
+              {
+                speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
+                portrait: 'frog_guard',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'MAGNIFICENT FOOTWORK!! Parries, dodges, and lily-leaps like a true champion! Accept this {gold}10,000 Gold Royal Stipend{/} plus permanent battle conditioning ({cyan}+6 MAX HP, +3 ATK{/}), ribbit!',
+              },
+            ]);
+            store.addJournal('OPTIONAL CH IV MISSION COMPLETE: Passed Commander Pond’s Royal Knight Readiness Drill (+10,000 G, +6 Max HP, +3 ATK)!');
+          } else {
+            await dialogue.say([
+              {
+                speaker: 'COMMANDER POND (ROYAL KNIGHT ORDER)',
+                portrait: 'frog_guard',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'No rush at all—it’s 100% optional! Come back anytime if you want extra training or gold, ribbit!',
+              },
+            ]);
+          }
         },
       },
       {
@@ -1543,7 +1862,7 @@ export const FROG_KINGDOM_ROOMS = {
               portrait: 'frog_guard',
               mood: 'neutral',
               voice: 'frog',
-              text: 'One day I’m gonna stand right next to King Ribbert’s giant golden throne! Until then I’m polishing helmets for the eight Throne Knights!',
+              text: 'One day I’m gonna stand right next to King Ribbert’s giant golden throne! Also—heard Plumber Lord Croakwell by the southwest fountain knows how to open the Royal Golden Sewers for insane piles of coins!',
             },
           ]);
         },
@@ -1559,7 +1878,7 @@ export const FROG_KINGDOM_ROOMS = {
   },
 
   // ==========================================================================
-  // ROYAL SIDE AREA: MEMORIAL LILY GARDENS (HONOR YOUR FALLEN FRIEND!)
+  // ROYAL SIDE AREA: MEMORIAL LILY GARDENS (HONOR YOUR FALLEN FRIEND + TIARA!)
   // ==========================================================================
   frog_royal_gardens: {
     id: 'frog_royal_gardens',
@@ -1578,6 +1897,7 @@ export const FROG_KINGDOM_ROOMS = {
     ],
     props: [
       { kind: 'monolith', x: 420, y: 340 },
+      { kind: 'emerald_tiara', x: 690, y: 360, condition: (st) => !st.game.flags.ch4TiaraFound },
     ],
     trees: [
       { x: 160, y: 165, scale: 1.35, rimColor: 'rgba(255, 207, 86, 0.5)' },
@@ -1593,6 +1913,24 @@ export const FROG_KINGDOM_ROOMS = {
       { x: 540, y: 455, color: '#ffcf56', scale: 1.15 },
     ],
     interactables: [
+      {
+        x: 690,
+        y: 360,
+        prompt: 'PICK UP LOST EMERALD TIARA',
+        condition: (st) => !st.game.flags.ch4TiaraFound,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4TiaraFound = true;
+          audio.playCoin();
+          world.triggerFlash('#63e6a8', 0.3);
+          world.autoSave(false);
+          modals.showSaveToast('💎 FOUND COUNTESS HOPPERTON’S EMERALD TIARA!');
+          await dialogue.say([
+            {
+              text: 'You picked up {cyan}Countess Hopperton’s Lost Emerald Tiara{/} sparkling among the lilies! Bring it back to her by the central Frog Kingdom plaza for {gold}15,000 Gold & +4 DEF{/}!',
+            },
+          ]);
+        },
+      },
       {
         x: 420,
         y: 360,
@@ -1622,7 +1960,7 @@ export const FROG_KINGDOM_ROOMS = {
             world.updateHUD();
             await dialogue.say([
               {
-                text: 'A polite note on the chest reads: "For weary travelers — 150 Gold & a Grand Lantern Elixir!" (Still 9,849 G short of a basic Royal Frog potion, haha!)',
+                text: 'A polite note on the chest reads: "For weary travelers — 150 Gold & a Grand Lantern Elixir!" (Psst—talk to Plumber Lord Croakwell in the kingdom if you want the 100,000+ Gold Royal Sewers!)',
               },
             ]);
           } else {
@@ -1640,6 +1978,252 @@ export const FROG_KINGDOM_ROOMS = {
     ],
     portals: [
       { x: 990, y: 290, w: 60, h: 140, toRoom: 'ch4_frog_kingdom', toX: 120, toY: 1050, color: '#ffcf56', label: '▶ FROG KINGDOM' },
+    ],
+  },
+
+  // ==========================================================================
+  // OPTIONAL CHAPTER IV DUNGEON: THE ROYAL GOLDEN SEWERS (111,000+ GOLD!)
+  //   • Unlocked by talking to Plumber Lord Croakwell in the Frog Kingdom!
+  //   • Lets players collect massive piles of fallen Royal Treasury gold so
+  //     they can ACTUALLY AFFORD the 9,999 G potions & 99,999 G Diamond Sword!
+  // ==========================================================================
+  frog_golden_sewers: {
+    id: 'frog_golden_sewers',
+    name: 'CH IV — THE ROYAL GOLDEN SEWERS',
+    width: 1360,
+    height: 940,
+    floorStyle: 'royal_sewer',
+    musicMood: 'glade',
+    ambientTint: { r: 10, g: 52, b: 48 },
+    sporePalette: ['#ffcf56', '#63e6a8', '#2cf4ff'],
+    paths: [
+      // West Entry Stone Platform
+      { x: 110, y: 360, w: 225, h: 220, r: 14 },
+      // Central Main Sewer Bridge (West -> Deep East Overflow Valve!)
+      { x: 110, y: 410, w: 1150, h: 120, r: 12 },
+      // North Sunken Gold Walkway
+      { x: 360, y: 185, w: 880, h: 110, r: 12 },
+      // South Sunken Gold Walkway
+      { x: 360, y: 655, w: 880, h: 110, r: 12 },
+      // West & East Vertical Canal Cross-Bridges
+      { x: 420, y: 190, w: 100, h: 570, r: 10 },
+      { x: 960, y: 190, w: 100, h: 570, r: 10 },
+    ],
+    props: [
+      // 6 Sparkling Sunken Royal Gold Coin Piles (56,000 G total!)
+      { kind: 'gold_pile', x: 415, y: 235, condition: (st) => !st.game.flags.ch4SewerCoins1 },
+      { kind: 'gold_pile', x: 740, y: 235, condition: (st) => !st.game.flags.ch4SewerCoins2 },
+      { kind: 'gold_pile', x: 1160, y: 235, condition: (st) => !st.game.flags.ch4SewerCoins3 },
+      { kind: 'gold_pile', x: 415, y: 710, condition: (st) => !st.game.flags.ch4SewerCoins4 },
+      { kind: 'gold_pile', x: 740, y: 710, condition: (st) => !st.game.flags.ch4SewerCoins5 },
+      { kind: 'gold_pile', x: 1160, y: 710, condition: (st) => !st.game.flags.ch4SewerCoins6 },
+      // Giant Golden Treasury Overflow Valve at East End (+55,000 G Jackpot!)
+      { kind: 'golden_valve', x: 1195, y: 470, isOpen: false, condition: (st) => !st.game.flags.ch4SewerVaultOpened },
+      { kind: 'golden_valve', x: 1195, y: 470, isOpen: true, condition: (st) => Boolean(st.game.flags.ch4SewerVaultOpened) },
+    ],
+    saveLanterns: [
+      {
+        x: 240,
+        y: 392,
+        isSave: true,
+        prompt: 'SEWER LANTERN (SAVE & HEAL)',
+        flavor: 'Even the Royal Frog Sewers sparkle with fallen gold coins and minty lily water! {gold}(HP restored.){/}',
+      },
+    ],
+    interactables: [
+      {
+        x: 415,
+        y: 235,
+        prompt: 'COLLECT SUNKEN ROYAL COINS (+5,000 G)',
+        condition: (st) => !st.game.flags.ch4SewerCoins1,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerCoins1 = true;
+          store.addGold(5000);
+          audio.playCoin();
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('🪙 +5,000 GOLD SCOOPED FROM THE SEWER!');
+          await dialogue.say([{ text: 'You scooped up a gleaming mound of dropped Royal Treasury coins! {gold}(+5,000 Gold!){/}' }]);
+        },
+      },
+      {
+        x: 740,
+        y: 235,
+        prompt: 'COLLECT SUNKEN ROYAL COINS (+8,000 G)',
+        condition: (st) => !st.game.flags.ch4SewerCoins2,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerCoins2 = true;
+          store.addGold(8000);
+          audio.playCoin();
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('🪙 +8,000 GOLD SCOOPED!');
+          await dialogue.say([{ text: 'A whole velvet sack of royal pond-ducats wedged behind a brass pipe! {gold}(+8,000 Gold!){/}' }]);
+        },
+      },
+      {
+        x: 1160,
+        y: 235,
+        prompt: 'COLLECT SUNKEN ROYAL COINS (+12,000 G)',
+        condition: (st) => !st.game.flags.ch4SewerCoins3,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerCoins3 = true;
+          store.addGold(12000);
+          audio.playCoin();
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('🪙 +12,000 GOLD SCOOPED!');
+          await dialogue.say([{ text: 'Massive solid-gold frog medallions glittering by the north aqueduct! {gold}(+12,000 Gold!){/}' }]);
+        },
+      },
+      {
+        x: 415,
+        y: 710,
+        prompt: 'COLLECT SUNKEN ROYAL COINS (+6,000 G)',
+        condition: (st) => !st.game.flags.ch4SewerCoins4,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerCoins4 = true;
+          store.addGold(6000);
+          audio.playCoin();
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('🪙 +6,000 GOLD SCOOPED!');
+          await dialogue.say([{ text: 'Dozens of shimmering royal gold bars stacked neatly on the south canal ledge! {gold}(+6,000 Gold!){/}' }]);
+        },
+      },
+      {
+        x: 740,
+        y: 710,
+        prompt: 'COLLECT SUNKEN ROYAL COINS (+10,000 G)',
+        condition: (st) => !st.game.flags.ch4SewerCoins5,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerCoins5 = true;
+          store.addGold(10000);
+          audio.playCoin();
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('🪙 +10,000 GOLD SCOOPED!');
+          await dialogue.say([{ text: 'An overflowing gilded chest washed down from King Ribbert’s Mega-Castle! {gold}(+10,000 Gold!){/}' }]);
+        },
+      },
+      {
+        x: 1160,
+        y: 710,
+        prompt: 'COLLECT SUNKEN ROYAL COINS (+15,000 G)',
+        condition: (st) => !st.game.flags.ch4SewerCoins6,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerCoins6 = true;
+          store.addGold(15000);
+          audio.playCoin();
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('🪙 +15,000 GOLD SCOOPED!');
+          await dialogue.say([{ text: 'A towering mountain of 24-karat lily coins! Lord Hopper’s shop is looking affordable now! {gold}(+15,000 Gold!){/}' }]);
+        },
+      },
+      {
+        x: 1195,
+        y: 470,
+        prompt: 'TURN GOLDEN TREASURY OVERFLOW VALVE (+55,000 G!)',
+        condition: (st) => !st.game.flags.ch4SewerVaultOpened,
+        onInteract: async ({ store, dialogue, world }) => {
+          store.game.flags.ch4SewerVaultOpened = true;
+          store.addGold(55000);
+          store.addItem('royal_cheap_potion', 1);
+          audio.playSaveChime();
+          audio.playCoin();
+          world.triggerShake(14, 0.55);
+          world.triggerFlash('#ffcf56', 0.45);
+          world.particles.spawnSparkBurst(1195, 455, '#ffcf56', 44);
+          world.updateHUD();
+          world.autoSave(false);
+          modals.showSaveToast('👑 TREASURY OVERFLOW JACKPOT! +55,000 GOLD!');
+          await dialogue.say([
+            {
+              speaker: 'ROYAL TREASURY OVERFLOW PIPE',
+              mood: 'neutral',
+              voice: 'narrator',
+              text: '*CLANK! WHOOOOSH!!* You cranked the giant golden valve—a waterfall of glittering Royal Frog coins erupts straight into your pockets! {gold}(+55,000 Gold & 1x Basic Royal Lily-Drop!){/}',
+            },
+            {
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'Holy jackpot!! We can literally march straight into Lord Hopper’s Apothecary Castle and buy out the whole damn Frog Kingdom now!',
+            },
+          ]);
+          store.addJournal('OPTIONAL CH IV MISSION COMPLETE: Raided the Royal Golden Sewers & cracked the Treasury Overflow Valve (+111,000 Gold total available)!');
+        },
+      },
+    ],
+    npcs: [
+      {
+        id: 'frog_sewer_sir_squelch',
+        sprite: 'frog_noble',
+        x: 305,
+        y: 465,
+        prompt: 'TALK TO SIR SQUELCH (SEWER GUIDE + EXTRA COINS)',
+        onInteract: async ({ store, dialogue, world }) => {
+          const pick = await dialogue.say([
+            {
+              speaker: 'SIR SQUELCH (ROYAL SEWER KEEPER)',
+              portrait: 'frog_noble',
+              mood: 'neutral',
+              voice: 'frog',
+              text: 'Welcome down to the {gold}Royal Golden Sewers{/}, ribbit! Check the north and south walkways for 6 huge coin piles, and crank the giant {gold}Golden Overflow Valve{/} all the way east for a {cyan}55,000 Gold{/} jackpot!',
+              choices: [
+                { label: '🪙 Scoop loose coins from the drain (+3,000 G)', value: 'scoop' },
+                { label: 'Thanks for the tip!', value: 'leave' },
+              ],
+            },
+          ]);
+          if (pick === 'scoop') {
+            store.addGold(3000);
+            audio.playCoin();
+            world.updateHUD();
+            modals.showSaveToast('🪙 +3,000 GOLD FROM THE SEWER DRAIN!');
+            await dialogue.say([
+              {
+                speaker: 'SIR SQUELCH (ROYAL SEWER KEEPER)',
+                portrait: 'frog_noble',
+                mood: 'neutral',
+                voice: 'frog',
+                text: 'Hahaha, look at all those shiny coins! Come scoop anytime you need extra shopping money for Lord Hopper’s Apothecary Castle, ribbit!',
+              },
+            ]);
+          }
+        },
+      },
+    ],
+    colliders: [
+      // Outer sewer brick walls
+      { x: 0, y: 0, w: 1360, h: 178 },
+      { x: 0, y: 772, w: 1360, h: 168 },
+      { x: 0, y: 0, w: 105, h: 940 },
+      { x: 1265, y: 0, w: 95, h: 940 },
+      // Recessed emerald canal water basins (walk only on raised stone bridges & walkways!)
+      { x: 105, y: 178, w: 250, h: 178 },
+      { x: 105, y: 584, w: 250, h: 188 },
+      { x: 335, y: 300, w: 80, h: 106 },
+      { x: 335, y: 534, w: 80, h: 116 },
+      { x: 525, y: 300, w: 430, h: 106 },
+      { x: 525, y: 534, w: 430, h: 116 },
+      { x: 1065, y: 300, w: 200, h: 106 },
+      { x: 1065, y: 534, w: 200, h: 116 },
+    ],
+    portals: [
+      {
+        x: 118,
+        y: 420,
+        w: 58,
+        h: 100,
+        toRoom: 'ch4_frog_kingdom',
+        toX: 905,
+        toY: 1240,
+        color: '#ffcf56',
+        label: '▲ CLIMB UP TO FROG KINGDOM',
+      },
     ],
   },
 

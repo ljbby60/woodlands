@@ -357,6 +357,40 @@ export class OwnerAccountController {
         },
       },
       {
+        label: '🪙 WARP: ROYAL GOLDEN SEWERS (111,000+ G FARM!)',
+        extraClass: 'active-toggle',
+        onClick: () => {
+          store.game.chapter = 4;
+          store.markPreviousChapterBossesCleared(4);
+          store.game.flags.ch4TragedySeen = true;
+          store.game.flags.ch4SewerUnlocked = true;
+          this.closePanel();
+          this.cb.warpToRoom('frog_golden_sewers', 195, 470);
+        },
+      },
+      {
+        label: '🐸 WARP: EAST EXIT (FROG GANG + BIG RIBBA JOIN!)',
+        extraClass: 'boss-btn',
+        onClick: () => {
+          store.game.chapter = 4;
+          store.markPreviousChapterBossesCleared(4);
+          store.game.flags.ch4TragedySeen = true;
+          store.game.flags.ch4RoyalBlessing = true;
+          if (!store.game.flags.ch4SavedAlly) {
+            store.game.flags.ch4SavedAlly = 'troll';
+            store.game.flags.ch4FallenAlly = 'pip';
+          }
+          if (!store.hasFriend('ff_livy')) {
+            store.addFriend({ id: 'ff_livy', name: 'Livy', sprite: 'livy', portrait: 'livy', voice: 'rowan', atk: 15, moveName: 'Twin-Blade Crimson Rush', color: '#ff2442' });
+          }
+          if (store.game.flags.ch4SavedAlly === 'troll' && !store.hasFriend('ff_troll')) {
+            store.addFriend({ id: 'ff_troll', name: 'Grumblegut', sprite: 'bridge_troll', portrait: 'bridge_troll', voice: 'troll', atk: 20, moveName: 'Titan Timber Smash', color: '#63e6a8' });
+          }
+          this.closePanel();
+          this.cb.warpToRoom('ch4_frog_kingdom', 2195, 1050);
+        },
+      },
+      {
         label: '⚔ FIGHT: THE NULL KNIGHT (CH IV BOSS)',
         extraClass: 'boss-btn',
         onClick: () => {

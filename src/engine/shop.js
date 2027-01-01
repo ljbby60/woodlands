@@ -5,8 +5,8 @@
 
 import { audio } from './audio.js';
 import { store } from './state.js';
-import { ITEMS, SHOP_STOCK } from '../content/chapter1/items.js?v=20270101v10';
-import { renderDetailedPortrait } from './characters.js?v=20270101v10';
+import { ITEMS, SHOP_STOCK } from '../content/chapter1/items.js?v=20270101v11';
+import { renderDetailedPortrait } from './characters.js?v=20270101v11';
 import { modals } from './ui_modals.js';
 
 class ShopController {

@@ -859,6 +859,47 @@ const NULL_KNIGHT_SPRITE = [
   '....kkkk......kkkk..kkk.',
 ];
 
+// CH4 FROG GANG THUG (Street-tough Lilypad Syndicate frog w/ red bandana, shades & gold chain!)
+const FROG_GANG_SPRITE = [
+  '.....kkRRRRRRkk.....',
+  '....kRRRRRRRRRRk....',
+  '...kTTkkkkkkkkTTk...',
+  '...kTTkddkkddkTTk...',
+  '...kTTTTTTTTTTTTk...',
+  '....kTTkLLLLkTTk....',
+  '...kkddddddddddkk...',
+  '..kddkddGGGGddkddk..',
+  '..kTTkddkGGkddkTTk..',
+  '...kk.kddddddk.kk...',
+  '.....kTTk..kTTk.....',
+  '....kddk....kddk....',
+  '....kkk......kkk....',
+];
+
+// CH4 TITAN BULLFROG: BIG RIBBA (EVEN BIGGER THAN GRUMBLEGUT! Colossal muscular bullfrog w/ shades, red bandana & huge gold chain!)
+const BIG_RIBBA_SPRITE = [
+  '......kkkRRRRRRkkk......',
+  '....kkRRRRRRRRRRRRkk....',
+  '...kTTLLkkkkkkkkLLTTk...',
+  '..kTTkkddddkkddddkkTTk..',
+  '..kTTkddwwdkkdwwddkTTk..',
+  '..kTTTTTTTTTTTTTTTTTTk..',
+  '..kTTTLLkkkkkkkkLLTTTk..',
+  '...kTTTLLLLLLLLLLTTTk...',
+  '..kkTTTGGGGGGGGGGTTTkk..',
+  '.kTTTTkGGLLLLLLGGkTTTTk.',
+  'kTTTTTkGLLLLLLLLGkTTTTTk',
+  'kTTTTTkGGLLGGLLGGkTTTTTk',
+  'kTTLLTk.kGGGGGk..kTLLTTk',
+  '.kTTTTk.kTTTTTTk.kTTTTk.',
+  '..kkkk.kTTTTTTTTk.kkkk..',
+  '......kTTTkkkkTTTk......',
+  '.....kTTTk....kTTTk.....',
+  '....kTTTTk....kTTTTk....',
+  '...kTTLLTk....kTLLTTk...',
+  '...kkkkkk......kkkkkk...',
+];
+
 // ============================================================================
 // EXPRESSIVE PIXEL-ART DIALOGUE PORTRAITS (Undertale / Deltarune Spirit!)
 // ============================================================================
@@ -1331,6 +1372,39 @@ export function renderDetailedPortrait(ctx, who, mood, t, talkOpen) {
     put(15, 9, 2, 9, '#ff2442');
     put(4, 23, 24, 9, '#0d101a');
     put(10, 24, 12, 6, '#b80f2a');
+  } else if (who === 'big_ribba') {
+    // BIG RIBBA — Colossal muscular Titan Bullfrog w/ crimson bandana, dark shades & huge gold chain!
+    put(3, 1, 26, 6, '#c91438');
+    put(5, 2, 22, 2, '#ff2442');
+    put(27, 4, 4, 5, '#c91438');
+    put(2, 7, 28, 16, '#2bb86e');
+    put(1, 13, 30, 8, '#38d984');
+    put(6, 17, 20, 6, '#b8f5c8');
+    put(4, 9, 10, 5, '#0b0e18');
+    put(18, 9, 10, 5, '#0b0e18');
+    put(14, 10, 4, 2, '#ffcf56');
+    put(6, 10, 3, 1, '#2cf4ff');
+    put(20, 10, 3, 1, '#2cf4ff');
+    put(8, 17, 16, talkOpen ? 4 : 2, '#121521');
+    if (talkOpen) put(10, 19, 12, 2, '#ff6b81');
+    put(0, 23, 32, 9, '#229c5b');
+    put(7, 23, 18, 9, '#b8f5c8');
+    put(7, 24, 18, 3, '#ffcf56');
+    put(12, 27, 8, 4, '#ffcf56');
+    put(14, 28, 4, 2, '#ff2442');
+  } else if (who === 'frog_gang') {
+    // FROG GANG CROOK — Cocky Lilypad Syndicate street frog w/ red bandana & dark shades!
+    put(6, 2, 20, 6, '#b80f2a');
+    put(25, 5, 4, 4, '#b80f2a');
+    put(5, 8, 22, 14, '#38a85e');
+    put(7, 10, 8, 4, '#0c0f1a');
+    put(17, 10, 8, 4, '#0c0f1a');
+    put(15, 11, 2, 2, '#ffcf56');
+    put(9, 11, 2, 1, '#ffcf56');
+    put(19, 11, 2, 1, '#ffcf56');
+    put(10, 17, 12, talkOpen ? 3 : 2, '#121521');
+    put(4, 22, 24, 10, '#1c2030');
+    put(10, 23, 12, 3, '#ffcf56');
   } else {
     // THE LISTENER — Cluster of blinking glowing pixel eyes in the dark!
     const eyes = [
@@ -1356,6 +1430,7 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
   ctx.translate(ent.x, ent.y);
 
   // Ground shadow
+  const isTitan = sprite === 'big_ribba';
   const isBig =
     sprite === 'warden' ||
     sprite === 'duchess' ||
@@ -1366,10 +1441,19 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     sprite === 'briar_executioner' ||
     sprite === 'abyssal_colossus' ||
     sprite === 'null_knight' ||
+    sprite === 'bridge_troll' ||
     sprite === 'frog_king';
   ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
   ctx.beginPath();
-  ctx.ellipse(0, 8, isBig ? 30 : 16, isBig ? 10 : 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    0,
+    isTitan ? 12 : 8,
+    isTitan ? 46 : isBig ? 30 : 16,
+    isTitan ? 15 : isBig ? 10 : 6,
+    0,
+    0,
+    Math.PI * 2
+  );
   ctx.fill();
 
   const walkFrame = isMoving ? Math.floor(time * 8) % 4 : 0;
@@ -1575,6 +1659,25 @@ export function renderDetailedOverworldSprite(ctx, ent, sprite, time, isMoving =
     ctx.fill();
     const c = bakePixelGrid('frog_merchant', FROG_MERCHANT_SPRITE, P);
     drawPixelCanvas(ctx, c, 0, 8 + bob, 2.85, flipX);
+  } else if (sprite === 'frog_gang') {
+    const bob = Math.round(Math.abs(Math.sin(time * 4.4 + (ent.x || 0) * 0.04)) * -2.5);
+    const c = bakePixelGrid('frog_gang', FROG_GANG_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 8 + bob, 2.85, flipX);
+  } else if (sprite === 'big_ribba') {
+    // BIG RIBBA — COLOSSAL TITAN BULLFROG! Scale 4.8 (EVEN BIGGER & WIDER THAN GRUMBLEGUT!)
+    const bob = isMoving
+      ? Math.round(Math.abs(Math.sin(time * 7.5)) * -5)
+      : Math.round(Math.sin(time * 2.1) * 2.5);
+    const aura = ctx.createRadialGradient(0, -48, 6, 0, -48, 76);
+    aura.addColorStop(0, 'rgba(99, 230, 168, 0.36)');
+    aura.addColorStop(0.55, 'rgba(255, 207, 86, 0.18)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -48, 76, 0, Math.PI * 2);
+    ctx.fill();
+    const c = bakePixelGrid('big_ribba', BIG_RIBBA_SPRITE, P);
+    drawPixelCanvas(ctx, c, 0, 14 + bob, 4.8, flipX);
   } else if (sprite === 'null_knight') {
     const bob = Math.round(Math.sin(time * 2.2) * 3.5);
     const aura = ctx.createRadialGradient(0, -36, 4, 0, -36, 62);
