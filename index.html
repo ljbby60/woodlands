@@ -15,7 +15,7 @@
     content="WOODLANDS — A dark, mature, narrative-driven 2D RPG set in a bioluminescent pitch-black forest realm. Presented by LJSTUDIOS."
   />
   <title>WOODLANDS</title>
-  <link rel="manifest" href="./manifest.json?v=20270101v3" />
+  <link rel="manifest" href="./manifest.json?v=20270101v4" />
   <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,20 +24,12 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270101v3" />
+  <link rel="stylesheet" href="./styles.css?v=20270101v4" />
 </head>
 <body>
   <main id="game-shell" aria-label="Woodlands RPG">
     <!-- Primary Full-Screen HiDPI Canvas (Boot Intro, Title Fireflies, World, Battle Arena) -->
     <canvas id="game-canvas"></canvas>
-
-    <!-- TAP TO BEGIN (iOS / iPadOS Web Audio Unlock Gate) -->
-    <section id="unlock-overlay" class="overlay active" role="button" tabindex="0" aria-label="Tap to begin">
-      <div class="unlock-pulse">
-        <span class="unlock-ring"></span>
-        <p class="unlock-label">TAP TO BEGIN</p>
-      </div>
-    </section>
 
     <!-- SKIP INTRO BUTTON (Shown during boot warning & LJSTUDIOS intro) -->
     <button id="btn-skip-intro" class="skip-intro-btn hidden" aria-label="Skip Intro">
@@ -429,6 +421,6 @@
     <div id="fade-curtain"></div>
   </main>
 
-  <script type="module" src="./src/main.js?v=20270101v3"></script>
+  <script type="module" src="./src/main.js?v=20270101v4"></script>
 </body>
 </html>

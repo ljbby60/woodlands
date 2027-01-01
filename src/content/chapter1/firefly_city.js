@@ -307,8 +307,8 @@ export const FIREFLY_ROOMS = {
     paths: [
       // Main East-West Cobblestone Boulevard (leads EAST to Lantern Spire!)
       { x: 40, y: 710, w: 2020, h: 150, r: 24, color: 'rgba(46, 42, 46, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.35)' },
-      // Central North-South Grand Street
-      { x: 960, y: 340, w: 180, h: 1080, r: 24, color: 'rgba(46, 42, 46, 0.92)', edgeColor: 'rgba(255, 207, 86, 0.35)' },
+      // Central North-South Grand Street (leads straight SOUTH to the separate South Mission Exit!)
+      { x: 960, y: 340, w: 180, h: 1210, r: 24, color: 'rgba(46, 42, 46, 0.92)', edgeColor: 'rgba(99, 230, 168, 0.45)' },
       // North Market Row (Glimmer's Potions/Wands/Swords -> Police -> Hollis Clocks)
       { x: 260, y: 410, w: 1580, h: 120, r: 24, color: 'rgba(42, 39, 44, 0.9)', edgeColor: 'rgba(44, 244, 255, 0.28)' },
       // South Cottage Lane
@@ -322,6 +322,9 @@ export const FIREFLY_ROOMS = {
     ],
     bloodTrails: [
       { x: 1840, y: 1015, rx: 16, ry: 7, rot: -0.25, bright: true, drops: [[14, -6, 3]] },
+    ],
+    props: [
+      { kind: 'monolith', x: 1050, y: 885 },
     ],
     // 5 WALKABLE OLD-TIMEY BUILDINGS (No Car Shop!)
     houses: [
@@ -400,6 +403,8 @@ export const FIREFLY_ROOMS = {
       { x: 1420, y: 1210 },
       { x: 750, y: 425 },
       { x: 1360, y: 425 },
+      { x: 940, y: 1405 },
+      { x: 1160, y: 1405 },
     ],
     burnBarrels: [
       { x: 725, y: 1030 },
@@ -439,22 +444,24 @@ export const FIREFLY_ROOMS = {
       },
     ],
     interactables: [
-      // East Spire Gate reminder if player hasn't befriended Pip / 1 friend yet!
+      // Clear Plaza Mission Signpost pointing to BOTH separate exits leading to Chapter III!
       {
-        x: 1970,
-        y: 785,
-        prompt: 'EAST GATE (LANTERN SPIRE)',
-        condition: (st) => (st.game.partyFriends || []).length === 0,
-        onInteract: async ({ dialogue }) => {
-          await dialogue.say([
+        x: 1050,
+        y: 885,
+        prompt: 'NEXT MISSION SIGNPOST (→ CH III)',
+        onInteract: async ({ dialogue, world }) => {
+          const ch = await dialogue.say([
             {
-              speaker: 'MARLOWE',
-              portrait: 'marlowe',
-              mood: 'neutral',
-              voice: 'marlowe',
-              text: 'Hold up—Mayor Vane’s {gold}Lantern Spire{/} is just east of here, and his Watchman will flatten us without a local partner! Go befriend {gold}PIP{/} in Firefly Plaza first!',
+              text: '{gold}NEXT MISSION — THE LANTERN SPIRE (UNLOCKS CHAPTER III):{/} Leave Firefly City via EITHER the {gold}EAST BOULEVARD GATE{/} (right) OR the {cyan}SOUTH MISSION EXIT{/} (straight down this road!). Defeat the Ironclad Watchman & The Gilded Mayor to unlock Chapter III!',
+              choices: [
+                { label: '▶ Go straight to the Lantern Spire (Next Mission!)', value: 'go' },
+                { label: 'Walk there myself', value: 'stay' },
+              ],
             },
           ]);
+          if (ch === 'go') {
+            world.loadRoom('lantern_spire', 320, 610, true);
+          }
         },
       },
     ],
@@ -478,10 +485,10 @@ export const FIREFLY_ROOMS = {
               : 'You beat Mayor Vane and unlocked {magenta}CHAPTER III{/}!! Before you enter the Emerald Rift north of the Spire, there’s ONE fighter you {red}MUST{/} recruit!';
           } else if (!hasPartner) {
             promptText =
-              'Welcome to {gold}Firefly City{/}! Here’s the plan for {cyan}Chapter II{/}: stock up on Potions, Swords & Magic Wands at {cyan}Glimmer’s{/}, then go befriend {gold}PIP{/} in Firefly Plaza so you can storm the {gold}Lantern Spire{/} to the east!';
+              'Welcome to {gold}Firefly City{/}! Befriend {gold}PIP{/} in Firefly Plaza if you want extra squad firepower—then head out EITHER the {gold}EAST GATE{/} or the {cyan}SOUTH MISSION EXIT{/} straight down from the Plaza to reach the {gold}Lantern Spire{/} (unlocks Chapter III)!';
           } else {
             promptText =
-              'Awesome—your crew is ready! Head straight {gold}EAST{/} down Main Boulevard into the {gold}LANTERN SPIRE{/} to defeat the Watchman and {red}The Gilded Mayor{/} so you can unlock Chapter III!';
+              'Awesome—your crew is ready! Take EITHER the {gold}EAST GATE{/} down Main Boulevard OR the {cyan}SOUTH MISSION EXIT{/} straight south of Firefly Plaza into the {gold}LANTERN SPIRE{/} to defeat The Gilded Mayor and unlock Chapter III!';
           }
 
           const ch = await dialogue.say([
@@ -740,13 +747,14 @@ export const FIREFLY_ROOMS = {
       { x: 0, y: 0, w: 1860, h: 175 },
       // North-east tree wall blocks hidden mansion path UNTIL CHAPTER III + recommendation!
       { x: 1860, y: 0, w: 240, h: 175, condition: (st) => !(st.game.chapter >= 3 && st.game.flags.livyRecommended) },
-      { x: 0, y: 1410, w: 2100, h: 150 },
+      // South wall splits cleanly around the separate SOUTH MISSION EXIT (x: 965..1135)!
+      { x: 0, y: 1410, w: 965, h: 150 },
+      { x: 1135, y: 1410, w: 965, h: 150 },
       { x: 0, y: 0, w: 85, h: 705 },
       { x: 0, y: 865, w: 85, h: 695 },
-      // East wall leaves Main Boulevard exit open once you befriend Pip (or 1 partner)!
+      // East wall leaves Main Boulevard exit ALWAYS open to the Lantern Spire!
       { x: 2010, y: 310, w: 90, h: 395 },
       { x: 2010, y: 865, w: 90, h: 695 },
-      { x: 2010, y: 705, w: 90, h: 160, condition: (st) => (st.game.partyFriends || []).length === 0 },
       { x: 2010, y: 0, w: 90, h: 310, condition: (st) => !(st.game.chapter >= 3 && st.game.flags.livyRecommended) },
       // 5 House footprints with open walkable front doors!
       { x: 320, y: 270, w: 105, h: 148 }, { x: 485, y: 270, w: 105, h: 148 }, { x: 425, y: 270, w: 60, h: 105 },
@@ -762,7 +770,7 @@ export const FIREFLY_ROOMS = {
       { x: 1678, y: 382, w: 54, h: 48, toRoom: 'house_clockmaker', toX: 380, toY: 455, color: '#ffcf56', label: '▲ ENTER' },
       { x: 458, y: 1178, w: 54, h: 46, toRoom: 'house_granny', toX: 370, toY: 455, color: '#ffcf56', label: '▲ ENTER' },
       { x: 1598, y: 1178, w: 54, h: 46, toRoom: 'house_boarding', toX: 390, toY: 470, color: '#ff7b47', label: '▲ ENTER' },
-      // CHAPTER II STORYLINE CONTINUATION -> EAST TO LANTERN SPIRE (UNLOCKS AFTER BEFRIENDING PIP!)
+      // EXIT 1: EAST BOULEVARD GATE -> LANTERN SPIRE (NEXT MISSION LEADING TO CHAPTER III!)
       {
         x: 2022,
         y: 715,
@@ -772,8 +780,19 @@ export const FIREFLY_ROOMS = {
         toX: 120,
         toY: 380,
         color: '#ffcf56',
-        label: '▶ LANTERN SPIRE (CH II BOSSES)',
-        condition: (st) => (st.game.partyFriends || []).length > 0,
+        label: '▶ EAST GATE: NEXT MISSION → CH III',
+      },
+      // EXIT 2 (SEPARATE WAY OUT): SOUTH MISSION TRAIL -> LANTERN SPIRE (LEADING TO CHAPTER III!)
+      {
+        x: 970,
+        y: 1465,
+        w: 160,
+        h: 80,
+        toRoom: 'lantern_spire',
+        toX: 320,
+        toY: 610,
+        color: '#63e6a8',
+        label: '▼ SOUTH EXIT: NEXT MISSION → CH III',
       },
       // STRICTLY CHAPTER III ONLY: SECRET TRAIL BEHIND THE TREES -> LIVY'S MANSION!
       {
@@ -813,6 +832,8 @@ export const FIREFLY_ROOMS = {
     paths: [
       { x: 40, y: 310, w: 1140, h: 140, r: 28, color: 'rgba(42, 38, 48, 0.94)', edgeColor: 'rgba(255, 207, 86, 0.45)' },
       { x: 540, y: 40, w: 160, h: 310, r: 24, color: 'rgba(32, 46, 40, 0.92)', edgeColor: 'rgba(99, 230, 168, 0.45)' },
+      // South Mission Trail connecting directly from Firefly City's separate South Exit!
+      { x: 245, y: 420, w: 150, h: 320, r: 24, color: 'rgba(42, 38, 48, 0.92)', edgeColor: 'rgba(99, 230, 168, 0.45)' },
     ],
     ruinCircles: [
       { x: 960, y: 380, rx: 140, ry: 95, color: 'rgba(255, 207, 86, 0.72)' },
@@ -831,12 +852,12 @@ export const FIREFLY_ROOMS = {
       { x: 360, y: 155, scale: 1.25 },
       { x: 880, y: 145, scale: 1.3, rimColor: 'rgba(255, 207, 86, 0.5)' },
       { x: 1100, y: 160, scale: 1.3 },
-      { x: 180, y: 610, scale: 1.3 },
+      { x: 140, y: 610, scale: 1.3 },
       { x: 520, y: 625, scale: 1.25 },
       { x: 920, y: 615, scale: 1.3 },
     ],
     mushrooms: [
-      { x: 260, y: 485, color: '#2cf4ff', scale: 1.15 },
+      { x: 220, y: 495, color: '#2cf4ff', scale: 1.15 },
       { x: 760, y: 490, color: '#ffcf56', scale: 1.2 },
     ],
     saveLanterns: [
@@ -895,11 +916,11 @@ export const FIREFLY_ROOMS = {
               text: 'HALT, TRESPASSERS! By order of {gold}The Gilded Mayor{/}, nobody climbs the Lantern Spire!',
             },
             {
-              speaker: 'PIP',
-              portrait: 'firefly_folk',
-              mood: 'neutral',
-              voice: 'firefly',
-              text: 'Don’t sweat it, Rowan! Attack together—our squad combo will crack his brass armor clean open!',
+              speaker: 'MARLOWE',
+              portrait: 'marlowe',
+              mood: 'smirk',
+              voice: 'marlowe',
+              text: 'Don’t sweat it, Rowan! Attack together—we’ll crack his brass armor clean open!',
             },
           ]);
           const res = await startBattle('ironclad_watchman');
@@ -941,7 +962,7 @@ export const FIREFLY_ROOMS = {
               portrait: 'marlowe',
               mood: 'angry',
               voice: 'marlowe',
-              text: 'You’ve been bleeding Firefly City dry for years, you masked bastard! Rowan—Pip—FINISH HIM!',
+              text: 'You’ve been bleeding Firefly City dry for years, you masked bastard! Rowan—FINISH HIM!',
             },
           ]);
 
@@ -982,7 +1003,9 @@ export const FIREFLY_ROOMS = {
       { x: 0, y: 0, w: 530, h: 215 },
       { x: 710, y: 0, w: 530, h: 215 },
       { x: 530, y: 0, w: 180, h: 120, condition: (st) => !st.game.flags.livyJoined },
-      { x: 0, y: 540, w: 1240, h: 220 },
+      // South wall splits cleanly around the South Trail back to Firefly City!
+      { x: 0, y: 540, w: 240, h: 220 },
+      { x: 400, y: 540, w: 840, h: 220 },
       { x: 1170, y: 0, w: 70, h: 760 },
       // Watchman blocks eastern plaza until defeated/spared!
       { x: 525, y: 270, w: 55, h: 220, condition: (st) => !st.game.flags.watchmanCleared },
@@ -997,7 +1020,18 @@ export const FIREFLY_ROOMS = {
         toX: 1945,
         toY: 785,
         color: '#2cf4ff',
-        label: '◀ FIREFLY CITY',
+        label: '◀ FIREFLY CITY (EAST GATE)',
+      },
+      {
+        x: 250,
+        y: 675,
+        w: 140,
+        h: 65,
+        toRoom: 'firefly_city',
+        toX: 1050,
+        toY: 1365,
+        color: '#63e6a8',
+        label: '▼ FIREFLY CITY (SOUTH TRAIL)',
       },
       // CHAPTER III FINAL BOSS PORTAL -> EMERALD RIFT (ONLY OPENS ONCE LIVY JOINS!)
       {

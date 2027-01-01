@@ -7,22 +7,21 @@ import { input } from './engine/input.js';
 import { store } from './engine/state.js';
 import { dialogue } from './engine/dialogue.js';
 import { CutsceneRunner } from './engine/cutscene.js';
-import { WorldEngine } from './engine/world.js?v=20270101v3';
-import { BattleEngine } from './engine/battle.js?v=20270101v3';
-import { OwnerAccountController } from './engine/owner.js?v=20270101v3';
+import { WorldEngine } from './engine/world.js?v=20270101v4';
+import { BattleEngine } from './engine/battle.js?v=20270101v4';
+import { OwnerAccountController } from './engine/owner.js?v=20270101v4';
 import { BootScene } from './scenes/boot.js';
-import { TitleScene } from './scenes/title.js?v=20270101v3';
-import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v3';
-import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v3';
-import { ROOMS } from './content/chapter1/rooms.js?v=20270101v3';
-import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v3';
-import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v3';
+import { TitleScene } from './scenes/title.js?v=20270101v4';
+import { Chapter2IntroScene } from './scenes/ch2_intro.js?v=20270101v4';
+import { Chapter3IntroScene } from './scenes/ch3_intro.js?v=20270101v4';
+import { ROOMS } from './content/chapter1/rooms.js?v=20270101v4';
+import { ENEMIES } from './content/chapter1/enemies.js?v=20270101v4';
+import { CUTSCENES } from './content/chapter1/cutscenes.js?v=20270101v4';
 
 class WoodlandsGame {
   constructor() {
     this.canvas = document.getElementById('game-canvas');
     this.ctx = this.canvas.getContext('2d', { alpha: false });
-    this.unlockOverlay = document.getElementById('unlock-overlay');
     this.endOverlay = document.getElementById('end-overlay');
     this.fadeCurtain = document.getElementById('fade-curtain');
 
@@ -30,8 +29,8 @@ class WoodlandsGame {
     this.height = window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // State machine: 'unlock' -> 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro' | 'ch3_intro'
-    this.mode = 'unlock';
+    // State machine: 'boot' -> 'title' -> 'world' <-> 'battle' | 'ch2_intro' | 'ch3_intro'
+    this.mode = 'boot';
 
     // Core subsystems
     this.battle = new BattleEngine(ENEMIES);
@@ -87,9 +86,17 @@ class WoodlandsGame {
     });
 
     this._bindResize();
-    this._bindUnlockGate();
+    this._bindSilentAudioUnlock();
     this._bindAutoSaveLifecycle();
     this._startLoop();
+
+    // Launch immediately with NO "Tap to Begin" screen!
+    try {
+      audio.unlock();
+    } catch {
+      // Browser will unlock audio silently on first tap/key via _bindSilentAudioUnlock
+    }
+    this.boot.start();
   }
 
   _prepareOwnerWorld(roomId, x = 460, y = 440, suppressAutoCutscenes = true) {
@@ -176,43 +183,20 @@ class WoodlandsGame {
     window.addEventListener('orientationchange', () => setTimeout(resize, 120));
   }
 
-  _bindUnlockGate() {
-    const triggerUnlock = () => {
-      if (this.mode !== 'unlock') return;
-      this.mode = 'boot';
+  _bindSilentAudioUnlock() {
+    const unlockOnce = () => {
       try {
         audio.unlock();
       } catch {
-        // Proceed even if Web Audio API is temporarily blocked by browser policy
+        // Ignore
       }
-      if (this.unlockOverlay) {
-        this.unlockOverlay.classList.add('fading');
-        setTimeout(() => {
-          this.unlockOverlay.classList.add('hidden');
-        }, 600);
-      }
-
-      // Immediately launch Mandatory Startup Sequence (Part A Warning -> Part B AAA Intro)
-      this.boot.start();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('touchstart', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
     };
-
-    if (this.unlockOverlay) {
-      const onTap = (e) => {
-        if (this.mode !== 'unlock') return;
-        if (e.cancelable) e.preventDefault();
-        triggerUnlock();
-      };
-      this.unlockOverlay.addEventListener('pointerdown', onTap);
-      this.unlockOverlay.addEventListener('touchend', onTap, { passive: false });
-      this.unlockOverlay.addEventListener('click', onTap);
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (this.mode === 'unlock' && ['Enter', 'Space', 'KeyZ'].includes(e.code)) {
-        e.preventDefault();
-        triggerUnlock();
-      }
-    });
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('touchstart', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
   }
 
   async _fadeTransition(fn) {
